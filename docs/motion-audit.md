@@ -4,18 +4,27 @@ The baseline is develop commit `0c98bca4afc362ebe6beceeec6ceb82c861551b6`. Chrom
 
 ## Reproduce the capture
 
+From the checkout containing the audit script, create a separate build checkout at the pinned baseline. Keep the preview running in this terminal.
+
 ```sh
+git worktree add --detach ../oddmash-ui-motion-baseline 0c98bca4afc362ebe6beceeec6ceb82c861551b6
+cd ../oddmash-ui-motion-baseline
 pnpm install --frozen-lockfile --ignore-scripts
-pnpm exec playwright install chromium
 pnpm run build
 pnpm run build:demo
 git rev-parse HEAD > demo-dist/audit-revision.txt
 pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
-# In a second terminal:
-pnpm exec tsx scripts/audit-motion.mts
 ```
 
-Generate the revision marker immediately after building the demo from a clean checkout. If the capture runs in a second checkout, pass the URL of that served build to the script. The report records the sampled build revision, the script checkout revision and the browser version. The artifact is local and the normal Pages build does not generate a marker.
+In a second terminal, start in the original audit checkout.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec playwright install chromium
+pnpm exec tsx scripts/audit-motion.mts http://127.0.0.1:4173/
+```
+
+Check that `test-results/motion-audit/report.json` records the pinned commit as `sampledRevision` and the original checkout's commit as `auditRevision`. The regular Pages build omits the local revision marker.
 
 The report inventories all 43 component preview routes from the audit checkout's documentation catalog. It records eight representative components across four widths (320, 390, 768 and 1440 CSS pixels), light and dark, and normal and forced colors. The output includes computed colors, border, radius, dimensions and timing declarations. Dialog and Switch screenshots allow visual comparison. The Dialog trace records a keyboard dismissal and reopen, with style/layout counts and durations from Chromium's performance API.
 

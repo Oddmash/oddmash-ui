@@ -166,6 +166,8 @@ React 19 uses the root lockfile. React 18 uses a separate temporary checkout wit
 
 Each component preview has a dedicated browser test that exercises its behavior or rendered semantics before running axe in light and dark themes. CI includes failures with screenshots, traces, and visual diffs in the browser results artifact.
 
+The [motion baseline](docs/motion-audit.md) records representative browser-emulated widths, themes and forced-color states. Physical device, screen-reader and full component-state results are tracked separately.
+
 Run visual comparisons on Linux with the version of Chromium installed by Playwright. After reviewing an intentional change against the current baselines, regenerate them on Linux with `pnpm run test:visual --update-snapshots=all` and include the changed images in the PR.
 
 Automated accessibility checks are not a WCAG certification or a substitute for manual assistive-technology testing. Publishing remains a separate owner-approved action; npm scope ownership and release permission must be confirmed before any release.
