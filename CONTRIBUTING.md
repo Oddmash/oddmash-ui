@@ -14,6 +14,18 @@ pnpm run demo
 # http://localhost:5173
 ```
 
+The hosted Mobile examples, component guides, and Mobile `llms.txt` are generated into the documentation build. Preview those routes using the built site.
+
+```sh
+pnpm run build
+pnpm run build:demo
+pnpm exec vite preview --config demo/vite.config.ts
+# http://localhost:4173/#/mobile-interactions
+```
+
+The workspace entry supports the four UI locales. The Mobile examples and guides currently use English.
+
+
 ## Use from another local project
 
 React 18.3.1 and React 19 are supported peers. Install the published package with `npm install @oddmash/ui`. To test a local change in a consuming project, build an archive with `pnpm pack`, then install the resulting `oddmash-ui-0.12.0.tgz` in the consuming project. Import `@oddmash/ui/styles.css` once. The package is ESM-only and does not include a global reset, Tailwind, an icon package, or a CSS-in-JS runtime.
