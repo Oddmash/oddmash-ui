@@ -34,3 +34,14 @@ test('theme selection switches foreground and background without interpolating t
   await expect(page.locator('html')).toHaveAttribute('data-test-transition', '0s');
   await expect(page.locator('html')).not.toHaveAttribute('data-om-theme-switching', '');
 });
+
+test('touch profile gives single-digit pagination targets at least 44px in both dimensions', async ({ page }) => {
+  await page.goto('/#/pagination');
+  const preview = page.locator('.playground .preview');
+  await preview.evaluate(element => element.setAttribute('data-om-density', 'touch'));
+  const pageNumber = preview.locator('.om-pagination > :is(button, a)').filter({ hasText: /^2$/ }).first();
+  await expect(pageNumber).toBeVisible();
+  const bounds = (await pageNumber.boundingBox())!;
+  expect(bounds.width).toBeGreaterThanOrEqual(44);
+  expect(bounds.height).toBeGreaterThanOrEqual(44);
+});

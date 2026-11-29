@@ -1,5 +1,8 @@
 # Scoped control density
 
+
+[한국어](appearance-profiles.ko.md) · [日本語](appearance-profiles.ja.md) · [简体中文](appearance-profiles.zh-CN.md)
+
 Oddmash UI uses the default density when there is no profile. Theme, corner style and density are independent. Use the same controls and keep their accessible names when switching profiles.
 
 | Interface | Density | Control minimum |

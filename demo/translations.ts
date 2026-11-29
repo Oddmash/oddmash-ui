@@ -5,6 +5,11 @@ import { previewTranslations } from './preview-translations';
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  'Control density': ['컨트롤 밀도', 'コントロールの密度', '控件密度'],
+  'Set data-om-density on a section. Use default inside a nested section to restore normal control sizing.': ['섹션에 data-om-density를 설정하세요. 하위 섹션에서 default를 사용하면 기본 크기로 돌아갑니다.', 'セクションに data-om-density を設定します。入れ子のセクションで default を使うと標準のサイズに戻ります。', '在区块上设置 data-om-density。在嵌套区块中使用 default 可恢复标准尺寸。'],
+  'For controls in a portal, set density and theme on the portal container.': ['포털에 있는 컨트롤은 포털 컨테이너에 밀도와 테마를 설정하세요.', 'ポータル内のコントロールでは、ポータルコンテナに密度とテーマを設定します。', '对于门户中的控件，请在门户容器上设置密度和主题。'],
+  'Compact workspace': ['촘촘한 작업 공간', 'コンパクトな作業領域', '紧凑工作区'],
+  'Touch task queue': ['터치용 작업 목록', 'タッチ向けタスク一覧', '触控任务队列'],
   Close: ['닫기', '閉じる', '关闭'],
   Unavailable: ['사용할 수 없음', '利用不可', '不可用'],
   'Use soft corners': ['부드러운 모서리 적용하기', '丸みのある角を使う', '使用柔和圆角'],

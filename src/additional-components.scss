@@ -378,7 +378,7 @@ select.om-select {
 .om-pagination > :is(a, button, span) {
   display: inline-grid;
   place-items: center;
-  min-width: var(--om-semantic-control-height);
+  min-width: var(--om-profile-control-height, var(--om-semantic-control-height));
   min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding-inline: var(--om-semantic-space-sm);
   border: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
