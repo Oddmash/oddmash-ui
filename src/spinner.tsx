@@ -23,8 +23,10 @@ export const Spinner = /* @__PURE__ */ forwardRef<
     const update = () => {
       element.toggleAttribute('data-om-spinner-paused', !intersecting || document.hidden);
     };
-    const observer = new view.IntersectionObserver(([entry]) => {
-      intersecting = entry.isIntersecting;
+    const observer = new view.IntersectionObserver(entries => {
+      const latest = entries.at(-1);
+      if (!latest) return;
+      intersecting = latest.isIntersecting;
       update();
     });
     update();
