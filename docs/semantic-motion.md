@@ -1,5 +1,7 @@
 # Semantic motion
 
+[한국어](semantic-motion.ko.md) · [日本語](semantic-motion.ja.md) · [简体中文](semantic-motion.zh-CN.md)
+
 Use the generated variables from `@oddmash/ui/styles.css` or the typed references from `@oddmash/ui/tokens`. Light and dark resolve the same timings. Existing generic duration and easing variables remain available for existing overrides.
 
 | Intent | Duration | Approach |
