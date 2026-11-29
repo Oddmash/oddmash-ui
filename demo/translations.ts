@@ -1,10 +1,12 @@
 import { documentationNavigationTranslations } from './docs-navigation-translations';
 import { notificationTranslations } from './notification-translations';
+import { recipeTranslations } from './motion-gallery/translations';
 import { previewTranslations } from './preview-translations';
 
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  ...recipeTranslations,
   'Transition duration': ['전환 시간', '切り替え時間', '过渡时长'],
   'The switch updates immediately. Reduced motion removes the transition.': ['스위치 상태는 즉시 바뀝니다. 모션 줄이기에서는 전환 효과를 생략합니다.', 'スイッチの状態はすぐに切り替わります。動きを減らす設定ではアニメーションを省略します。', '开关状态立即更新。减少动态效果时会取消过渡。'],
   'Show a reversible spring-like transition on a native checkbox switch.': ['기본 체크박스 스위치에 방향 전환이 가능한 스프링 효과를 표시합니다.', 'ネイティブのチェックボックス型スイッチに、反転できるばねのような動きを付けます。', '为原生复选框开关添加可反向的弹簧式过渡。'],

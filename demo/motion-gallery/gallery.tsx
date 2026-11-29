@@ -1,5 +1,6 @@
 import { Button, Input, Select } from '@oddmash/ui';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { packageVersion } from '../package-links';
 import { useLocale } from '../locale';
 import { recipes, type Recipe } from './catalog';
 import type { RecipeProps } from './recipe-props';
@@ -18,6 +19,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   const { t } = useLocale();
   const [value, setValue] = useState(recipe.parameter.initial);
   const [revision, setRevision] = useState(0);
+  const [replay, setReplay] = useState(0);
   const [copyStatus, setCopyStatus] = useState<{ attempt: number; text: string } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const activeAttempt = useRef(0);
@@ -44,7 +46,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   return (
     <section className="gallery-stage" aria-labelledby="recipe-title">
       <h2 ref={title} tabIndex={-1} id="recipe-title">{t(recipe.title)}</h2>
-      <p>{t(recipe.accessibility)}</p>
+      <p>{t('Experimental')} · {t(recipe.accessibility)}</p>
       <div className="gallery-controls">
         <label>
           {t(recipe.parameter.label)} ({recipe.parameter.unit})
@@ -64,12 +66,18 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
         </label>
         <Button variant="secondary" onClick={() => {
           setValue(recipe.parameter.initial);
+          setReplay(0);
           setRevision(previous => previous + 1);
         }}>{t('Reset demo')}</Button>
+        {recipe.id === 'orbit-loading' && (
+          <Button variant="secondary" onClick={() => setReplay(previous => previous + 1)}>
+            {t('Replay animation')}
+          </Button>
+        )}
       </div>
       <div className="gallery-preview">
         <Suspense fallback={<p role="status">{t('Loading preview')}</p>}>
-          <Preview key={revision} value={value} t={t} />
+          <Preview key={`${revision}:${replay}`} value={value} t={t} replay={replay} />
         </Suspense>
       </div>
       <div className="gallery-controls gallery-source">
@@ -79,7 +87,10 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
           </Button>
         ))}
       </div>
-      <p><code>react</code> · <code>@oddmash/ui</code> · <code>sass</code></p>
+      <p>
+        <code>react@18/19</code> · <code>@oddmash/ui@{packageVersion}</code> · <code>sass</code>
+        {recipe.id === 'swipe-action' && <> · <code>@oddmash/mobile-interactions (workspace alpha)</code></>}
+      </p>
       <span role="status">
         {copyStatus && <span key={copyStatus.attempt}>{t(copyStatus.text)}</span>}
       </span>
