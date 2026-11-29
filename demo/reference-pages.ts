@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { staticTooltipHeading, staticTooltipUsage, staticTooltipCode } from './tooltip-static-example';
-import { galleryDescription, galleryTitle, recipes } from './motion-gallery/catalog';
+import { galleryDescription, galleryTitle, recipeDocumentPath, recipes } from './motion-gallery/catalog';
 import { componentIds, details, pages } from './content';
 import { translations } from './translations';
 import { packageVersion } from './package-links';
@@ -53,8 +53,6 @@ export const createReferencePages = () => {
       urls.push(canonical(locale, page.id));
     }
   }
-  const recipePath = (locale: Language, id: string) =>
-    `recipes/${locale === 'en' ? '' : locale + '/'}${id}.md`;
   for (const recipe of recipes) {
     const sourceSections = [
       [`${recipe.id}.tsx`, 'tsx'],
@@ -69,11 +67,23 @@ export const createReferencePages = () => {
     for (const locale of locales) {
       const t = (text: string) => translate(locale, text);
       const preview = `${site}?lang=${locale}#/motion-gallery/${recipe.id}`;
-      files[recipePath(locale, recipe.id)] = [
+      files[recipeDocumentPath(locale, recipe.id)] = [
         `# ${t(recipe.title)}`, '',
         t(recipe.description), '',
         t(recipe.accessibility), '',
         `[${t('Interactive preview')}](${preview})`, '',
+        `## ${t('Run this recipe in your project')}`, '',
+        t('In a Vite React TypeScript project, install the dependencies and save the source files below next to src/main.tsx.'), '',
+        '```sh', 'npm install @oddmash/ui', 'npm install -D sass', '```', '',
+        t('Replace src/main.tsx with this entry point, then run npm run dev. The sample uses the default parameter and keeps the English labels.'), '',
+        '```tsx',
+        "import { createRoot } from 'react-dom/client';",
+        "import '@oddmash/ui/styles.css';",
+        `import Recipe from './${recipe.id}';`, '',
+        "createRoot(document.getElementById('root')!).render(",
+        `  <Recipe value={${recipe.parameter.initial}} t={label => label} />,`,
+        ');',
+        '```', '',
         ...sourceSections,
       ].join('\n');
     }
@@ -89,7 +99,7 @@ export const createReferencePages = () => {
     `## ${galleryTitle}`,
     `- [${galleryTitle}](${site}#/motion-gallery): ${galleryDescription}`,
     ...recipes.flatMap(recipe => locales.map(locale =>
-      `- [${translate(locale, recipe.title)} (${names[locale]})](${site}${recipePath(locale, recipe.id)}): ${translate(locale, recipe.description)}`,
+      `- [${translate(locale, recipe.title)} (${names[locale]})](${site}${recipeDocumentPath(locale, recipe.id)}): ${translate(locale, recipe.description)}`,
     )),
     '',
   ].join('\n');

@@ -1,7 +1,7 @@
 import { Button, Input, Select } from '@oddmash/ui';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLocale } from '../locale';
-import { recipes, type Recipe } from './catalog';
+import { recipeDocumentPath, recipes, type Recipe } from './catalog';
 import type { RecipeProps } from './recipe-props';
 import galleryTokens from './gallery-tokens.json';
 import './gallery.scss';
@@ -14,8 +14,20 @@ const raw = import.meta.glob<string>(['./*.tsx', '!./gallery.tsx', './recipes.sc
 const previews = Object.fromEntries(recipes.map(recipe => [recipe.id, lazy(views[`./${recipe.id}.tsx`])]));
 const categories = [...new Set(recipes.map(recipe => recipe.category))];
 
+class PreviewBoundary extends Component<{ children: ReactNode; message: string }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? <p role="alert">{this.props.message}</p> : this.props.children;
+  }
+}
+
 function RecipeStage({ recipe }: { recipe: Recipe }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [value, setValue] = useState(recipe.parameter.initial);
   const [revision, setRevision] = useState(0);
   const [copyStatus, setCopyStatus] = useState<{ attempt: number; text: string } | null>(null);
@@ -78,9 +90,11 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
         }}>{t('Reset demo')}</Button>
       </div>
       <div className="gallery-preview">
-        <Suspense fallback={<p role="status">{t('Loading preview')}</p>}>
-          <Preview key={revision} value={value} t={t} />
-        </Suspense>
+        <PreviewBoundary message={t('Preview unavailable. Reload or choose another recipe.')}>
+          <Suspense fallback={<p role="status">{t('Loading preview')}</p>}>
+            <Preview key={revision} value={value} t={t} />
+          </Suspense>
+        </PreviewBoundary>
       </div>
       <div className="gallery-controls gallery-source">
         {[`${recipe.id}.tsx`, 'recipes.scss', 'recipe-props.ts'].map(file => (
@@ -91,6 +105,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
         ))}
       </div>
       <p><code>react</code> · <code>@oddmash/ui</code> · <code>sass</code></p>
+      <p><a href={`./${recipeDocumentPath(locale, recipe.id)}`}>{t('Run this recipe in your project')}</a></p>
       <span role="status">
         {copyStatus && <span key={copyStatus.attempt}>{t(copyStatus.text)}</span>}
         {Object.values(sources).includes(null) && <span>{t('Source unavailable. Reload to try again.')}</span>}

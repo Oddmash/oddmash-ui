@@ -43,5 +43,7 @@ export const recipes = [
 ] as const satisfies readonly Recipe[];
 
 export type RecipeId = (typeof recipes)[number]['id'];
+export const recipeDocumentPath = (locale: string, id: string) =>
+  `recipes/${locale === 'en' ? '' : locale + '/'}${id}.md`;
 export const galleryTitle = 'Motion Gallery';
 export const galleryDescription = 'Explore interaction recipes and copy the same source used in the preview.';
