@@ -16,6 +16,12 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
         if (!animation) return false;
         animation.currentTime = 0;
         animation.pause();
+        const observer = new MutationObserver(() => {
+          if (element.getAttribute('data-state') !== 'closed') return;
+          for (const exit of element.getAnimations()) exit.pause();
+          observer.disconnect();
+        });
+        observer.observe(element, { attributes: true, attributeFilter: ['data-state'] });
         return true;
       });
       expect(paused).toBe(true);
