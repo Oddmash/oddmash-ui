@@ -10,6 +10,16 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     await trigger.press('Enter');
     await expect(dialog).toBeVisible();
     await expect(page.locator('#dialog-name')).toBeFocused();
+    if (reducedMotion === 'no-preference') {
+      const paused = await dialog.evaluate(element => {
+        const animation = element.getAnimations().find(item => 'animationName' in item && item.animationName === 'om-dialog-reveal');
+        if (!animation) return false;
+        animation.currentTime = 0;
+        animation.pause();
+        return true;
+      });
+      expect(paused).toBe(true);
+    }
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
