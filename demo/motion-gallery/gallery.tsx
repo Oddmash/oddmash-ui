@@ -1,0 +1,134 @@
+import { Button, Input, Select } from '@oddmash/ui';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocale } from '../locale';
+import { galleryDescription, galleryTitle, recipes, type Recipe } from './catalog';
+import type { RecipeProps } from './recipe-props';
+import './gallery.scss';
+
+const views = import.meta.glob<{ default: React.ComponentType<RecipeProps> }>(['./*.tsx', '!./gallery.tsx']);
+const raw = import.meta.glob<string>(['./*.tsx', '!./gallery.tsx', './recipes.scss', './recipe-props.ts'], {
+  query: '?raw',
+  import: 'default',
+});
+const previews = Object.fromEntries(recipes.map(recipe => [recipe.id, lazy(views[`./${recipe.id}.tsx`])]));
+const categories = [...new Set(recipes.map(recipe => recipe.category))];
+
+function RecipeStage({ recipe }: { recipe: Recipe }) {
+  const { t } = useLocale();
+  const [value, setValue] = useState(recipe.parameter.initial);
+  const [revision, setRevision] = useState(0);
+  const [copyStatus, setCopyStatus] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const activeAttempt = useRef(0);
+  const Preview = previews[recipe.id];
+
+  useLayoutEffect(() => title.current?.focus(), []);
+  useEffect(() => () => { activeAttempt.current++; }, []);
+
+  async function copySource(path: string) {
+    const attempt = ++activeAttempt.current;
+    try {
+      const source = await raw[`./${path}`]();
+      await navigator.clipboard.writeText(source);
+      if (attempt === activeAttempt.current) setCopyStatus('Source copied');
+    } catch {
+      if (attempt === activeAttempt.current) setCopyStatus('Could not copy. Try again.');
+    }
+  }
+
+  return (
+    <section className="gallery-stage" aria-labelledby="recipe-title">
+      <h2 ref={title} tabIndex={-1} id="recipe-title">{t(recipe.title)}</h2>
+      <p>{t(recipe.accessibility)}</p>
+      <div className="gallery-controls">
+        <label>
+          {t(recipe.parameter.label)} ({recipe.parameter.unit})
+          <Input
+            type="number"
+            min={recipe.parameter.min}
+            max={recipe.parameter.max}
+            step={recipe.parameter.step}
+            defaultValue={recipe.parameter.initial}
+            key={revision}
+            onChange={event => {
+              const next = event.currentTarget.valueAsNumber;
+              if (event.currentTarget.validity.valid && Number.isFinite(next)) setValue(next);
+            }}
+            onBlur={event => { event.currentTarget.value = String(value); }}
+          />
+        </label>
+        <Button variant="secondary" onClick={() => {
+          setValue(recipe.parameter.initial);
+          setRevision(previous => previous + 1);
+        }}>{t('Reset demo')}</Button>
+      </div>
+      <div className="gallery-preview">
+        <Suspense fallback={<p role="status">{t('Loading preview')}</p>}>
+          <Preview key={revision} value={value} t={t} />
+        </Suspense>
+      </div>
+      <div className="gallery-controls gallery-source">
+        {[`${recipe.id}.tsx`, 'recipes.scss', 'recipe-props.ts'].map(file => (
+          <Button key={file} variant="secondary" onClick={() => void copySource(file)}>
+            {t('Copy source')} <code>{file}</code>
+          </Button>
+        ))}
+      </div>
+      <p><code>react</code> · <code>@oddmash/ui</code> · <code>sass</code></p>
+      <span role="status">{copyStatus && t(copyStatus)}</span>
+    </section>
+  );
+}
+
+function readRecipe() {
+  return recipes.find(recipe => location.hash === `#/motion-gallery/${recipe.id}`);
+}
+
+export function MotionGallery() {
+  const { t } = useLocale();
+  const [selected, setSelected] = useState(readRecipe);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
+  useEffect(() => {
+    const onHash = () => setSelected(readRecipe());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const search = query.trim().toLocaleLowerCase();
+  const filtered = recipes.filter(recipe => (
+    (!category || recipe.category === category) &&
+    [t(recipe.title), t(recipe.description), t(recipe.category), ...recipe.tags, ...recipe.modalities]
+      .some(text => text.toLocaleLowerCase().includes(search))
+  ));
+
+  return (
+    <div className="motion-gallery">
+      <h1 tabIndex={-1} id="page-title">{t(galleryTitle)}</h1>
+      <p>{t(galleryDescription)}</p>
+      <div className="gallery-controls">
+        <label>
+          {t('Find a recipe')}
+          <Input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} />
+        </label>
+        <Select
+          aria-label={t('Recipe category')}
+          value={category}
+          onValueChange={setCategory}
+          options={[{ value: '', label: t('All categories') }, ...categories.map(value => ({ value, label: t(value) }))]}
+        />
+      </div>
+      <ul className="gallery-list">
+        {filtered.map(recipe => (
+          <li key={recipe.id}>
+            <a href={`#/motion-gallery/${recipe.id}`} aria-current={selected?.id === recipe.id ? 'location' : undefined}>
+              {t(recipe.title)}
+            </a>
+            <p>{t(recipe.description)}</p>
+          </li>
+        ))}
+      </ul>
+      {!filtered.length && <p role="status">{t('No matching recipes')}</p>}
+      {selected && <RecipeStage key={selected.id} recipe={selected} />}
+    </div>
+  );
+}

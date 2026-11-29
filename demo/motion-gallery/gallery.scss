@@ -1,0 +1,29 @@
+.motion-gallery { min-inline-size: 0; }
+.gallery-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--om-semantic-space-sm);
+  align-items: end;
+}
+.gallery-controls label {
+  display: grid;
+  gap: var(--om-semantic-space-xs);
+}
+.gallery-controls input { max-inline-size: 100%; }
+.gallery-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--om-semantic-space-sm);
+  list-style: none;
+  padding: 0;
+}
+.gallery-list > li, .gallery-stage {
+  min-inline-size: 0;
+  padding: var(--om-semantic-space-md);
+  border: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
+  border-radius: var(--om-semantic-radius-lg);
+}
+.gallery-list a[aria-current] { font-weight: var(--om-semantic-font-weight); }
+.gallery-preview, .gallery-source { margin-block-start: var(--om-semantic-space-md); }
+.gallery-source button { flex-wrap: wrap; }
+.gallery-source code { overflow-wrap: anywhere; }
