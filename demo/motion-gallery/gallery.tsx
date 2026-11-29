@@ -1,7 +1,7 @@
 import { Button, Input, Select } from '@oddmash/ui';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocale } from '../locale';
-import { galleryDescription, galleryTitle, recipes, type Recipe } from './catalog';
+import { recipes, type Recipe } from './catalog';
 import type { RecipeProps } from './recipe-props';
 import './gallery.scss';
 
@@ -103,8 +103,6 @@ export function MotionGallery() {
 
   return (
     <div className="motion-gallery">
-      <h1 tabIndex={-1} id="page-title">{t(galleryTitle)}</h1>
-      <p>{t(galleryDescription)}</p>
       <div className="gallery-controls">
         <label>
           {t('Find a recipe')}
