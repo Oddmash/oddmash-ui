@@ -53,29 +53,30 @@ export const createReferencePages = () => {
       urls.push(canonical(locale, page.id));
     }
   }
+  const recipePath = (locale: Language, id: string) =>
+    `recipes/${locale === 'en' ? '' : locale + '/'}${id}.md`;
   for (const recipe of recipes) {
-    const preview = site + '#/motion-gallery/' + recipe.id;
-    const filesToCopy = [
+    const sourceSections = [
       [`${recipe.id}.tsx`, 'tsx'],
       ['recipes.scss', 'scss'],
       ['recipe-props.ts', 'ts'],
-    ];
-    files[`recipes/${recipe.id}.md`] = [
-      `# ${recipe.title}`,
-      '',
-      recipe.description,
-      '',
-      recipe.accessibility,
-      '',
-      `[Interactive preview](${preview})`,
-      '',
-      ...filesToCopy.flatMap(([file, language]) => [
-        `## ${file}`, '',
-        '```' + language,
-        readFileSync(resolve('demo/motion-gallery', file), 'utf8').trimEnd(),
-        '```', '',
-      ]),
-    ].join('\n');
+    ].flatMap(([file, language]) => [
+      `## ${file}`, '',
+      '```' + language,
+      readFileSync(resolve('demo/motion-gallery', file), 'utf8').trimEnd(),
+      '```', '',
+    ]);
+    for (const locale of locales) {
+      const t = (text: string) => translate(locale, text);
+      const preview = `${site}?lang=${locale}#/motion-gallery/${recipe.id}`;
+      files[recipePath(locale, recipe.id)] = [
+        `# ${t(recipe.title)}`, '',
+        t(recipe.description), '',
+        t(recipe.accessibility), '',
+        `[${t('Interactive preview')}](${preview})`, '',
+        ...sourceSections,
+      ].join('\n');
+    }
   }
   files['llms.txt'] = [
     '# Oddmash UI',
@@ -87,7 +88,9 @@ export const createReferencePages = () => {
     '',
     `## ${galleryTitle}`,
     `- [${galleryTitle}](${site}#/motion-gallery): ${galleryDescription}`,
-    ...recipes.map(recipe => `- [${recipe.title}](${site}recipes/${recipe.id}.md): ${recipe.description}`),
+    ...recipes.flatMap(recipe => locales.map(locale =>
+      `- [${translate(locale, recipe.title)} (${names[locale]})](${site}${recipePath(locale, recipe.id)}): ${translate(locale, recipe.description)}`,
+    )),
     '',
   ].join('\n');
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(url => `<url><loc>${escape(url)}</loc></url>`).join('')}</urlset>`;

@@ -19,6 +19,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   const [value, setValue] = useState(recipe.parameter.initial);
   const [revision, setRevision] = useState(0);
   const [copyStatus, setCopyStatus] = useState<{ attempt: number; text: string } | null>(null);
+  const [sources, setSources] = useState<Record<string, string | null>>({});
   const title = useRef<HTMLHeadingElement>(null);
   const activeAttempt = useRef(0);
   const Preview = previews[recipe.id];
@@ -28,12 +29,21 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
     return () => { activeAttempt.current++; };
   }, []);
 
-  async function copySource(path: string) {
+  useEffect(() => {
+    let active = true;
+    for (const file of [`${recipe.id}.tsx`, 'recipes.scss', 'recipe-props.ts']) {
+      const setSource = (source: string | null) => {
+        if (active) setSources(previous => ({ ...previous, [file]: source }));
+      };
+      void raw[`./${file}`]().then(setSource, () => setSource(null));
+    }
+    return () => { active = false; };
+  }, [recipe.id]);
+
+  async function copySource(source: string) {
     const attempt = ++activeAttempt.current;
     setCopyStatus(null);
     try {
-      const source = await raw[`./${path}`]();
-      if (attempt !== activeAttempt.current) return;
       await navigator.clipboard.writeText(source);
       if (attempt === activeAttempt.current) setCopyStatus({ attempt, text: 'Source copied' });
     } catch {
@@ -74,7 +84,8 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
       </div>
       <div className="gallery-controls gallery-source">
         {[`${recipe.id}.tsx`, 'recipes.scss', 'recipe-props.ts'].map(file => (
-          <Button key={file} variant="secondary" onClick={() => void copySource(file)}>
+          <Button key={file} variant="secondary" disabled={typeof sources[file] !== 'string'}
+            onClick={() => { if (typeof sources[file] === 'string') void copySource(sources[file]); }}>
             {t('Copy source')} <code>{file}</code>
           </Button>
         ))}
@@ -82,6 +93,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
       <p><code>react</code> · <code>@oddmash/ui</code> · <code>sass</code></p>
       <span role="status">
         {copyStatus && <span key={copyStatus.attempt}>{t(copyStatus.text)}</span>}
+        {Object.values(sources).includes(null) && <span>{t('Source unavailable. Reload to try again.')}</span>}
       </span>
     </section>
   );
