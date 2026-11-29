@@ -59,14 +59,22 @@ test('switch reverses while the thumb is still travelling', async ({ page }) => 
   const toggle = page.locator('.playground .preview .om-switch');
   await expect(toggle).toBeChecked();
   await toggle.evaluate(element => { element.style.setProperty('--om-semantic-motion-press-duration', '1s'); });
-  await toggle.press('Space');
-  await expect.poll(() => toggle.evaluate(element => {
+  const thumbPosition = () => toggle.evaluate(element => {
     const transform = getComputedStyle(element, '::before').transform;
-    const distance = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
-    return distance > 0 && distance < 18;
-  })).toBe(true);
+    return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
+  });
+  await toggle.press('Space');
+  let reversalPoint = 0;
+  await expect.poll(async () => {
+    reversalPoint = await thumbPosition();
+    return reversalPoint > 0 && reversalPoint < 12;
+  }).toBe(true);
   await toggle.press('Space');
   await expect(toggle).toBeChecked();
   await expect(toggle).toBeFocused();
+  await expect.poll(async () => {
+    const position = await thumbPosition();
+    return position > reversalPoint && position < 18;
+  }).toBe(true);
   await expect.poll(() => toggle.evaluate(element => getComputedStyle(element, '::before').transform)).toBe('matrix(1, 0, 0, 1, 18, 0)');
 });
