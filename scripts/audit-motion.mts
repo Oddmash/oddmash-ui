@@ -4,6 +4,12 @@ import { chromium } from '@playwright/test';
 import { componentIds, pages } from '../demo/content';
 
 const [baseUrl = 'http://127.0.0.1:4173/', output = 'test-results/motion-audit'] = process.argv.slice(2);
+const revisionUrl = new URL('audit-revision.txt', baseUrl);
+const revisionResponse = await fetch(revisionUrl);
+const sampledRevision = (await revisionResponse.text()).trim();
+if (!revisionResponse.ok || !/^[0-9a-f]{40}$/.test(sampledRevision)) {
+  throw new Error(`Missing or invalid served build revision at ${revisionUrl}`);
+}
 const browser = await chromium.launch({ channel: 'chromium' });
 const samples = {
   button: '.playground .preview .om-button',
@@ -16,7 +22,8 @@ const samples = {
   spinner: '.om-spinner',
 } as const;
 const report = {
-  commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  sampledRevision,
+  auditRevision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   chromium: browser.version(),
   previews: pages.filter(({ id }) => componentIds.some(component => component === id)),
   runs: [] as unknown[],
