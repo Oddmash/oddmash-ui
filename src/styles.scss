@@ -40,7 +40,8 @@
   transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
     border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
     color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease);
+    opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+    translate var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease));
   &:disabled {
     opacity: var(--om-semantic-number-opacity-0-5);
     cursor: not-allowed;
@@ -251,6 +252,14 @@
     outline-offset: calc(-1 * var(--om-semantic-dimension-px-3));
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.om-button, .om-tabs-trigger, .om-toggle-group-item):active:not(
+    :disabled, [aria-disabled='true'], [data-om-motion='none'], [data-om-motion='none'] *
+  ) {
+    translate: 0 var(--om-semantic-motion-press-distance, var(--om-semantic-dimension-px-1));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .om-button,
   .om-tabs-trigger {
