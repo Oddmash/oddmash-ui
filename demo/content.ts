@@ -1,4 +1,5 @@
 import { packageVersion } from './package-links';
+import { galleryDescription, galleryTitle } from './motion-gallery/catalog';
 import {
   extendedComponents,
   extendedComponentIds,
@@ -95,6 +96,12 @@ export const pages = [
     title: 'Timeline filters',
     group: 'Patterns',
     description: 'Filter captured events by type and by the selected element.',
+  },
+  {
+    id: 'motion-gallery',
+    title: galleryTitle,
+    group: 'Patterns',
+    description: galleryDescription,
   },
 ] as const;
 export type PageId = (typeof pages)[number]['id'];
