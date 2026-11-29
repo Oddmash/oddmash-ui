@@ -19,3 +19,5 @@
 ```
 
 入れ子の範囲に `data-om-density="default"` を設定すると標準のサイズに戻ります。ポータルが元の DOM の外にある場合は、ポータルコンテナに密度とテーマを設定します。小型ボタンとアイコンボタンは各スタイルのサイズを保ちます。色や `--om-profile-control-height` を上書きするときは、実際のターゲットの大きさ、ライト・ダーク・強制カラーでのフォーカスとコントラストを確認します。
+
+継承された `--om-profile-control-height` は、標準の Button、Input、Select、Textarea、Tabs、Slider、Pagination、ToggleGroup のサイズに適用されます。

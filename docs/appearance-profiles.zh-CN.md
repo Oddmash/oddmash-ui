@@ -19,3 +19,5 @@
 ```
 
 在嵌套区块上设置 `data-om-density="default"` 可恢复标准尺寸。门户在原 DOM 范围之外时，请在门户容器上设置密度和主题。小按钮和图标按钮保留各自的尺寸。覆盖颜色或 `--om-profile-control-height` 时，请检查实际点击目标的大小以及浅色、深色和强制颜色下的焦点和对比度。
+
+继承的 `--om-profile-control-height` 适用于标准 Button、Input、Select、Textarea、Tabs、Slider、Pagination 和 ToggleGroup 的尺寸。

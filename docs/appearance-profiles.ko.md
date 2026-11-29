@@ -19,3 +19,5 @@
 ```
 
 중첩 영역에 `data-om-density="default"`를 지정하면 기본 크기로 돌아갑니다. 실제 DOM 범위 밖의 포털을 쓰는 경우 해당 컨테이너에 밀도와 테마를 설정하세요. 작은 버튼과 아이콘 전용 버튼은 해당 변형의 크기를 따릅니다. 색상이나 `--om-profile-control-height`를 재정의한 경우 실제 대상 크기와 라이트·다크·강제 색상에서의 포커스와 대비를 확인하세요.
+
+표준 Button, Input, Select, Textarea, Tabs, Slider, Pagination, ToggleGroup의 크기에 상속된 `--om-profile-control-height` 값이 적용됩니다.
