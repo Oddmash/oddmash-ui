@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { staticTooltipHeading, staticTooltipUsage, staticTooltipCode } from './tooltip-static-example';
 import { galleryDescription, galleryTitle, recipes } from './motion-gallery/catalog';
 import { componentIds, details, pages } from './content';
@@ -71,7 +72,7 @@ export const createReferencePages = () => {
       ...filesToCopy.flatMap(([file, language]) => [
         `## ${file}`, '',
         '```' + language,
-        readFileSync(new URL(`./motion-gallery/${file}`, import.meta.url), 'utf8').trimEnd(),
+        readFileSync(resolve('demo/motion-gallery', file), 'utf8').trimEnd(),
         '```', '',
       ]),
     ].join('\n');
