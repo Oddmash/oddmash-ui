@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { tabToAllControls } from './keyboard';
 
-test('platform links preserve the hover pulse, touch target and keyboard focus', async ({ page }) => {
+test('platform links preserve the hover pulse, touch target and keyboard focus', async ({ page, browserName }) => {
   await page.goto('/#/link-controls');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const preview = page.locator('.example-primitives').first();
@@ -22,8 +23,10 @@ test('platform links preserve the hover pulse, touch target and keyboard focus',
 
   await page.mouse.move(0, 0);
   await github.focus();
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Shift+Tab');
+  const tab = tabToAllControls(browserName);
+  await page.keyboard.press(tab);
+  await expect(npm).toBeFocused();
+  await page.keyboard.press(`Shift+${tab}`);
   await expect(github).toBeFocused();
   await expect(github).toHaveCSS('outline-style', 'solid');
   await expect(github).toHaveCSS('outline-width', '2px');
