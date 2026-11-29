@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
-import { componentIds, pages } from '../demo/content.ts';
+import { componentIds, pages } from '../demo/content';
 
 const [baseUrl = 'http://127.0.0.1:4173/', output = 'test-results/motion-audit'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chromium' });
