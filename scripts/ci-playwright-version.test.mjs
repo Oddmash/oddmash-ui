@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { resolvePlaywrightVersion } from './ci-playwright-version.mjs';
+import { readLockedPlaywrightVersion, resolvePlaywrightVersion } from './ci-playwright-version.mjs';
 
 const lock = version => `importers:\n\n  .:\n    devDependencies:\n      '@playwright/test':\n        specifier: ^1.65.0\n        version: ${version}\n`;
 
@@ -19,4 +19,10 @@ test('resolves the committed React 18 and React 19 lockfiles', () => {
   const locks = ['../pnpm-lock.yaml', '../tests/compatibility/react18/pnpm-lock.yaml']
     .map(path => readFileSync(new URL(path, import.meta.url), 'utf8'));
   assert.match(resolvePlaywrightVersion(...locks), /^\d+\.\d+\.\d+$/);
+});
+
+test('Mobile resolves from its own lockfile', () => {
+  assert.equal(readLockedPlaywrightVersion(lock('1.66.0')), '1.66.0');
+  const mobileLock = readFileSync(new URL('../packages/mobile/pnpm-lock.yaml', import.meta.url), 'utf8');
+  assert.match(readLockedPlaywrightVersion(mobileLock), /^\d+\.\d+\.\d+$/);
 });
