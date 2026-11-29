@@ -1,3 +1,4 @@
+@use 'motion-preference' as motion;
 @use 'generated/tokens.css';
 @use 'scrollbar-gutter';
 @use 'additional-components';
@@ -37,10 +38,12 @@
   font-weight: var(--om-semantic-font-weight);
   cursor: pointer;
   gap: var(--om-semantic-space-sm);
-  transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease);
+  @include motion.enabled {
+    transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease);
+  }
   &:disabled {
     opacity: var(--om-semantic-number-opacity-0-5);
     cursor: not-allowed;
@@ -270,11 +273,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .om-dialog-overlay[data-state='open'] {
-    animation: om-overlay-in var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+    @include motion.enabled {
+      animation: om-overlay-in var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+    }
   }
 
   .om-dialog-content[data-state='open'] {
-    animation: om-enter var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+    @include motion.enabled {
+      animation: om-enter var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+    }
   }
 
   @keyframes om-overlay-in {
@@ -358,40 +365,7 @@
   border-color: var(--om-semantic-color-muted);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .om-button:active:not(:disabled) { transform: translateY(var(--om-semantic-dimension-px-1)); }
-}
-
-// Reset only library motion within this scope. Set the attribute on a portal
-// container as well when it is mounted outside the scoped subtree.
-:is([data-om-motion='none'], [data-om-motion='none'] *) {
-  &.om-button,
-  &.om-tabs-trigger,
-  &.om-switch,
-  &.om-switch::before,
-  &.om-checkbox,
-  &.om-radio,
-  &.om-dialog-overlay[data-state],
-  &.om-dialog-content[data-state],
-  &.om-select-dropdown > [role='listbox'],
-  &.om-alert[role='alert'],
-  &.om-accordion > summary,
-  &.om-pagination > :is(a, button),
-  &.om-breadcrumbs button,
-  &.om-spinner,
-  &.om-skeleton,
-  &.om-toast[data-state],
-  &.om-toast[data-state] [data-icon='loading'],
-  &.om-toast-viewport,
-  &.om-toast-viewport > .om-toast-region,
-  &.om-toast > button {
-    animation: none;
-    transition: none;
-  }
-
-  @supports selector(::details-content) {
-    &.om-accordion::details-content {
-      display: block;
-      transition: none;
-    }
+  .om-button:active:not(:disabled) {
+    @include motion.enabled { transform: translateY(var(--om-semantic-dimension-px-1)); }
   }
 }

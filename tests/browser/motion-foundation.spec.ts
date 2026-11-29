@@ -10,7 +10,7 @@ test('scoped motion preferences preserve focus and immediate native state', asyn
   await control.press('Space');
   expect(await control.isChecked()).toBe(!wasChecked);
   await expect(control).toBeFocused();
-  expect(await control.evaluate(element => getComputedStyle(element, '::before').transitionProperty)).toBe('none');
+  expect(await control.evaluate(element => getComputedStyle(element, '::before').transitionDuration)).toBe('0s');
   await control.press('Space');
   expect(await control.isChecked()).toBe(wasChecked);
 });
@@ -43,8 +43,20 @@ test('semantic motion roles resolve in both themes and do not suppress adjacent 
   }
   const buttons = page.locator('.om-button');
   await buttons.first().evaluate(element => element.setAttribute('data-om-motion', 'none'));
-  await expect(buttons.first()).toHaveCSS('transition-property', 'none');
-  await expect(buttons.nth(1)).not.toHaveCSS('transition-property', 'none');
+  await expect(buttons.first()).toHaveCSS('transition-duration', '0s');
+  await expect(buttons.nth(1)).not.toHaveCSS('transition-duration', '0s');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(buttons.nth(1)).toHaveCSS('transition-property', 'none');
+  await expect(buttons.nth(1)).toHaveCSS('transition-duration', '0s');
+});
+
+test('scoped preference leaves consumer-defined button motion active', async ({ page }) => {
+  await page.goto('/#/button');
+  const button = page.locator('.playground .preview .om-button').first();
+  await page.addStyleTag({ content: '@keyframes consumer-motion { to { opacity: .5 } } .consumer-motion { animation: consumer-motion 2s infinite; }' });
+  await button.evaluate(element => {
+    element.classList.add('consumer-motion');
+    element.parentElement!.setAttribute('data-om-motion', 'none');
+  });
+  await expect(button).toHaveCSS('animation-name', 'consumer-motion');
+  await expect(button).toHaveCSS('transition-duration', '0s');
 });
