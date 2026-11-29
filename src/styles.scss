@@ -360,3 +360,38 @@
 @media (prefers-reduced-motion: no-preference) {
   .om-button:active:not(:disabled) { transform: translateY(var(--om-semantic-dimension-px-1)); }
 }
+
+// Reset only library motion within this scope. Set the attribute on a portal
+// container as well when it is mounted outside the scoped subtree.
+:is([data-om-motion='none'], [data-om-motion='none'] *) {
+  &.om-button,
+  &.om-tabs-trigger,
+  &.om-switch,
+  &.om-switch::before,
+  &.om-checkbox,
+  &.om-radio,
+  &.om-dialog-overlay[data-state],
+  &.om-dialog-content[data-state],
+  &.om-select-dropdown > [role='listbox'],
+  &.om-alert[role='alert'],
+  &.om-accordion > summary,
+  &.om-pagination > :is(a, button),
+  &.om-breadcrumbs button,
+  &.om-spinner,
+  &.om-skeleton,
+  &.om-toast[data-state],
+  &.om-toast[data-state] [data-icon='loading'],
+  &.om-toast-viewport,
+  &.om-toast-viewport > .om-toast-region,
+  &.om-toast > button {
+    animation: none;
+    transition: none;
+  }
+
+  @supports selector(::details-content) {
+    &.om-accordion::details-content {
+      display: block;
+      transition: none;
+    }
+  }
+}
