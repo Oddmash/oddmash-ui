@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { translations } from '../../demo/translations';
 import { recipes } from '../../demo/motion-gallery/catalog';
 import { readFile } from 'node:fs/promises';
 
@@ -18,7 +19,19 @@ test('registry identities, bounds and source paths match the built examples', as
     const markdown = await document.text();
     expect(markdown).toContain(recipe.accessibility);
     expect(markdown).toContain(`#/motion-gallery/${recipe.id}`);
-    expect(markdown).toContain((await readFile(`demo/motion-gallery/${recipe.id}.tsx`, 'utf8')).trimEnd());
+    const source = (await readFile(`demo/motion-gallery/${recipe.id}.tsx`, 'utf8')).trimEnd();
+    expect(markdown).toContain(source);
+    for (const [index, locale] of ['ko', 'ja', 'zh-CN'].entries()) {
+      const path = `recipes/${locale}/${recipe.id}.md`;
+      expect(links).toContain(path);
+      const localized = await request.get('/' + path);
+      expect(localized.ok()).toBe(true);
+      const body = await localized.text();
+      expect(body).toContain(`# ${translations[recipe.title][index]}`);
+      expect(body).toContain(translations[recipe.accessibility][index]);
+      expect(body).toContain(`?lang=${locale}#/motion-gallery/${recipe.id}`);
+      expect(body).toContain(source);
+    }
   }
 });
 
@@ -70,7 +83,7 @@ test('localized deep links preserve native motion-free keyboard state', async ({
   expect(await toggle.evaluate(element => getComputedStyle(element, '::before').transitionProperty)).toBe('none');
 });
 
-test('a delayed source request cannot overwrite a newer clipboard copy', async ({ page }) => {
+test('source copying is enabled only after the corresponding data loads', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: {
       writeText: async (text: string) => { document.documentElement.dataset.clipboard = text; },
@@ -85,10 +98,11 @@ test('a delayed source request cannot overwrite a newer clipboard copy', async (
     await held;
     await route.continue();
   });
-  await page.goto('/#/motion-gallery/copy-confirmation');
+  await page.goto('/#/motion-gallery/copy-confirmation', { waitUntil: 'commit' });
   try {
-    await page.getByRole('button', { name: 'Copy source recipes.scss' }).click();
     await requestStarted;
+    const delayedCopy = page.getByRole('button', { name: 'Copy source recipes.scss' });
+    await expect(delayedCopy).toBeDisabled();
     await page.getByRole('button', { name: 'Copy source recipe-props.ts' }).click();
     await expect(page.getByText('Source copied', { exact: true })).toBeVisible();
     const source = await readFile('demo/motion-gallery/recipe-props.ts', 'utf8');
@@ -96,10 +110,45 @@ test('a delayed source request cannot overwrite a newer clipboard copy', async (
     const response = page.waitForResponse(response => /\/assets\/recipes-.*\.js$/.test(response.url()));
     release();
     await (await response).finished();
-    // Wait for the page's pending dynamic import to finish evaluating.
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(delayedCopy).toBeEnabled();
     await expect(page.locator('html')).toHaveAttribute('data-clipboard', source);
   } finally {
     release();
   }
+});
+
+
+test('holding clears on release and can still be canceled after the threshold', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/#/motion-gallery/hold-to-confirm');
+  const hold = page.getByRole('button', { name: 'Hold to clear' });
+  const status = page.getByText('Sample history cleared', { exact: true });
+  await hold.hover();
+  await page.mouse.down();
+  await page.clock.fastForward(1000);
+  await expect(status).toBeHidden();
+  await page.mouse.move(1, 1);
+  await page.mouse.up();
+  await expect(status).toBeHidden();
+  await hold.hover();
+  await page.mouse.down();
+  await page.clock.fastForward(1000);
+  await expect(status).toBeHidden();
+  await page.mouse.up();
+  await expect(status).toBeVisible();
+});
+
+test('repeated copy confirmation updates the same live region', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+  });
+  await page.goto('/#/motion-gallery/copy-confirmation');
+  const copy = page.getByRole('button', { name: 'Copy path' });
+  const status = page.locator('.gallery-preview [role=status]');
+  await copy.click();
+  await expect(status).toHaveText('Path copied');
+  const firstResult = await status.locator('span').elementHandle();
+  await copy.click();
+  await expect(status).toHaveText('Path copied');
+  expect(await firstResult!.evaluate(element => element.isConnected)).toBe(false);
 });

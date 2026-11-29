@@ -4,7 +4,7 @@ import type { RecipeProps } from './recipe-props';
 import './recipes.scss';
 
 export default function CopyConfirmation({ value, t }: RecipeProps) {
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [status, setStatus] = useState<{ attempt: number; result: 'copied' | 'failed' } | null>(null);
   const generation = useRef(0);
   const timer = useRef<number | undefined>(undefined);
 
@@ -16,13 +16,14 @@ export default function CopyConfirmation({ value, t }: RecipeProps) {
   async function copy() {
     const attempt = ++generation.current;
     window.clearTimeout(timer.current);
+    setStatus(null);
     try {
       await navigator.clipboard.writeText('project/interaction-log');
       if (attempt !== generation.current) return;
-      setStatus('copied');
-      timer.current = window.setTimeout(() => setStatus('idle'), value);
+      setStatus({ attempt, result: 'copied' });
+      timer.current = window.setTimeout(() => setStatus(null), value);
     } catch {
-      if (attempt === generation.current) setStatus('failed');
+      if (attempt === generation.current) setStatus({ attempt, result: 'failed' });
     }
   }
 
@@ -31,7 +32,7 @@ export default function CopyConfirmation({ value, t }: RecipeProps) {
       <code>project/interaction-log</code>
       <Button onClick={copy}>{t('Copy path')}</Button>
       <span role="status">
-        {status === 'copied' ? t('Path copied') : status === 'failed' ? t('Could not copy. Try again.') : ''}
+        {status && <span key={status.attempt}>{t(status.result === 'copied' ? 'Path copied' : 'Could not copy. Try again.')}</span>}
       </span>
     </div>
   );

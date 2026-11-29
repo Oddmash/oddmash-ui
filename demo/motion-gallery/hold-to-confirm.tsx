@@ -7,18 +7,16 @@ export default function HoldToConfirm({ value, t }: RecipeProps) {
   const [holding, setHolding] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [cleared, setCleared] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
+  const press = useRef<{ pointerId: number; readyAt: number } | null>(null);
   const primary = useRef<HTMLButtonElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
     if (confirming) confirm.current?.focus();
   }, [confirming]);
 
   function cancelHold() {
-    window.clearTimeout(timer.current);
-    timer.current = undefined;
+    press.current = null;
     setHolding(false);
   }
 
@@ -37,20 +35,27 @@ export default function HoldToConfirm({ value, t }: RecipeProps) {
         data-holding={holding}
         style={{ '--recipe-duration': `${value}ms` } as CSSProperties}
         onPointerDown={event => {
-          if (cleared || !event.isPrimary || event.button !== 0) return;
-          cancelHold();
+          if (cleared || press.current || !event.isPrimary || event.button !== 0) return;
+          press.current = { pointerId: event.pointerId, readyAt: performance.now() + value };
           setHolding(true);
-          timer.current = window.setTimeout(clearHistory, value);
         }}
         onPointerMove={event => {
-          if (timer.current === undefined) return;
+          if (press.current?.pointerId !== event.pointerId) return;
           const bounds = event.currentTarget.getBoundingClientRect();
           if (event.clientX < bounds.left || event.clientX > bounds.right ||
               event.clientY < bounds.top || event.clientY > bounds.bottom) cancelHold();
         }}
-        onPointerUp={cancelHold}
-        onPointerLeave={cancelHold}
-        onPointerCancel={cancelHold}
+        onPointerUp={event => {
+          const active = press.current;
+          if (!active || active.pointerId !== event.pointerId) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const inside = event.clientX >= bounds.left && event.clientX <= bounds.right &&
+            event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+          if (inside && performance.now() >= active.readyAt) clearHistory();
+          else cancelHold();
+        }}
+        onPointerLeave={event => { if (press.current?.pointerId === event.pointerId) cancelHold(); }}
+        onPointerCancel={event => { if (press.current?.pointerId === event.pointerId) cancelHold(); }}
         onContextMenu={event => { if (holding) event.preventDefault(); }}
         onBlur={cancelHold}
         onClick={event => { if (!cleared && event.detail === 0) setConfirming(true); }}

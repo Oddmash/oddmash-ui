@@ -28,6 +28,8 @@ export const translations: Record<string, Translation> = {
   'Copy confirmation': ['복사 확인', 'コピー結果の通知', '复制确认'],
   'Source copied': ['소스를 복사했습니다', 'ソースをコピーしました', '源代码已复制'],
   'Copy source': ['소스 복사', 'ソースをコピー', '复制源代码'],
+  'Interactive preview': ['인터랙티브 미리보기', 'インタラクティブプレビュー', '交互预览'],
+  'Source unavailable. Reload to try again.': ['소스를 불러오지 못했습니다. 새로고침해 다시 시도하세요.', 'ソースを取得できません。再読み込みしてお試しください。', '无法加载源代码。请刷新后重试。'],
   'Loading preview': ['미리보기 불러오는 중', 'プレビューを読み込み中', '正在载入预览'],
   'Micro-interactions': ['마이크로 인터랙션', 'マイクロインタラクション', '微交互'],
   'No matching recipes': ['일치하는 예제가 없습니다', '該当する操作例がありません', '没有匹配的示例'],
