@@ -5,6 +5,13 @@ import { previewTranslations } from './preview-translations';
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  'Mobile interactions': ['모바일 인터랙션', 'モバイルインタラクション', '移动端交互'],
+  'Try the Mobile workspace examples and read the component guides.': ['Mobile 워크스페이스의 예제를 실행하고 컴포넌트 사용법을 살펴보세요.', 'Mobile ワークスペースの例を試し、コンポーネントガイドを確認できます。', '体验 Mobile 工作区中的示例，并查阅组件指南。'],
+  'Experimental alpha': ['실험적 알파', '実験的アルファ', '实验性 Alpha'],
+  'Try all six Mobile examples': ['Mobile 예제 6개 실행하기', 'Mobile の例を6つ試す', '体验全部六个 Mobile 示例'],
+  'Component guides': ['컴포넌트 가이드', 'コンポーネントガイド', '组件指南'],
+  'Support and limitations': ['지원 범위 및 제한 사항', 'サポート範囲と制限事項', '支持范围和限制'],
+  'Device verification': ['실기기 검증', '実機検証', '真机验证'],
   Close: ['닫기', '閉じる', '关闭'],
   Unavailable: ['사용할 수 없음', '利用不可', '不可用'],
   'Use soft corners': ['부드러운 모서리 적용하기', '丸みのある角を使う', '使用柔和圆角'],

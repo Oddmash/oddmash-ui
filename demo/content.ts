@@ -96,6 +96,12 @@ export const pages = [
     group: 'Patterns',
     description: 'Filter captured events by type and by the selected element.',
   },
+  {
+    id: 'mobile-interactions',
+    title: 'Mobile interactions',
+    group: 'Patterns',
+    description: 'Try the Mobile workspace examples and read the component guides.',
+  },
 ] as const;
 export type PageId = (typeof pages)[number]['id'];
 export type ComponentId =
