@@ -73,7 +73,9 @@ export default function HoldToConfirm({ value, t }: RecipeProps) {
             primary.current?.focus();
           }
         }}>
-          <Button ref={confirm} onClick={clearHistory}>{t('Confirm clear')}</Button>
+          <Button ref={confirm} onClick={clearHistory} onKeyDown={event => {
+            if (event.key === 'Enter' && event.repeat) event.preventDefault();
+          }}>{t('Confirm clear')}</Button>
           <Button variant="secondary" onClick={() => {
             setConfirming(false);
             primary.current?.focus();

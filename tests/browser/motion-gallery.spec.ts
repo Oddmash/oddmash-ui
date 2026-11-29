@@ -38,6 +38,35 @@ test('registry identities, bounds and source paths match the built examples', as
   }
 });
 
+test('gallery root and unknown recipe links explain how to open a preview', async ({ page }) => {
+  for (const hash of ['#/motion-gallery', '#/motion-gallery/unknown']) {
+    await page.goto('/?lang=ko' + hash);
+    await expect(page.getByText('예제를 선택하면 미리보기와 소스 코드를 볼 수 있습니다.')).toBeVisible();
+    await page.getByRole('link', { name: '스프링 스위치' }).click();
+    await expect(page.getByRole('switch')).toBeVisible();
+    await expect(page.getByRole('link', { name: '프로젝트에서 이 예제 실행하기' }))
+      .toHaveAttribute('href', './recipes/ko/spring-switch.md');
+  }
+});
+
+test('invalid parameters remain visible and have associated range and step guidance', async ({ page }) => {
+  await page.goto('/#/motion-gallery/hold-to-confirm');
+  const duration = page.getByRole('spinbutton', { name: 'Hold duration (ms)' });
+  for (const invalid of ['9999', '850', '']) {
+    await duration.fill(invalid);
+    await duration.press('Tab');
+    await expect(duration).toHaveValue(invalid);
+    await expect(duration).toHaveAttribute('aria-invalid', 'true');
+    await expect(duration).toHaveAccessibleDescription('Enter a value from 400 to 1600 ms in increments of 100.');
+  }
+  await duration.fill('900');
+  await expect(duration).not.toHaveAttribute('aria-invalid');
+  await duration.fill('9999');
+  await page.getByRole('button', { name: 'Reset demo' }).click();
+  await expect(duration).toHaveValue('800');
+  await expect(duration).not.toHaveAttribute('aria-invalid');
+});
+
 test('a failed preview leaves source copying and recipe navigation available', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
@@ -99,6 +128,24 @@ test('keyboard confirmation can be canceled and reset at 320px', async ({ page }
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await expect(hold).toHaveAttribute('aria-disabled', 'false');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('confirm clear requires a fresh Enter press from either keyboard entry point', async ({ page }) => {
+  await page.goto('/#/motion-gallery/hold-to-confirm');
+  const confirm = page.getByRole('button', { name: 'Confirm clear' });
+  const status = page.getByText('Sample history cleared', { exact: true });
+  for (const name of ['Hold to clear', 'Clear without holding']) {
+    await page.getByRole('button', { name, exact: true }).focus();
+    await page.keyboard.down('Enter');
+    await expect(confirm).toBeFocused();
+    await page.keyboard.down('Enter');
+    await expect(status).toBeHidden();
+    await page.keyboard.up('Enter');
+    await expect(status).toBeHidden();
+    await confirm.press('Enter');
+    await expect(status).toBeVisible();
+    await page.getByRole('button', { name: 'Reset demo' }).click();
+  }
 });
 
 test('localized deep links preserve native motion-free keyboard state', async ({ page }) => {

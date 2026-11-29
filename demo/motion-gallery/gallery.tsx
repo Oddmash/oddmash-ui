@@ -32,11 +32,13 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   const [value, setValue] = useState(recipe.parameter.initial);
   const [revision, setRevision] = useState(0);
   const [replay, setReplay] = useState(0);
+  const [parameterInvalid, setParameterInvalid] = useState(false);
   const [copyStatus, setCopyStatus] = useState<{ attempt: number; text: string } | null>(null);
   const [sources, setSources] = useState<Record<string, string | null>>({});
   const title = useRef<HTMLHeadingElement>(null);
   const activeAttempt = useRef(0);
   const Preview = previews[recipe.id];
+  const { min, max, step, unit } = recipe.parameter;
 
   useLayoutEffect(() => {
     title.current?.focus();
@@ -71,24 +73,29 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
       <p>{t('Experimental')} · {t(recipe.accessibility)}</p>
       <div className="gallery-controls">
         <label>
-          {t(recipe.parameter.label)} ({recipe.parameter.unit})
+          {t(recipe.parameter.label)} ({unit})
           <Input
             type="number"
-            min={recipe.parameter.min}
-            max={recipe.parameter.max}
-            step={recipe.parameter.step}
+            min={min}
+            max={max}
+            step={step}
+            required
+            aria-invalid={parameterInvalid || undefined}
+            aria-describedby={parameterInvalid ? 'recipe-parameter-error' : undefined}
             defaultValue={recipe.parameter.initial}
             key={revision}
             onChange={event => {
               const next = event.currentTarget.valueAsNumber;
-              if (event.currentTarget.validity.valid && Number.isFinite(next)) setValue(next);
+              const valid = event.currentTarget.validity.valid && Number.isFinite(next);
+              setParameterInvalid(!valid);
+              if (valid) setValue(next);
             }}
-            onBlur={event => { event.currentTarget.value = String(value); }}
           />
         </label>
         <Button variant="secondary" onClick={() => {
           setValue(recipe.parameter.initial);
           setReplay(0);
+          setParameterInvalid(false);
           setRevision(previous => previous + 1);
         }}>{t('Reset demo')}</Button>
         {recipe.id === 'orbit-loading' && (
@@ -96,6 +103,10 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
             {t('Replay animation')}
           </Button>
         )}
+      </div>
+      <div role="status">
+        {parameterInvalid && <p id="recipe-parameter-error">{t('Enter a value from {min} to {max} {unit} in increments of {step}.')
+          .replace('{min}', String(min)).replace('{max}', String(max)).replace('{unit}', unit).replace('{step}', String(step))}</p>}
       </div>
       <div className="gallery-preview">
         <PreviewBoundary message={t('Preview unavailable. Reload or choose another recipe.')}>
@@ -171,7 +182,9 @@ export function MotionGallery() {
         ))}
       </ul>
       {!filtered.length && <p role="status">{t('No matching recipes')}</p>}
-      {selected && <RecipeStage key={selected.id} recipe={selected} />}
+      {selected
+        ? <RecipeStage key={selected.id} recipe={selected} />
+        : <p>{t('Select a recipe to open its preview and source code.')}</p>}
     </div>
   );
 }
