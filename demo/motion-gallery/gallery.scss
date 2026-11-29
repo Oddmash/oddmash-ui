@@ -12,7 +12,7 @@
 .gallery-controls input { max-inline-size: 100%; }
 .gallery-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--gallery-column-min)), 1fr));
   gap: var(--om-semantic-space-sm);
   list-style: none;
   padding: 0;

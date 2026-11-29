@@ -6,7 +6,7 @@ const referencePages = (): Plugin => ({
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
       const path = new URL(req.url ?? '/', 'http://localhost').pathname;
-      if (!path.startsWith('/reference/') && path !== '/sitemap.xml' && path !== '/llms.txt') return next();
+      if (!path.startsWith('/reference/') && !path.startsWith('/recipes/') && path !== '/sitemap.xml' && path !== '/llms.txt') return next();
       const asset = resolveReferenceAsset(path);
       res.statusCode = asset ? 200 : 404;
       res.setHeader('Content-Type', (asset?.type ?? 'text/plain') + '; charset=utf-8');

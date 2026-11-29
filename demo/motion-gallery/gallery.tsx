@@ -1,8 +1,9 @@
 import { Button, Input, Select } from '@oddmash/ui';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLocale } from '../locale';
 import { recipes, type Recipe } from './catalog';
 import type { RecipeProps } from './recipe-props';
+import galleryTokens from './gallery-tokens.json';
 import './gallery.scss';
 
 const views = import.meta.glob<{ default: React.ComponentType<RecipeProps> }>(['./*.tsx', '!./gallery.tsx']);
@@ -17,22 +18,26 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   const { t } = useLocale();
   const [value, setValue] = useState(recipe.parameter.initial);
   const [revision, setRevision] = useState(0);
-  const [copyStatus, setCopyStatus] = useState('');
+  const [copyStatus, setCopyStatus] = useState<{ attempt: number; text: string } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const activeAttempt = useRef(0);
   const Preview = previews[recipe.id];
 
-  useLayoutEffect(() => title.current?.focus(), []);
-  useEffect(() => () => { activeAttempt.current++; }, []);
+  useLayoutEffect(() => {
+    title.current?.focus();
+    return () => { activeAttempt.current++; };
+  }, []);
 
   async function copySource(path: string) {
     const attempt = ++activeAttempt.current;
+    setCopyStatus(null);
     try {
       const source = await raw[`./${path}`]();
+      if (attempt !== activeAttempt.current) return;
       await navigator.clipboard.writeText(source);
-      if (attempt === activeAttempt.current) setCopyStatus('Source copied');
+      if (attempt === activeAttempt.current) setCopyStatus({ attempt, text: 'Source copied' });
     } catch {
-      if (attempt === activeAttempt.current) setCopyStatus('Could not copy. Try again.');
+      if (attempt === activeAttempt.current) setCopyStatus({ attempt, text: 'Could not copy. Try again.' });
     }
   }
 
@@ -75,7 +80,9 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
         ))}
       </div>
       <p><code>react</code> · <code>@oddmash/ui</code> · <code>sass</code></p>
-      <span role="status">{copyStatus && t(copyStatus)}</span>
+      <span role="status">
+        {copyStatus && <span key={copyStatus.attempt}>{t(copyStatus.text)}</span>}
+      </span>
     </section>
   );
 }
@@ -102,7 +109,7 @@ export function MotionGallery() {
   ));
 
   return (
-    <div className="motion-gallery">
+    <div className="motion-gallery" style={{ '--gallery-column-min': galleryTokens.columnMinimum } as CSSProperties}>
       <div className="gallery-controls">
         <label>
           {t('Find a recipe')}

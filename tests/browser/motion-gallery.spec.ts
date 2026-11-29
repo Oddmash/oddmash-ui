@@ -12,7 +12,13 @@ test('registry identities, bounds and source paths match the built examples', as
     expect(initial).toBeGreaterThanOrEqual(min);
     expect(initial).toBeLessThanOrEqual(max);
     expect((initial - min) % step).toBe(0);
-    expect(links).toContain(`#/motion-gallery/${recipe.id}`);
+    expect(links).toContain(`recipes/${recipe.id}.md`);
+    const document = await request.get(`/recipes/${recipe.id}.md`);
+    expect(document.ok()).toBe(true);
+    const markdown = await document.text();
+    expect(markdown).toContain(recipe.accessibility);
+    expect(markdown).toContain(`#/motion-gallery/${recipe.id}`);
+    expect(markdown).toContain((await readFile(`demo/motion-gallery/${recipe.id}.tsx`, 'utf8')).trimEnd());
   }
 });
 
@@ -62,4 +68,38 @@ test('localized deep links preserve native motion-free keyboard state', async ({
   await expect(toggle).toBeChecked();
   await expect(toggle).toBeFocused();
   expect(await toggle.evaluate(element => getComputedStyle(element, '::before').transitionProperty)).toBe('none');
+});
+
+test('a delayed source request cannot overwrite a newer clipboard copy', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async (text: string) => { document.documentElement.dataset.clipboard = text; },
+    } });
+  });
+  let release: () => void = () => {};
+  let requested: () => void = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  const requestStarted = new Promise<void>(resolve => { requested = resolve; });
+  await page.route('**/assets/recipes-*.js', async route => {
+    requested();
+    await held;
+    await route.continue();
+  });
+  await page.goto('/#/motion-gallery/copy-confirmation');
+  try {
+    await page.getByRole('button', { name: 'Copy source recipes.scss' }).click();
+    await requestStarted;
+    await page.getByRole('button', { name: 'Copy source recipe-props.ts' }).click();
+    await expect(page.getByText('Source copied', { exact: true })).toBeVisible();
+    const source = await readFile('demo/motion-gallery/recipe-props.ts', 'utf8');
+    await expect(page.locator('html')).toHaveAttribute('data-clipboard', source);
+    const response = page.waitForResponse(response => /\/assets\/recipes-.*\.js$/.test(response.url()));
+    release();
+    await (await response).finished();
+    // Wait for the page's pending dynamic import to finish evaluating.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.locator('html')).toHaveAttribute('data-clipboard', source);
+  } finally {
+    release();
+  }
 });

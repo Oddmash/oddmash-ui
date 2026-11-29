@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { staticTooltipHeading, staticTooltipUsage, staticTooltipCode } from './tooltip-static-example';
 import { galleryDescription, galleryTitle, recipes } from './motion-gallery/catalog';
 import { componentIds, details, pages } from './content';
@@ -51,6 +52,30 @@ export const createReferencePages = () => {
       urls.push(canonical(locale, page.id));
     }
   }
+  for (const recipe of recipes) {
+    const preview = site + '#/motion-gallery/' + recipe.id;
+    const filesToCopy = [
+      [`${recipe.id}.tsx`, 'tsx'],
+      ['recipes.scss', 'scss'],
+      ['recipe-props.ts', 'ts'],
+    ];
+    files[`recipes/${recipe.id}.md`] = [
+      `# ${recipe.title}`,
+      '',
+      recipe.description,
+      '',
+      recipe.accessibility,
+      '',
+      `[Interactive preview](${preview})`,
+      '',
+      ...filesToCopy.flatMap(([file, language]) => [
+        `## ${file}`, '',
+        '```' + language,
+        readFileSync(new URL(`./motion-gallery/${file}`, import.meta.url), 'utf8').trimEnd(),
+        '```', '',
+      ]),
+    ].join('\n');
+  }
   files['llms.txt'] = [
     '# Oddmash UI',
     '',
@@ -61,7 +86,7 @@ export const createReferencePages = () => {
     '',
     `## ${galleryTitle}`,
     `- [${galleryTitle}](${site}#/motion-gallery): ${galleryDescription}`,
-    ...recipes.map(recipe => `- [${recipe.title}](${site}#/motion-gallery/${recipe.id}): ${recipe.description}`),
+    ...recipes.map(recipe => `- [${recipe.title}](${site}recipes/${recipe.id}.md): ${recipe.description}`),
     '',
   ].join('\n');
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(url => `<url><loc>${escape(url)}</loc></url>`).join('')}</urlset>`;
@@ -74,6 +99,6 @@ export const resolveReferenceAsset = (pathname: string) => {
   const file = path.endsWith('/') ? path + 'index.html' : path;
   const files = createReferencePages();
   if (!Object.hasOwn(files, file)) return undefined;
-  const type = file.endsWith('.css') ? 'text/css' : file.endsWith('.xml') ? 'application/xml' : file.endsWith('.txt') ? 'text/plain' : 'text/html';
+  const type = file.endsWith('.css') ? 'text/css' : file.endsWith('.xml') ? 'application/xml' : (file.endsWith('.txt') || file.endsWith('.md')) ? 'text/plain' : 'text/html';
   return { body: files[file], type };
 };
