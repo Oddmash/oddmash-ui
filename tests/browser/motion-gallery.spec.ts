@@ -19,6 +19,8 @@ test('registry identities, bounds and source paths match the built examples', as
     const markdown = await document.text();
     expect(markdown).toContain(recipe.accessibility);
     expect(markdown).toContain(`#/motion-gallery/${recipe.id}`);
+    expect(markdown).toContain(`import Recipe from './${recipe.id}';`);
+    expect(markdown).toContain(`<Recipe value={${initial}} t={label => label} />`);
     const source = (await readFile(`demo/motion-gallery/${recipe.id}.tsx`, 'utf8')).trimEnd();
     expect(markdown).toContain(source);
     for (const [index, locale] of ['ko', 'ja', 'zh-CN'].entries()) {
@@ -30,9 +32,36 @@ test('registry identities, bounds and source paths match the built examples', as
       expect(body).toContain(`# ${translations[recipe.title][index]}`);
       expect(body).toContain(translations[recipe.accessibility][index]);
       expect(body).toContain(`?lang=${locale}#/motion-gallery/${recipe.id}`);
+      expect(body).toContain(translations['Run this recipe in your project'][index]);
       expect(body).toContain(source);
     }
   }
+});
+
+test('a failed preview leaves source copying and recipe navigation available', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+  });
+  await page.route('**/assets/copy-confirmation-*.js', async route => {
+    const response = await route.fetch();
+    const source = await response.text();
+    if (source.includes("import type { RecipeProps } from './recipe-props';")) {
+      await route.fulfill({ response });
+    } else {
+      await route.abort('failed');
+    }
+  });
+  await page.goto('/#/motion-gallery/copy-confirmation');
+  await expect(page.getByRole('alert')).toHaveText('Preview unavailable. Reload or choose another recipe.');
+  await page.getByRole('button', { name: 'Copy source copy-confirmation.tsx' }).click();
+  await expect(page.getByText('Source copied', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Run this recipe in your project' }))
+    .toHaveAttribute('href', './recipes/copy-confirmation.md');
+  await page.getByRole('link', { name: 'Spring switch' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  const toggle = page.getByRole('switch');
+  await toggle.press('Space');
+  await expect(toggle).toBeChecked();
 });
 
 test('search and copy use the selected recipe and its exact source', async ({ page }) => {
