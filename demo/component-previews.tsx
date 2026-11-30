@@ -234,7 +234,7 @@ export const getComponentPreviews = (
     <LoadingPreview>
       <label>
         {t('Exporting events (65%)')}
-        <Progress value={65} max={100} />
+        <Progress value={65} max={100} data-om-progress-motion />
       </label>
     </LoadingPreview>
   ),
