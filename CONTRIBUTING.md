@@ -23,7 +23,7 @@ pnpm exec vite preview --config demo/vite.config.ts
 # http://localhost:4173/#/mobile-interactions
 ```
 
-The workspace entry supports the four UI locales. The Mobile examples and guides currently use English.
+The workspace entry, six Mobile component guides, support summary and device summary support English, Korean, Japanese and Simplified Chinese. The live examples and detailed verification references use English. Localized Markdown templates are in `packages/mobile/guide-locales/`. Use one `<!-- example -->` marker for each code example in the matching English source, in the same order. The site build inserts those examples into the localized HTML and downloadable Markdown.
 
 
 ## Use from another local project

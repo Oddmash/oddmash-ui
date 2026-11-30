@@ -1,0 +1,95 @@
+{
+  "ko": {
+    "language": "한국어",
+    "sections": [
+      "시작하기",
+      "컴포넌트",
+      "검증 자료"
+    ],
+    "skip": "본문으로 건너뛰기",
+    "site": "사이트 탐색",
+    "documentation": "문서",
+    "demos": "라이브 예제",
+    "markdown": "Markdown 원문 보기",
+    "pages": "문서 목록",
+    "code": "코드 예제",
+    "table": "참고 표",
+    "props": "속성",
+    "english": "영문",
+    "titles": {
+      "bottom-sheet": "바텀 시트",
+      "adaptive-dialog": "적응형 대화상자",
+      "swipe-action": "스와이프 동작",
+      "pull-to-refresh": "당겨서 새로고침",
+      "action-sheet": "동작 시트",
+      "bottom-navigation": "하단 탐색",
+      "support": "지원 범위 및 제한 사항",
+      "device-tests": "실기기 검증"
+    },
+    "copyCode": "코드 복사",
+    "copied": "복사했습니다",
+    "copyError": "코드를 선택해 복사하세요"
+  },
+  "ja": {
+    "language": "日本語",
+    "sections": [
+      "はじめに",
+      "コンポーネント",
+      "検証資料"
+    ],
+    "skip": "本文へ移動",
+    "site": "サイトナビゲーション",
+    "documentation": "ドキュメント",
+    "demos": "動作デモ",
+    "markdown": "Markdown の原文を表示",
+    "pages": "ドキュメント一覧",
+    "code": "コード例",
+    "table": "参照表",
+    "props": "プロパティ",
+    "english": "英語",
+    "titles": {
+      "bottom-sheet": "ボトムシート",
+      "adaptive-dialog": "適応型ダイアログ",
+      "swipe-action": "スワイプ操作",
+      "pull-to-refresh": "引っ張って更新",
+      "action-sheet": "アクションシート",
+      "bottom-navigation": "ボトムナビゲーション",
+      "support": "サポート範囲と制限事項",
+      "device-tests": "実機検証"
+    },
+    "copyCode": "コードをコピー",
+    "copied": "コピーしました",
+    "copyError": "コードを選択してコピーしてください"
+  },
+  "zh-CN": {
+    "language": "简体中文",
+    "sections": [
+      "开始使用",
+      "组件",
+      "验证资料"
+    ],
+    "skip": "跳转到正文",
+    "site": "站点导航",
+    "documentation": "文档",
+    "demos": "交互演示",
+    "markdown": "查看 Markdown 源文档",
+    "pages": "文档页面",
+    "code": "代码示例",
+    "table": "参考表",
+    "props": "属性",
+    "english": "英文",
+    "titles": {
+      "bottom-sheet": "底部面板",
+      "adaptive-dialog": "自适应对话框",
+      "swipe-action": "滑动操作",
+      "pull-to-refresh": "下拉刷新",
+      "action-sheet": "操作面板",
+      "bottom-navigation": "底部导航",
+      "support": "支持范围和限制",
+      "device-tests": "真机验证"
+    },
+    "copyCode": "复制代码",
+    "copied": "已复制",
+    "copyError": "请选择代码后复制"
+  }
+}

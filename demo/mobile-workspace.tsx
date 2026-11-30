@@ -1,4 +1,5 @@
 import { useLocale } from './locale';
+import guideLocales from '../packages/mobile/guide-locales/navigation.json';
 
 const components = [
   ['Bottom Sheet', 'bottom-sheet'],
@@ -10,7 +11,9 @@ const components = [
 ] as const;
 
 export function MobileWorkspace() {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const localized = locale === 'en' ? undefined : guideLocales[locale];
+  const guideUrl = (slug: string) => `./mobile/guide/${localized ? `${locale}/` : ''}${slug}/`;
   return (
     <section aria-labelledby="mobile-guides">
       <p><code>@oddmash/mobile-interactions</code> · {t('Experimental alpha')}</p>
@@ -18,12 +21,12 @@ export function MobileWorkspace() {
       <h2 id="mobile-guides">{t('Component guides')}</h2>
       <ul>
         {components.map(([name, slug]) => (
-          <li key={slug}><a href={`./mobile/guide/${slug}/`}>{name}</a></li>
+          <li key={slug}><a href={guideUrl(slug)}>{localized?.titles[slug] ?? name}</a></li>
         ))}
       </ul>
       <p>
-        <a href="./mobile/guide/support/">{t('Support and limitations')}</a>{' · '}
-        <a href="./mobile/guide/device-tests/">{t('Device verification')}</a>{' · '}
+        <a href={guideUrl('support')}>{t('Support and limitations')}</a>{' · '}
+        <a href={guideUrl('device-tests')}>{t('Device verification')}</a>{' · '}
         <a href="./mobile/llms.txt">llms.txt</a>
       </p>
     </section>
