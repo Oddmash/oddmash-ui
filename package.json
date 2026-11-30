@@ -221,7 +221,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "demo": "vite --config demo/vite.config.ts",
-    "build:demo": "vite build --config demo/vite.config.ts",
+    "build:demo": "vite build --config demo/vite.config.ts && node scripts/build-mobile-docs.mjs",
     "check": "pnpm run tokens:check && pnpm run build && pnpm run typecheck && pnpm run lint && pnpm test && pnpm run test:bundle && pnpm run build:demo",
     "test:browser": "playwright test",
     "test:a11y": "playwright test --grep \"accessibility|contrast\"",

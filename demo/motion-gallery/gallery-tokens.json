@@ -1,3 +1,5 @@
 {
-  "columnMinimum": "14rem"
+  "columnMinimum": "14rem",
+  "toastHeightLimit": "20rem",
+  "indicatorLayer": 1
 }

@@ -1,0 +1,6 @@
+// Scope the library declarations without changing the styles consumers add.
+@mixin enabled {
+  &:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) {
+    @content;
+  }
+}
