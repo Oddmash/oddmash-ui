@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { classifyBrowserScope, readPullRequestPaths } from './ci-browser-scope.mjs';
+import { classifyBrowserScope, readPullRequestPaths, requiresMobileChecks } from './ci-browser-scope.mjs';
 
 const classify = (paths, event = 'pull_request', baseRef = 'develop') => classifyBrowserScope({ event, baseRef, paths });
 
@@ -46,6 +46,17 @@ test('explicit base retains earlier runtime changes across multiple commits', ()
     assert.deepEqual(paths.sort(), ['src/toast.tsx', 'tests/toast.test.tsx']);
     assert.equal(classify(paths).browser, true);
     assert.throws(() => readPullRequestPaths('', cwd));
+
+    const mobileBase = git('rev-parse', 'HEAD');
+    mkdirSync(join(cwd, 'packages', 'mobile'), { recursive: true });
+    writeFileSync(join(cwd, 'packages', 'mobile', '한글.md'), 'Mobile documentation');
+    git('add', '.');
+    git('commit', '-qm', 'Mobile documentation');
+    const mobilePaths = readPullRequestPaths(mobileBase, cwd);
+    assert.deepEqual(mobilePaths, ['packages/mobile/한글.md']);
+    assert.equal(requiresMobileChecks('pull_request', mobilePaths), true);
+    assert.equal(requiresMobileChecks('pull_request', ['docs/general.md']), false);
+    assert.equal(requiresMobileChecks('push', []), true);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
