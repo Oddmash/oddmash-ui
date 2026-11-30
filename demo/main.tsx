@@ -20,6 +20,7 @@ import './docs-shell.scss';
 import InteractionLab from './interaction-lab';
 import { TimelineFilters } from './timeline-filters';
 import { RadiusLab } from './radius-lab';
+import { MobileWorkspace } from './mobile-workspace';
 import { MotionGallery } from './motion-gallery/gallery';
 import { npmPackageUrl, repositoryUrl, packageMinorVersion } from './package-links';
 import { readThemePreference, readSystemTheme, themeOptions, type ThemePreference } from './theme';
@@ -333,6 +334,8 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
                 <Typography />
               ) : page === 'tokens' ? (
                 <TokenExplorer />
+              ) : page === 'mobile-interactions' ? (
+                <MobileWorkspace />
               ) : page === 'motion-gallery' ? (
                 <MotionGallery />
               ) : page === 'radius' ? (
