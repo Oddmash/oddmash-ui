@@ -738,10 +738,32 @@ select.om-select {
   }
 }
 
+.om-toast [data-om-toast-icon-paused],
+.om-toast-region[data-stack-hidden='true'] .om-toast [data-icon='loading'] {
+  --om-toast-icon-play-state: paused;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .om-toast[data-state='open'] [data-icon='loading']:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-spinner-turn var(--om-semantic-duration-ms-900) linear infinite; }
-  .om-toast[data-state='open']:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-toast-in var(--om-toast-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)) both; }
-  .om-toast[data-state='closing']:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-toast-out var(--om-toast-exit-duration, var(--om-semantic-duration-ms-220)) var(--om-toast-exit-ease, var(--om-semantic-easing-curve-0-4-0-0-2-1)) both; }
+  .om-toast[data-state='open'] [data-icon='loading'] {
+    @include motion.enabled {
+      animation: om-spinner-turn var(--om-semantic-duration-ms-900) linear infinite;
+      animation-play-state: var(--om-toast-icon-play-state, running);
+    }
+  }
+  .om-toast[data-state='open'] {
+    @include motion.enabled {
+      animation: om-toast-in
+        var(--om-toast-reflow-duration, var(--om-semantic-duration-ms-240))
+        var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)) both;
+    }
+  }
+  .om-toast[data-state='closing'] {
+    @include motion.enabled {
+      animation: om-toast-out
+        var(--om-toast-exit-duration, var(--om-semantic-duration-ms-220))
+        var(--om-toast-exit-ease, var(--om-semantic-easing-curve-0-4-0-0-2-1)) both;
+    }
+  }
 
   @keyframes om-toast-in {
     from { opacity: 0; transform: translateY(var(--om-semantic-dimension-px-12)) scale(.97); }

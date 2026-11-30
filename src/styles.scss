@@ -285,14 +285,23 @@
 @media (prefers-reduced-motion: no-preference) {
   .om-dialog-overlay[data-state='open'] {
     @include motion.enabled {
-      animation: om-overlay-in var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+      animation: om-overlay-in
+        var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
+        var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
     }
   }
 
   .om-dialog-content[data-state='open'] {
     @include motion.enabled {
-      animation: om-enter var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+      animation: om-dialog-reveal
+        var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
+        var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
     }
+  }
+
+  @keyframes om-dialog-reveal {
+    from { translate: 0 var(--om-semantic-motion-reveal-distance, var(--om-semantic-dimension-px-5)); }
+    to { translate: 0 0; }
   }
 
   @keyframes om-overlay-in {
