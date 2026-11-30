@@ -1,4 +1,5 @@
 import { packageVersion } from './package-links';
+import { galleryDescription, galleryTitle } from './motion-gallery/catalog';
 import {
   extendedComponents,
   extendedComponentIds,
@@ -101,6 +102,12 @@ export const pages = [
     title: 'Mobile interactions',
     group: 'Patterns',
     description: 'Try the Mobile workspace examples and read the component guides.',
+  },
+  {
+    id: 'motion-gallery',
+    title: galleryTitle,
+    group: 'Patterns',
+    description: galleryDescription,
   },
 ] as const;
 export type PageId = (typeof pages)[number]['id'];

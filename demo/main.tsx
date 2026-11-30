@@ -21,6 +21,7 @@ import InteractionLab from './interaction-lab';
 import { TimelineFilters } from './timeline-filters';
 import { RadiusLab } from './radius-lab';
 import { MobileWorkspace } from './mobile-workspace';
+import { MotionGallery } from './motion-gallery/gallery';
 import { npmPackageUrl, repositoryUrl, packageMinorVersion } from './package-links';
 import { readThemePreference, readSystemTheme, themeOptions, type ThemePreference } from './theme';
 import docsShellTokens from './docs-shell-tokens.json';
@@ -29,6 +30,7 @@ const navigationGroups = [...new Set(pages.map((page) => page.group))];
 
 const readPage = (): PageId => {
   const candidate = location.hash.slice(2);
+  if (candidate.startsWith('motion-gallery/')) return 'motion-gallery';
   return pages.find((page) => page.id === candidate)?.id ?? 'overview';
 };
 const Overview = () => {
@@ -319,6 +321,8 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
                 <TokenExplorer />
               ) : page === 'mobile-interactions' ? (
                 <MobileWorkspace />
+              ) : page === 'motion-gallery' ? (
+                <MotionGallery />
               ) : page === 'radius' ? (
                 <RadiusLab />
               ) : page === 'timeline-filters' ? (
