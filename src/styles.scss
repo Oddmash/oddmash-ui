@@ -1,3 +1,4 @@
+@use 'motion-preference' as motion;
 @use 'generated/tokens.css';
 @use 'scrollbar-gutter';
 @use 'additional-components';
@@ -38,11 +39,13 @@
   font-weight: var(--om-semantic-font-weight);
   cursor: pointer;
   gap: var(--om-semantic-space-sm);
-  transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    box-shadow var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease));
+  @include motion.enabled {
+    transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      box-shadow var(--om-semantic-motion-press-duration) var(--om-semantic-motion-press-ease);
+  }
   &:disabled {
     opacity: var(--om-semantic-number-opacity-0-5);
     cursor: not-allowed;
@@ -282,15 +285,19 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .om-dialog-overlay[data-state='open'] {
-    animation: om-overlay-in
-      var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
-      var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    @include motion.enabled {
+      animation: om-overlay-in
+        var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
+        var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    }
   }
 
   .om-dialog-content[data-state='open'] {
-    animation: om-dialog-reveal
-      var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
-      var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    @include motion.enabled {
+      animation: om-dialog-reveal
+        var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
+        var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    }
   }
 
   @keyframes om-dialog-reveal {

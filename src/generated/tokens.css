@@ -85,6 +85,7 @@
   --om-primitive-duration-ms-140: 0.14s;
   --om-primitive-duration-ms-1600: 1.6s;
   --om-primitive-duration-ms-950: 0.95s;
+  --om-primitive-duration-ms-0: 0s;
   --om-primitive-number-opacity-0-5: 0.5;
   --om-primitive-number-layer-1000: 1000;
   --om-primitive-number-layer-1001: 1001;
@@ -152,6 +153,16 @@
   --om-semantic-shadow: var(--om-primitive-shadow-panel);
   --om-semantic-motion-duration: var(--om-primitive-motion-fast);
   --om-semantic-motion-ease: var(--om-primitive-motion-ease);
+  --om-semantic-motion-instant-duration: var(--om-primitive-duration-ms-0);
+  --om-semantic-motion-press-ease: var(--om-primitive-easing-curve-0-4-0-0-2-1);
+  --om-semantic-motion-reveal-duration: var(--om-primitive-duration-ms-160);
+  --om-semantic-motion-reveal-ease: var(--om-primitive-easing-curve-0-22-0-8-0-3-1);
+  --om-semantic-motion-reveal-distance: var(--om-primitive-dimension-px-5);
+  --om-semantic-motion-exit-duration: var(--om-primitive-duration-ms-220);
+  --om-semantic-motion-exit-ease: var(--om-primitive-easing-curve-0-4-0-0-2-1);
+  --om-semantic-motion-exit-distance: var(--om-primitive-dimension-px-5);
+  --om-semantic-motion-reflow-duration: var(--om-primitive-duration-ms-240);
+  --om-semantic-motion-reflow-ease: var(--om-primitive-easing-curve-0-22-0-8-0-3-1);
   --om-semantic-control-touch-target: var(--om-primitive-dimension-px-44);
   --om-semantic-dimension-px-440: var(--om-primitive-dimension-px-440);
   --om-semantic-dimension-px-3: var(--om-primitive-dimension-px-3);
@@ -199,6 +210,8 @@
   --om-semantic-easing-curve-0-2-0-8-0-2-1: var(--om-primitive-easing-curve-0-2-0-8-0-2-1);
   --om-semantic-easing-curve-0-45-0-0-55-1: var(--om-primitive-easing-curve-0-45-0-0-55-1);
   --om-semantic-border-default: var(--om-primitive-border-width) solid var(--om-semantic-color-border);
+  --om-semantic-motion-press-duration: var(--om-primitive-duration-ms-120);
+  --om-semantic-motion-press-distance: var(--om-primitive-dimension-px-1);
   --om-semantic-dimension-px-2: var(--om-primitive-dimension-px-2);
   --om-semantic-dimension-px-1: var(--om-primitive-dimension-px-1);
   --om-semantic-dimension-px-32: var(--om-primitive-dimension-px-32);
@@ -296,6 +309,7 @@
   --om-primitive-duration-ms-140: 0.14s;
   --om-primitive-duration-ms-1600: 1.6s;
   --om-primitive-duration-ms-950: 0.95s;
+  --om-primitive-duration-ms-0: 0s;
   --om-primitive-number-opacity-0-5: 0.5;
   --om-primitive-number-layer-1000: 1000;
   --om-primitive-number-layer-1001: 1001;
@@ -363,6 +377,16 @@
   --om-semantic-shadow: var(--om-primitive-shadow-panel);
   --om-semantic-motion-duration: var(--om-primitive-motion-fast);
   --om-semantic-motion-ease: var(--om-primitive-motion-ease);
+  --om-semantic-motion-instant-duration: var(--om-primitive-duration-ms-0);
+  --om-semantic-motion-press-ease: var(--om-primitive-easing-curve-0-4-0-0-2-1);
+  --om-semantic-motion-reveal-duration: var(--om-primitive-duration-ms-160);
+  --om-semantic-motion-reveal-ease: var(--om-primitive-easing-curve-0-22-0-8-0-3-1);
+  --om-semantic-motion-reveal-distance: var(--om-primitive-dimension-px-5);
+  --om-semantic-motion-exit-duration: var(--om-primitive-duration-ms-220);
+  --om-semantic-motion-exit-ease: var(--om-primitive-easing-curve-0-4-0-0-2-1);
+  --om-semantic-motion-exit-distance: var(--om-primitive-dimension-px-5);
+  --om-semantic-motion-reflow-duration: var(--om-primitive-duration-ms-240);
+  --om-semantic-motion-reflow-ease: var(--om-primitive-easing-curve-0-22-0-8-0-3-1);
   --om-semantic-control-touch-target: var(--om-primitive-dimension-px-44);
   --om-semantic-dimension-px-440: var(--om-primitive-dimension-px-440);
   --om-semantic-dimension-px-3: var(--om-primitive-dimension-px-3);
@@ -410,6 +434,8 @@
   --om-semantic-easing-curve-0-2-0-8-0-2-1: var(--om-primitive-easing-curve-0-2-0-8-0-2-1);
   --om-semantic-easing-curve-0-45-0-0-55-1: var(--om-primitive-easing-curve-0-45-0-0-55-1);
   --om-semantic-border-default: var(--om-primitive-border-width) solid var(--om-semantic-color-border);
+  --om-semantic-motion-press-duration: var(--om-primitive-duration-ms-120);
+  --om-semantic-motion-press-distance: var(--om-primitive-dimension-px-1);
   --om-semantic-dimension-px-2: var(--om-primitive-dimension-px-2);
   --om-semantic-dimension-px-1: var(--om-primitive-dimension-px-1);
   --om-semantic-dimension-px-32: var(--om-primitive-dimension-px-32);
