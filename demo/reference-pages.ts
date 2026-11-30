@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { staticTooltipHeading, staticTooltipUsage, staticTooltipCode } from './tooltip-static-example';
+import { galleryDescription, galleryTitle, recipeDocumentPath, recipes } from './motion-gallery/catalog';
 import { componentIds, details, pages } from './content';
 import { translations } from './translations';
 import { packageVersion } from './package-links';
@@ -50,6 +53,56 @@ export const createReferencePages = () => {
       urls.push(canonical(locale, page.id));
     }
   }
+  for (const recipe of recipes) {
+    const sourceSections = [
+      [`${recipe.id}.tsx`, 'tsx'],
+      ['recipes.scss', 'scss'],
+      ['recipe-props.ts', 'ts'],
+    ].flatMap(([file, language]) => [
+      `## ${file}`, '',
+      '```' + language,
+      readFileSync(resolve('demo/motion-gallery', file), 'utf8').trimEnd(),
+      '```', '',
+    ]);
+    for (const locale of locales) {
+      const t = (text: string) => translate(locale, text);
+      const preview = `${site}?lang=${locale}#/motion-gallery/${recipe.id}`;
+      files[recipeDocumentPath(locale, recipe.id)] = [
+        `# ${t(recipe.title)}`, '',
+        t(recipe.description), '',
+        t(recipe.accessibility), '',
+        `[${t('Interactive preview')}](${preview})`, '',
+        `## ${t('Run this recipe in your project')}`, '',
+        t('In a Vite React TypeScript project, install the dependencies and save the source files below next to src/main.tsx.'), '',
+        '```sh', 'npm install @oddmash/ui', 'npm install -D sass', '```', '',
+        t('Replace src/main.tsx with this entry point, then run npm run dev. The sample uses the default parameter and keeps the English labels.'), '',
+        '```tsx',
+        "import { createRoot } from 'react-dom/client';",
+        "import '@oddmash/ui/styles.css';",
+        `import Recipe from './${recipe.id}';`, '',
+        "createRoot(document.getElementById('root')!).render(",
+        `  <Recipe value={${recipe.parameter.initial}} t={label => label} />,`,
+        ');',
+        '```', '',
+        ...sourceSections,
+      ].join('\n');
+    }
+  }
+  files['llms.txt'] = [
+    '# Oddmash UI',
+    '',
+    '> React components and design tokens.',
+    '',
+    '## Component documentation',
+    ...locales.map(locale => `- [${names[locale]}](${canonical(locale)})`),
+    '',
+    `## ${galleryTitle}`,
+    `- [${galleryTitle}](${site}#/motion-gallery): ${galleryDescription}`,
+    ...recipes.flatMap(recipe => locales.map(locale =>
+      `- [${translate(locale, recipe.title)} (${names[locale]})](${site}${recipeDocumentPath(locale, recipe.id)}): ${translate(locale, recipe.description)}`,
+    )),
+    '',
+  ].join('\n');
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(url => `<url><loc>${escape(url)}</loc></url>`).join('')}</urlset>`;
   files['reference/style.css'] = `:root{${Object.entries(referenceTokens).map(([key,value])=>`--reference-${key}:${value}`).join(';')}}html{color-scheme:light dark;font-family:system-ui,sans-serif}body{max-inline-size:var(--reference-measure);margin:0 auto;padding:var(--reference-spaceLarge) var(--reference-space);line-height:1.65}header,nav{display:flex;flex-wrap:wrap;gap:var(--reference-space);align-items:center}header{justify-content:space-between;border-block-end:var(--reference-borderWidth) solid GrayText;padding-block-end:var(--reference-space)}main{padding-block:var(--reference-space)}.lead{color:GrayText}a{color:LinkText;text-underline-offset:var(--reference-underlineOffset)}li p{margin-block-start:0}pre{overflow:auto;padding:var(--reference-space);border:var(--reference-borderWidth) solid GrayText;border-radius:var(--reference-radius)}table{border-collapse:collapse;inline-size:100%;overflow-wrap:anywhere}th,td{text-align:start;vertical-align:top;border-block-end:var(--reference-borderWidth) solid GrayText;padding:var(--reference-spaceSmall)}footer{border-block-start:var(--reference-borderWidth) solid GrayText;padding-block-start:var(--reference-space)}h1,h2{line-height:1.3}a:focus-visible{outline:var(--reference-focusWidth) solid Highlight;outline-offset:var(--reference-focusOffset)}`;
   return files;
@@ -60,6 +113,6 @@ export const resolveReferenceAsset = (pathname: string) => {
   const file = path.endsWith('/') ? path + 'index.html' : path;
   const files = createReferencePages();
   if (!Object.hasOwn(files, file)) return undefined;
-  const type = file.endsWith('.css') ? 'text/css' : file.endsWith('.xml') ? 'application/xml' : 'text/html';
+  const type = file.endsWith('.css') ? 'text/css' : file.endsWith('.xml') ? 'application/xml' : (file.endsWith('.txt') || file.endsWith('.md')) ? 'text/plain' : 'text/html';
   return { body: files[file], type };
 };

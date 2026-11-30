@@ -186,7 +186,7 @@ select.om-select {
     border-radius: 50%;
     background: var(--om-semantic-color-muted);
     justify-self: start;
-    transition: transform var(--om-semantic-duration-ms-160) var(--om-semantic-motion-ease), background-color var(--om-semantic-duration-ms-160) ease-out;
+    transition: transform var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease)), background-color var(--om-semantic-duration-ms-160) ease-out;
   }
 
   &:checked {
@@ -282,6 +282,8 @@ select.om-select {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.om-spinner[data-om-spinner-paused] { animation-play-state: paused; }
 
 @keyframes om-spinner-turn {
   to {
@@ -606,7 +608,7 @@ select.om-select {
     display: block;
     overflow: visible;
     block-size: var(--om-toast-stack-height, 0);
-    transition: block-size var(--om-semantic-duration-ms-240) var(--om-semantic-easing-curve-0-22-0-8-0-3-1);
+    transition: block-size var(--om-semantic-motion-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-semantic-motion-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1));
 
     > .om-toast-region {
       position: absolute;
@@ -614,7 +616,7 @@ select.om-select {
       z-index: var(--om-toast-layer, 0);
       transform: translateY(calc(-1 * var(--om-toast-offset, var(--om-semantic-dimension-px-0)))) scale(var(--om-toast-scale, 1));
       transform-origin: center bottom;
-      transition: transform var(--om-semantic-duration-ms-240) var(--om-semantic-easing-curve-0-22-0-8-0-3-1), opacity var(--om-semantic-duration-ms-180) ease-out;
+      transition: transform var(--om-semantic-motion-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-semantic-motion-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)), opacity var(--om-semantic-duration-ms-180) ease-out;
     }
 
     > .om-toast-region[data-stack-back='true'][data-state='open'] {
@@ -723,8 +725,8 @@ select.om-select {
 
 @media (prefers-reduced-motion: no-preference) {
   .om-toast[data-state='open'] [data-icon='loading'] { animation: om-spinner-turn var(--om-semantic-duration-ms-900) linear infinite; }
-  .om-toast[data-state='open'] { animation: om-toast-in var(--om-semantic-duration-ms-240) var(--om-semantic-easing-curve-0-22-0-8-0-3-1) both; }
-  .om-toast[data-state='closing'] { animation: om-toast-out var(--om-semantic-duration-ms-220) var(--om-semantic-easing-curve-0-4-0-0-2-1) both; }
+  .om-toast[data-state='open'] { animation: om-toast-in var(--om-semantic-motion-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-semantic-motion-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)) both; }
+  .om-toast[data-state='closing'] { animation: om-toast-out var(--om-semantic-motion-exit-duration, var(--om-semantic-duration-ms-220)) var(--om-semantic-motion-exit-ease, var(--om-semantic-easing-curve-0-4-0-0-2-1)) both; }
 
   @keyframes om-toast-in {
     from { opacity: 0; transform: translateY(var(--om-semantic-dimension-px-12)) scale(.97); }
