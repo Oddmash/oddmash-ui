@@ -618,7 +618,7 @@ select.om-select {
     overflow: visible;
     block-size: var(--om-toast-stack-height, 0);
     @include motion.enabled {
-      transition: block-size var(--om-semantic-motion-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-semantic-motion-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1));
+      transition: block-size var(--om-toast-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1));
     }
 
     > .om-toast-region {
@@ -628,7 +628,7 @@ select.om-select {
       transform: translateY(calc(-1 * var(--om-toast-offset, var(--om-semantic-dimension-px-0)))) scale(var(--om-toast-scale, 1));
       transform-origin: center bottom;
       @include motion.enabled {
-        transition: transform var(--om-semantic-motion-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-semantic-motion-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)), opacity var(--om-semantic-duration-ms-180) ease-out;
+        transition: transform var(--om-toast-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)), opacity var(--om-semantic-duration-ms-180) ease-out;
       }
     }
 
@@ -740,8 +740,8 @@ select.om-select {
 
 @media (prefers-reduced-motion: no-preference) {
   .om-toast[data-state='open'] [data-icon='loading']:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-spinner-turn var(--om-semantic-duration-ms-900) linear infinite; }
-  .om-toast[data-state='open']:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-toast-in var(--om-semantic-motion-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-semantic-motion-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)) both; }
-  .om-toast[data-state='closing']:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-toast-out var(--om-semantic-motion-exit-duration, var(--om-semantic-duration-ms-220)) var(--om-semantic-motion-exit-ease, var(--om-semantic-easing-curve-0-4-0-0-2-1)) both; }
+  .om-toast[data-state='open']:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-toast-in var(--om-toast-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)) both; }
+  .om-toast[data-state='closing']:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-toast-out var(--om-toast-exit-duration, var(--om-semantic-duration-ms-220)) var(--om-toast-exit-ease, var(--om-semantic-easing-curve-0-4-0-0-2-1)) both; }
 
   @keyframes om-toast-in {
     from { opacity: 0; transform: translateY(var(--om-semantic-dimension-px-12)) scale(.97); }

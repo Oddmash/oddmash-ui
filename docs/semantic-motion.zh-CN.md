@@ -23,3 +23,5 @@
 ```
 
 在组件实际的 DOM 祖先上设置覆盖值，并验证两种主题。更近的作用域可以覆盖继承值。采用布局动画前，请使用[基线测量](https://github.com/Oddmash/oddmash-ui/issues/186)比较重复交互。
+
+Toast 保留作用域内原有的时长与缓动覆盖。若只调整 Toast，请在其视口或祖先元素上设置 `--om-toast-reflow-duration`、`--om-toast-reflow-ease`、`--om-toast-exit-duration` 或 `--om-toast-exit-ease`。

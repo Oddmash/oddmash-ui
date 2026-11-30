@@ -23,3 +23,5 @@ Set `data-om-motion="none"` on a section to remove shared CSS animations and tra
 ```
 
 Define consumer overrides on the component's actual DOM ancestry and validate both themes. A closer scope can override an inherited token. Use [the baseline capture](https://github.com/Oddmash/oddmash-ui/issues/186) to compare repeated interactions before adopting layout animation.
+
+Toast preserves scoped legacy duration and easing overrides. To tune only Toast, set `--om-toast-reflow-duration`, `--om-toast-reflow-ease`, `--om-toast-exit-duration`, or `--om-toast-exit-ease` on its viewport or an ancestor.

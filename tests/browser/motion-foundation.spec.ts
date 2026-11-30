@@ -60,3 +60,37 @@ test('scoped preference leaves consumer-defined button motion active', async ({ 
   await expect(button).toHaveCSS('animation-name', 'consumer-motion');
   await expect(button).toHaveCSS('transition-duration', '0s');
 });
+
+test('toast motion keeps legacy scoped overrides and accepts an explicit toast override', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+  await page.goto('/#/toast-provider');
+  const viewport = page.getByTestId('managed-toast-viewport');
+  const show = page.getByRole('button', { name: 'Show saved notification' });
+  await viewport.evaluate(element => {
+    element.style.setProperty('--om-semantic-duration-ms-220', '0s');
+    element.style.setProperty('--om-semantic-duration-ms-240', '0s');
+    element.style.setProperty('--om-semantic-easing-curve-0-4-0-0-2-1', 'linear');
+  });
+  await show.dispatchEvent('click');
+  await page.clock.runFor(32);
+  const open = viewport.locator('.om-toast[data-state="open"]');
+  const closing = viewport.locator('.om-toast[data-state="closing"]');
+  await expect(open).toHaveCSS('animation-duration', '0s');
+  await open.getByRole('button').press('Enter');
+  await expect(closing).toHaveCSS('animation-duration', '0s');
+  await expect(closing).toHaveCSS('animation-timing-function', 'linear');
+
+  await page.clock.runFor(300);
+  await viewport.evaluate(element => {
+    element.style.setProperty('--om-toast-exit-duration', '70ms');
+    element.style.setProperty('--om-toast-exit-ease', 'ease-in');
+  });
+  await show.dispatchEvent('click');
+  await page.clock.runFor(32);
+  await open.getByRole('button').press('Enter');
+  await expect(closing).toHaveCSS('animation-duration', '0.07s');
+  await expect(closing).toHaveCSS('animation-timing-function', 'ease-in');
+});

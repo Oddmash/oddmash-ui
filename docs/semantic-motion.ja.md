@@ -23,3 +23,5 @@
 ```
 
 実際の DOM の祖先で上書きし、両テーマで確認します。より近い範囲で継承した値を上書きできます。レイアウトアニメーションを採用する前に、[基準の計測](https://github.com/Oddmash/oddmash-ui/issues/186)で繰り返し操作を比較します。
+
+Toast はスコープ内の従来の時間とイージングの上書きを引き続き適用します。Toast だけを調整するには、ビューポートまたは祖先要素に `--om-toast-reflow-duration`、`--om-toast-reflow-ease`、`--om-toast-exit-duration`、`--om-toast-exit-ease` を設定します。

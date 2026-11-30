@@ -23,3 +23,5 @@
 ```
 
 실제 DOM 조상에 값을 설정하고 두 테마에서 검증하세요. 가까운 범위에서 상속된 값을 재정의할 수 있습니다. 레이아웃 애니메이션을 도입하기 전 [기준선 측정](https://github.com/Oddmash/oddmash-ui/issues/186)으로 반복 동작을 비교하세요.
+
+Toast는 범위가 지정된 기존 지속 시간 및 이징 재정의를 유지합니다. Toast에만 적용하려면 뷰포트나 상위 요소에 `--om-toast-reflow-duration`, `--om-toast-reflow-ease`, `--om-toast-exit-duration`, `--om-toast-exit-ease`를 설정하세요.
