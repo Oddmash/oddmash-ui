@@ -1,3 +1,4 @@
+@use 'motion-preference' as motion;
 @use 'generated/tokens.css';
 @use 'scrollbar-gutter';
 @use 'additional-components';
@@ -9,6 +10,7 @@
 @use 'date-picker';
 @use 'tooltip';
 @use 'radius-profile';
+@use 'appearance-profile';
 @use 'tabs-indicator';
 
 .om-button,
@@ -30,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding: var(--om-semantic-space-xs) var(--om-semantic-space-md);
   border: var(--om-semantic-border-width) var(--om-semantic-border-style)
     var(--om-semantic-color-border);
@@ -38,11 +40,13 @@
   font-weight: var(--om-semantic-font-weight);
   cursor: pointer;
   gap: var(--om-semantic-space-sm);
-  transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    box-shadow var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease));
+  @include motion.enabled {
+    transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      box-shadow var(--om-semantic-motion-press-duration) var(--om-semantic-motion-press-ease);
+  }
   &:disabled {
     opacity: var(--om-semantic-number-opacity-0-5);
     cursor: not-allowed;
@@ -75,7 +79,7 @@
   font-size: var(--om-semantic-font-small);
 }
 .om-input {
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   width: 100%;
   min-width: 0;
   border: var(--om-semantic-border-width) var(--om-semantic-border-style)
@@ -282,15 +286,19 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .om-dialog-overlay[data-state='open'] {
-    animation: om-overlay-in
-      var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
-      var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    @include motion.enabled {
+      animation: om-overlay-in
+        var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
+        var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    }
   }
 
   .om-dialog-content[data-state='open'] {
-    animation: om-dialog-reveal
-      var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
-      var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    @include motion.enabled {
+      animation: om-dialog-reveal
+        var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
+        var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    }
   }
 
   @keyframes om-dialog-reveal {
@@ -308,7 +316,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   accent-color: var(--om-semantic-color-action);
   cursor: pointer;
   margin: 0;

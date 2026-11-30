@@ -1,0 +1,11 @@
+:where([data-om-density='compact']) {
+  --om-profile-control-height: var(--om-semantic-control-small);
+}
+
+:where([data-om-density='touch']) {
+  --om-profile-control-height: var(--om-semantic-dimension-px-44);
+}
+
+:where([data-om-density='default']) {
+  --om-profile-control-height: initial;
+}

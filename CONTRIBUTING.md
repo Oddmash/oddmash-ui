@@ -157,6 +157,28 @@ The document form keeps its reserved gutter while Oddmash Dialog locks the body.
 
 Run `pnpm exec playwright install chromium firefox webkit` before the browser suite when the browsers are not installed. Keep the four product README translations, language links, and visuals synchronized. Follow the [Oddmash organization contribution policy](https://github.com/Oddmash/.github/blob/main/CONTRIBUTING.md) and discuss cross-project API changes in an issue first.
 
+### Motion Gallery performance capture
+
+Build from a checkout with a clean tracked tree. The temporary revision marker identifies the static build under test. Remove it after the capture and before publishing any build.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+pnpm run build:demo
+git rev-parse HEAD > demo-dist/audit-revision.txt
+pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
+```
+
+In another terminal, run the capture and remove the marker.
+
+```sh
+pnpm exec playwright install chromium
+node scripts/measure-motion-gallery.mjs http://127.0.0.1:4173/
+rm demo-dist/audit-revision.txt
+```
+
+The [Motion Gallery performance baseline](docs/motion-gallery-performance.md) records the measured environment, results and limits.
+
 ## Branches, CI, and deployment
 
 - Target `develop` for feature, fix, documentation, test, and maintenance PRs; target `main` for consolidated releases or authorized hotfixes.
@@ -178,9 +200,35 @@ React 19 uses the root lockfile. React 18 uses a separate temporary checkout wit
 
 Each component preview has a dedicated browser test that exercises its behavior or rendered semantics before running axe in light and dark themes. CI includes failures with screenshots, traces, and visual diffs in the browser results artifact.
 
+The [motion baseline](docs/motion-audit.md) records representative browser-emulated widths, themes and forced-color states. Physical device, screen-reader and full component-state results are tracked separately.
+
 Run visual comparisons on Linux with the version of Chromium installed by Playwright. After reviewing an intentional change against the current baselines, regenerate them on Linux with `pnpm run test:visual --update-snapshots=all` and include the changed images in the PR.
 
 Automated accessibility checks are not a WCAG certification or a substitute for manual assistive-technology testing. Publishing remains a separate owner-approved action; npm scope ownership and release permission must be confirmed before any release.
+
+### Visual and motion baseline capture
+
+From the checkout containing the audit script, create a separate build checkout at the pinned baseline. Keep its static preview running in this terminal.
+
+```sh
+git worktree add --detach ../oddmash-ui-motion-baseline 0c98bca4afc362ebe6beceeec6ceb82c861551b6
+cd ../oddmash-ui-motion-baseline
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+pnpm run build:demo
+git rev-parse HEAD > demo-dist/audit-revision.txt
+pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
+```
+
+In a second terminal, run the capture from the original audit checkout.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec playwright install chromium
+pnpm exec tsx scripts/audit-motion.mts http://127.0.0.1:4173/
+```
+
+Open `report.json` in the printed `test-results/motion-audit/capture-*` directory. Verify that `sampledRevision` matches the pinned baseline and `auditRevision` matches the audit checkout. Use the completed `capture-*` directories and exclude any hidden `.capture-*` staging directory left by forced termination. Remove the temporary revision marker before publishing a build.
 
 ## Shared navigation and feedback
 
