@@ -821,8 +821,12 @@ select.om-select {
     }
   }
 
+  .om-select-dropdown > [role='listbox'][data-placement='above'] {
+    --om-select-reveal-start: inset(100% 0 0 0);
+  }
+
   @keyframes om-dropdown-reveal {
-    from { clip-path: inset(0 0 100% 0); }
+    from { clip-path: var(--om-select-reveal-start, inset(0 0 100% 0)); }
     to { clip-path: inset(0); }
   }
 

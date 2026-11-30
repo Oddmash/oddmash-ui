@@ -159,7 +159,7 @@ export const Example = ({ id }: { id: ComponentId }) => {
   if (id === 'tabs')
     return (
       <Tabs defaultValue="activity" className="tabs-example">
-        <TabsList aria-label={t('Project views')}>
+        <TabsList aria-label={t('Project views')} indicatorMotion="slide">
           <TabsTrigger value="activity">{t('Activity')}</TabsTrigger>
           <TabsTrigger value="settings">{t('Settings')}</TabsTrigger>
           <TabsTrigger value="members" disabled>

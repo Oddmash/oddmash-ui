@@ -1,0 +1,36 @@
+.om-tabs-list[data-om-tabs-indicator='slide'] { position: relative; }
+
+@media (forced-colors: none) {
+  .om-tabs-list[data-om-tabs-indicator-ready] {
+    .om-tabs-trigger[data-state='active'] { border-color: transparent; }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: calc(-1 * var(--om-semantic-border-width));
+      width: var(--om-semantic-dimension-px-1);
+      height: var(--om-semantic-dimension-px-2);
+      background: var(--om-semantic-color-accent);
+      pointer-events: none;
+      transform-origin: left top;
+      transform: translateX(var(--om-tabs-indicator-offset)) scaleX(var(--om-tabs-indicator-scale));
+    }
+
+    &[data-orientation='vertical']::after {
+      top: 0;
+      left: calc(-1 * var(--om-semantic-border-width));
+      width: var(--om-semantic-dimension-px-2);
+      height: var(--om-semantic-dimension-px-1);
+      transform: translateY(var(--om-tabs-indicator-offset)) scaleY(var(--om-tabs-indicator-scale));
+    }
+  }
+}
+
+@media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .om-tabs-list[data-om-tabs-indicator-ready]:where(:not([data-om-motion='none'], [data-om-motion='none'] *))::after {
+    transition: transform
+      var(--om-semantic-motion-reflow-duration, var(--om-semantic-motion-duration))
+      var(--om-semantic-motion-reflow-ease, var(--om-semantic-motion-ease));
+  }
+}
