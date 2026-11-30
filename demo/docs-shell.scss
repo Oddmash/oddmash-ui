@@ -71,3 +71,11 @@
     display: none;
   }
 }
+
+// The foreground and background must switch together to keep text readable.
+:root[data-om-theme-switching] .docs-app,
+:root[data-om-theme-switching] .docs-app *,
+:root[data-om-theme-switching] .docs-app *::before,
+:root[data-om-theme-switching] .docs-app *::after {
+  transition-duration: 0s !important;
+}

@@ -9,6 +9,7 @@
 @use 'date-picker';
 @use 'tooltip';
 @use 'radius-profile';
+@use 'appearance-profile';
 
 .om-button,
 .om-input,
@@ -29,7 +30,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding: var(--om-semantic-space-xs) var(--om-semantic-space-md);
   border: var(--om-semantic-border-width) var(--om-semantic-border-style)
     var(--om-semantic-color-border);
@@ -74,7 +75,7 @@
   font-size: var(--om-semantic-font-small);
 }
 .om-input {
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   width: 100%;
   min-width: 0;
   border: var(--om-semantic-border-width) var(--om-semantic-border-style)
@@ -307,7 +308,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   accent-color: var(--om-semantic-color-action);
   cursor: pointer;
   margin: 0;

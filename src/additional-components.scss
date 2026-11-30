@@ -19,7 +19,7 @@
 :is(.om-textarea, .om-select) {
   width: 100%;
   min-width: 0;
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
   border: var(--om-semantic-border-width) solid var(--om-semantic-color-border);
   border-radius: var(--om-radius-control, var(--om-semantic-radius-sm));
@@ -380,8 +380,8 @@ select.om-select {
 .om-pagination > :is(a, button, span) {
   display: inline-grid;
   place-items: center;
-  min-width: var(--om-semantic-control-height);
-  min-height: var(--om-semantic-control-height);
+  min-width: var(--om-profile-control-height, var(--om-semantic-control-height));
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding-inline: var(--om-semantic-space-sm);
   border: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
   border-radius: var(--om-semantic-radius-sm);
