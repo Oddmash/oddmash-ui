@@ -1,7 +1,7 @@
+.om-tabs-list[data-om-tabs-indicator='slide'] { position: relative; }
+
 @media (forced-colors: none) {
   .om-tabs-list[data-om-tabs-indicator-ready] {
-    position: relative;
-
     .om-tabs-trigger[data-state='active'] { border-color: transparent; }
 
     &::after {

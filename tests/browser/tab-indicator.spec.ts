@@ -62,3 +62,37 @@ test('checkbox press and radio selection preserve native behavior and geometry',
     if (role === 'checkbox') await expect(control).toHaveCSS('box-shadow', 'none');
   }
 });
+
+test('sliding indicator follows repositioned tabs inside a scaled ancestor', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/tabs');
+  const list = page.locator('.playground .preview').getByRole('tablist', { name: 'Project views' });
+  const active = list.getByRole('tab', { name: 'Settings' });
+  await active.press('Enter');
+  await expect(active).toHaveAttribute('aria-selected', 'true');
+  await expect(list).toHaveAttribute('data-om-tabs-indicator-ready', '');
+  await list.evaluate((element: HTMLElement) => {
+    element.parentElement!.style.transform = 'scale(0.8)';
+    element.parentElement!.style.transformOrigin = 'left top';
+    element.style.width = '500px';
+    element.style.justifyContent = 'flex-start';
+  });
+
+  const alignment = () => active.evaluate(tab => {
+    const list = tab.closest('[role="tablist"]') as HTMLElement;
+    const bounds = list.getBoundingClientRect();
+    const selected = tab.getBoundingClientRect();
+    const style = getComputedStyle(list, '::after');
+    const marker = new DOMMatrixReadOnly(style.transform);
+    const scale = bounds.width / list.offsetWidth;
+    const leftError = Math.abs((selected.left - bounds.left) - marker.e * scale);
+    const sizeError = Math.abs(selected.width - Number.parseFloat(style.width) * marker.a * scale);
+    return Math.max(leftError, sizeError);
+  });
+  await expect.poll(alignment).toBeLessThan(1);
+  const before = await offset(list);
+  await list.evaluate((element: HTMLElement) => { element.style.justifyContent = 'flex-end'; });
+  await expect.poll(() => offset(list)).toBeGreaterThan(before);
+  await expect.poll(alignment).toBeLessThan(1);
+  await expect(active).toHaveAttribute('aria-selected', 'true');
+});
