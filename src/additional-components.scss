@@ -186,7 +186,7 @@ select.om-select {
     border-radius: 50%;
     background: var(--om-semantic-color-muted);
     justify-self: start;
-    transition: transform var(--om-semantic-duration-ms-160) var(--om-semantic-motion-ease), background-color var(--om-semantic-duration-ms-160) ease-out;
+    transition: transform var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease)), background-color var(--om-semantic-duration-ms-160) ease-out;
   }
 
   &:checked {
