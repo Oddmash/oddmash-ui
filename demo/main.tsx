@@ -20,6 +20,7 @@ import './docs-shell.scss';
 import InteractionLab from './interaction-lab';
 import { TimelineFilters } from './timeline-filters';
 import { RadiusLab } from './radius-lab';
+import { MobileWorkspace } from './mobile-workspace';
 import { MotionGallery } from './motion-gallery/gallery';
 import { npmPackageUrl, repositoryUrl, packageMinorVersion } from './package-links';
 import { readThemePreference, readSystemTheme, themeOptions, type ThemePreference } from './theme';
@@ -127,13 +128,28 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
   useLayoutEffect(() => {
-    document.documentElement.dataset.omTheme = theme;
-    document.documentElement.style.colorScheme = theme;
+    const root = document.documentElement;
+    const changed = root.dataset.omTheme !== theme;
+    let afterPaint = 0;
+    let beforePaint = 0;
+    if (changed) {
+      root.dataset.omThemeSwitching = '';
+      beforePaint = requestAnimationFrame(() => {
+        afterPaint = requestAnimationFrame(() => { delete root.dataset.omThemeSwitching; });
+      });
+    }
+    root.dataset.omTheme = theme;
+    root.style.colorScheme = theme;
     try {
       localStorage.setItem('om-docs-theme', themePreference);
     } catch {
-      return;
+      // The current document still reflects the selected theme.
     }
+    return () => {
+      cancelAnimationFrame(beforePaint);
+      cancelAnimationFrame(afterPaint);
+      delete root.dataset.omThemeSwitching;
+    };
   }, [theme, themePreference]);
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -318,6 +334,8 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
                 <Typography />
               ) : page === 'tokens' ? (
                 <TokenExplorer />
+              ) : page === 'mobile-interactions' ? (
+                <MobileWorkspace />
               ) : page === 'motion-gallery' ? (
                 <MotionGallery />
               ) : page === 'radius' ? (
