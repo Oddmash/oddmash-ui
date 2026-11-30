@@ -14,6 +14,18 @@ pnpm run demo
 # http://localhost:5173
 ```
 
+The hosted Mobile examples, component guides, and Mobile `llms.txt` are generated into the documentation build. Preview those routes using the built site.
+
+```sh
+pnpm run build
+pnpm run build:demo
+pnpm exec vite preview --config demo/vite.config.ts
+# http://localhost:4173/#/mobile-interactions
+```
+
+The workspace entry, six Mobile component guides, support summary and device summary support English, Korean, Japanese and Simplified Chinese. The live examples and detailed verification references use English. Localized Markdown templates are in `packages/mobile/guide-locales/`. Use one `<!-- example -->` marker for each code example in the matching English source, in the same order. The site build inserts those examples into the localized HTML and downloadable Markdown.
+
+
 ## Use from another local project
 
 React 18.3.1 and React 19 are supported peers. Install the published package with `npm install @oddmash/ui`. To test a local change in a consuming project, build an archive with `pnpm pack`, then install the resulting `oddmash-ui-0.12.0.tgz` in the consuming project. Import `@oddmash/ui/styles.css` once. The package is ESM-only and does not include a global reset, Tailwind, an icon package, or a CSS-in-JS runtime.
@@ -188,9 +200,35 @@ React 19 uses the root lockfile. React 18 uses a separate temporary checkout wit
 
 Each component preview has a dedicated browser test that exercises its behavior or rendered semantics before running axe in light and dark themes. CI includes failures with screenshots, traces, and visual diffs in the browser results artifact.
 
+The [motion baseline](docs/motion-audit.md) records representative browser-emulated widths, themes and forced-color states. Physical device, screen-reader and full component-state results are tracked separately.
+
 Run visual comparisons on Linux with the version of Chromium installed by Playwright. After reviewing an intentional change against the current baselines, regenerate them on Linux with `pnpm run test:visual --update-snapshots=all` and include the changed images in the PR.
 
 Automated accessibility checks are not a WCAG certification or a substitute for manual assistive-technology testing. Publishing remains a separate owner-approved action; npm scope ownership and release permission must be confirmed before any release.
+
+### Visual and motion baseline capture
+
+From the checkout containing the audit script, create a separate build checkout at the pinned baseline. Keep its static preview running in this terminal.
+
+```sh
+git worktree add --detach ../oddmash-ui-motion-baseline 0c98bca4afc362ebe6beceeec6ceb82c861551b6
+cd ../oddmash-ui-motion-baseline
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+pnpm run build:demo
+git rev-parse HEAD > demo-dist/audit-revision.txt
+pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
+```
+
+In a second terminal, run the capture from the original audit checkout.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec playwright install chromium
+pnpm exec tsx scripts/audit-motion.mts http://127.0.0.1:4173/
+```
+
+Open `report.json` in the printed `test-results/motion-audit/capture-*` directory. Verify that `sampledRevision` matches the pinned baseline and `auditRevision` matches the audit checkout. Use the completed `capture-*` directories and exclude any hidden `.capture-*` staging directory left by forced termination. Remove the temporary revision marker before publishing a build.
 
 ## Shared navigation and feedback
 
