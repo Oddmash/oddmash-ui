@@ -1,5 +1,7 @@
 # Visual and motion baseline
 
+[한국어](ko/motion-audit.md) · [日本語](ja/motion-audit.md) · [简体中文](zh-CN/motion-audit.md)
+
 This engineering record covers develop commit `0c98bca4afc362ebe6beceeec6ceb82c861551b6`. Chromium 158.0.8127.18 ran on macOS with simulated viewport and forced-colors settings. The full unit suite passed 125 tests at the baseline. Physical Android and iOS input require separate measurements.
 
 ## Capture evidence
