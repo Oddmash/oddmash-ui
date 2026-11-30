@@ -98,6 +98,12 @@ export const pages = [
     description: 'Filter captured events by type and by the selected element.',
   },
   {
+    id: 'mobile-interactions',
+    title: 'Mobile interactions',
+    group: 'Patterns',
+    description: 'Try the Mobile workspace examples and read the component guides.',
+  },
+  {
     id: 'motion-gallery',
     title: galleryTitle,
     group: 'Patterns',
