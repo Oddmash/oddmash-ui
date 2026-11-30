@@ -25,9 +25,9 @@ export default function DragReorder({ value, t }: RecipeProps) {
       <ol ref={list} className="om-recipe-reorder" style={{ '--recipe-duration': `${value}ms` } as CSSProperties}>
         {items.map((item, index) => (
           <li key={item} data-order={index} data-dragged={dragged === item}>
-            <Button
+            <span
               className="om-recipe-drag-handle"
-              aria-label={`${t('Drag to reorder')}: ${t(item)}`}
+              aria-hidden="true"
               onPointerDown={event => {
                 if (event.button !== 0 || !event.isPrimary) return;
                 event.currentTarget.setPointerCapture(event.pointerId);
@@ -41,7 +41,7 @@ export default function DragReorder({ value, t }: RecipeProps) {
               }}
               onLostPointerCapture={() => setDragged(null)}
               onPointerCancel={() => setDragged(null)}
-            ><span aria-hidden="true">⠿</span></Button>
+            >⠿</span>
             <span>{t(item)}</span>
             <Button variant="secondary" aria-label={`${t('Move up')}: ${t(item)}`} aria-disabled={index === 0} onClick={() => move(index, index - 1)}>↑</Button>
             <Button variant="secondary" aria-label={`${t('Move down')}: ${t(item)}`} aria-disabled={index === items.length - 1} onClick={() => move(index, index + 1)}>↓</Button>

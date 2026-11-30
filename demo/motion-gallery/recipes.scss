@@ -71,7 +71,7 @@
   border-block-end: var(--om-semantic-focus-width) solid currentColor;
   translate: var(--recipe-indicator) 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: var(--recipe-indicator-layer);
 }
 .om-recipe-segments > button { overflow-wrap: anywhere; min-inline-size: 0; }
 .om-recipe-orbit {
@@ -100,7 +100,10 @@
   transform-origin: left;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .om-recipe-magnetic-label { transition: translate var(--om-semantic-motion-duration) ease-out; }
+  .om-recipe-magnetic-label {
+    translate: var(--recipe-magnetic-offset, none);
+    transition: translate var(--om-semantic-motion-duration) ease-out;
+  }
   .om-recipe-layout-mark { transition: translate var(--recipe-duration) ease-out, scale var(--recipe-duration) ease-out; }
   .om-recipe-segments::before { transition: translate var(--recipe-duration) ease-out; }
   .om-recipe-orbit { animation: om-recipe-orbit var(--recipe-duration) linear; }
@@ -112,7 +115,7 @@
   position: relative;
   inset: auto;
   inline-size: 100%;
-  max-block-size: min(50vh, 20rem);
+  max-block-size: min(50vh, var(--recipe-toast-height-limit));
   margin-block-start: var(--om-semantic-space-sm);
 }
 .om-recipe-swipe {
@@ -136,7 +139,12 @@
   overflow-wrap: anywhere;
 }
 .om-recipe-reorder li[data-dragged='true'] { background: var(--om-semantic-color-bg); }
-.om-recipe-drag-handle { touch-action: pan-y; user-select: none; }
+.om-recipe-drag-handle {
+  padding: var(--om-semantic-space-sm);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
 .om-recipe-elastic {
   display: grid;
   justify-items: center;

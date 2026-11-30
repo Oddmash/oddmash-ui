@@ -133,6 +133,12 @@ export const recipes = [
 ] as const satisfies readonly Recipe[];
 
 export type RecipeId = (typeof recipes)[number]['id'];
+export const recipeSourceFiles = (id: string) => [
+  [`${id}.tsx`, 'tsx'],
+  ['recipes.scss', 'scss'],
+  ['recipe-props.ts', 'ts'],
+  ['gallery-tokens.json', 'json'],
+] as const;
 export const recipeDocumentPath = (locale: string, id: string) =>
   `recipes/${locale === 'en' ? '' : locale + '/'}${id}.md`;
 export const galleryTitle = 'Motion Gallery';

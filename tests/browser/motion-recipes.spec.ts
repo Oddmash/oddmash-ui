@@ -20,6 +20,8 @@ test('all twelve recipe previews load and fit at a narrow viewport', async ({ pa
 
 test('keyboard drag alternatives and Mobile action dismissal maintain focus', async ({ page }) => {
   await page.goto('/#/motion-gallery/drag-reorder');
+  await expect(page.locator('.om-recipe-drag-handle').first()).toHaveJSProperty('tabIndex', -1);
+  await expect(page.getByRole('button', { name: /Drag to reorder/ })).toHaveCount(0);
   const down = page.getByRole('button', { name: 'Move down: Collect events' });
   await down.press('Enter');
   await expect(down).toBeFocused();
@@ -32,19 +34,73 @@ test('keyboard drag alternatives and Mobile action dismissal maintain focus', as
   await archive.press('Escape');
   await expect(action).toBeFocused();
   await expect(action).toHaveAttribute('aria-expanded', 'false');
+  await action.press('Enter');
+  await archive.press('Enter');
+  const restore = page.getByRole('button', { name: 'Restore sample' });
+  await expect(restore).toBeFocused();
+  await expect(action).toHaveCount(0);
+  await expect(page.getByText('Sample entry archived')).toBeVisible();
+  await restore.press('Enter');
+  await expect(action).toBeFocused();
+  await action.press('Enter');
+  await expect(archive).toBeVisible();
 });
 
 test('progress and loading preserve immediate accessible state in reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/motion-gallery/step-progress');
   const progress = page.getByRole('progressbar', { name: 'Import progress' });
+  const previous = page.getByRole('button', { name: 'Previous step' });
   const next = page.getByRole('button', { name: 'Next step' });
+  await expect(previous).toHaveAttribute('aria-disabled', 'true');
+  await previous.press('Enter');
+  await expect(progress).toHaveAttribute('value', '1');
   await next.press('Enter');
   await expect(progress).toHaveAttribute('value', '2');
   await expect(next).toBeFocused();
   await page.goto('/#/motion-gallery/orbit-loading');
   await page.getByRole('spinbutton').fill('500');
-  await page.getByRole('button', { name: 'Replay animation' }).click();
+  const status = page.locator('.gallery-preview [role="status"]');
+  const liveRegion = await status.elementHandle();
+  await page.getByRole('button', { name: 'Load preview' }).click();
   await expect(page.locator('.om-recipe-orbit')).toHaveCSS('animation-name', 'none');
   await expect(page.getByText('Preview ready', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Replay animation' }).click();
+  await expect(status).toHaveText('Loading preview');
+  expect(await liveRegion!.evaluate(element => element.isConnected)).toBe(true);
+  await expect(status).toHaveText('Preview ready');
+});
+
+test('a loading run retains its duration until replay', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.goto('/#/motion-gallery/orbit-loading');
+  const duration = page.getByRole('spinbutton');
+  await duration.fill('3000');
+  await page.getByRole('button', { name: 'Load preview' }).click();
+  const orbit = page.locator('.om-recipe-orbit');
+  await expect(orbit).toHaveCSS('animation-duration', '3s');
+  await duration.fill('500');
+  await expect(orbit).toHaveCSS('animation-duration', '3s');
+  await page.clock.fastForward(1500);
+  await expect(orbit).toBeVisible();
+  await page.clock.fastForward(1600);
+  await expect(page.getByText('Preview ready', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Replay animation' }).click();
+  await expect(orbit).toHaveCSS('animation-duration', '0.5s');
+  await page.clock.fastForward(550);
+  await expect(page.getByText('Preview ready', { exact: true })).toBeVisible();
+});
+
+test('changing to reduced motion centers the magnetic label immediately', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/motion-gallery/magnetic-button');
+  const button = page.getByRole('button', { name: 'Pin preview' });
+  const label = button.locator('.om-recipe-magnetic-label');
+  await button.hover({ position: { x: 1, y: 1 } });
+  await expect(label).not.toHaveCSS('translate', 'none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(label).toHaveCSS('translate', 'none');
+  await page.mouse.move(0, 0);
+  await expect(label).toHaveCSS('translate', 'none');
 });

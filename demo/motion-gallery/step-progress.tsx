@@ -13,8 +13,12 @@ export default function StepProgress({ value, t }: RecipeProps) {
       </div>
       <span aria-hidden="true">{step} / 3</span>
       <div className="om-recipe-actions">
-        <Button variant="secondary" aria-disabled={step === 1} onClick={() => setStep(previous => Math.max(1, previous - 1))}>{t('Previous step')}</Button>
-        <Button aria-disabled={step === 3} onClick={() => setStep(previous => Math.min(3, previous + 1))}>{t('Next step')}</Button>
+        <Button variant="secondary" aria-disabled={step === 1} onClick={() => {
+          if (step > 1) setStep(step - 1);
+        }}>{t('Previous step')}</Button>
+        <Button aria-disabled={step === 3} onClick={() => {
+          if (step < 3) setStep(step + 1);
+        }}>{t('Next step')}</Button>
       </div>
     </div>
   );

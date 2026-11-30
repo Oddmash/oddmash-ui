@@ -1,5 +1,5 @@
 import { Button } from '@oddmash/ui';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { RecipeProps } from './recipe-props';
 import './recipes.scss';
 
@@ -23,7 +23,7 @@ export default function MagneticButton({ value, t }: RecipeProps) {
         onClick={() => setActivated(previous => !previous)}
         aria-pressed={activated}
       >
-        <span className="om-recipe-magnetic-label" style={{ translate: `${offset.x}px ${offset.y}px` }}>{t('Pin preview')}</span>
+        <span className="om-recipe-magnetic-label" style={{ '--recipe-magnetic-offset': `${offset.x}px ${offset.y}px` } as CSSProperties}>{t('Pin preview')}</span>
       </Button>
     </div>
   );

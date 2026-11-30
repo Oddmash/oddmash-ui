@@ -2,13 +2,13 @@ import { Button, Input, Select } from '@oddmash/ui';
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { packageVersion } from '../package-links';
 import { useLocale } from '../locale';
-import { recipeDocumentPath, recipes, type Recipe } from './catalog';
+import { recipeDocumentPath, recipes, recipeSourceFiles, type Recipe } from './catalog';
 import type { RecipeProps } from './recipe-props';
 import galleryTokens from './gallery-tokens.json';
 import './gallery.scss';
 
 const views = import.meta.glob<{ default: React.ComponentType<RecipeProps> }>(['./*.tsx', '!./gallery.tsx']);
-const raw = import.meta.glob<string>(['./*.tsx', '!./gallery.tsx', './recipes.scss', './recipe-props.ts'], {
+const raw = import.meta.glob<string>(['./*.tsx', '!./gallery.tsx', './recipes.scss', './recipe-props.ts', './gallery-tokens.json'], {
   query: '?raw',
   import: 'default',
 });
@@ -31,7 +31,6 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   const { locale, t } = useLocale();
   const [value, setValue] = useState(recipe.parameter.initial);
   const [revision, setRevision] = useState(0);
-  const [replay, setReplay] = useState(0);
   const [parameterInvalid, setParameterInvalid] = useState(false);
   const [copyStatus, setCopyStatus] = useState<{ attempt: number; text: string } | null>(null);
   const [sources, setSources] = useState<Record<string, string | null>>({});
@@ -47,7 +46,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
 
   useEffect(() => {
     let active = true;
-    for (const file of [`${recipe.id}.tsx`, 'recipes.scss', 'recipe-props.ts']) {
+    for (const [file] of recipeSourceFiles(recipe.id)) {
       const setSource = (source: string | null) => {
         if (active) setSources(previous => ({ ...previous, [file]: source }));
       };
@@ -94,15 +93,9 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
         </label>
         <Button variant="secondary" onClick={() => {
           setValue(recipe.parameter.initial);
-          setReplay(0);
           setParameterInvalid(false);
           setRevision(previous => previous + 1);
         }}>{t('Reset demo')}</Button>
-        {recipe.id === 'orbit-loading' && (
-          <Button variant="secondary" onClick={() => setReplay(previous => previous + 1)}>
-            {t('Replay animation')}
-          </Button>
-        )}
       </div>
       <div role="status">
         {parameterInvalid && <p id="recipe-parameter-error">{t('Enter a value from {min} to {max} {unit} in increments of {step}.')
@@ -111,12 +104,12 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
       <div className="gallery-preview">
         <PreviewBoundary message={t('Preview unavailable. Reload or choose another recipe.')}>
           <Suspense fallback={<p role="status">{t('Loading preview')}</p>}>
-            <Preview key={`${revision}:${replay}`} value={value} t={t} replay={replay} />
+            <Preview key={revision} value={value} t={t} />
           </Suspense>
         </PreviewBoundary>
       </div>
       <div className="gallery-controls gallery-source">
-        {[`${recipe.id}.tsx`, 'recipes.scss', 'recipe-props.ts'].map(file => (
+        {recipeSourceFiles(recipe.id).map(([file]) => (
           <Button key={file} variant="secondary" disabled={typeof sources[file] !== 'string'}
             onClick={() => { if (typeof sources[file] === 'string') void copySource(sources[file]); }}>
             {t('Copy source')} <code>{file}</code>

@@ -48,6 +48,7 @@ export const recipeTranslations: Record<string, Translation> = {
   Archive: ['보관', 'アーカイブ', '归档'],
   'Interaction log': ['인터랙션 로그', '操作ログ', '交互日志'],
   'Sample entry archived': ['예시 항목을 보관했습니다', 'サンプル項目をアーカイブしました', '示例条目已归档'],
+  'Restore sample': ['예제 복원', 'サンプルを復元', '恢复示例'],
   'Drag to reorder': ['끌어서 순서 바꾸기', 'ドラッグして並べ替え', '拖动排序'],
   'Reorder a short task list by dragging its handles.': ['손잡이를 끌어 작업 목록의 순서를 바꿉니다.', 'ハンドルをドラッグしてタスク一覧を並べ替えます。', '拖动手柄以重新排列任务列表。'],
   'Move buttons give a keyboard alternative and announce the new position.': ['키보드로 이동 버튼을 누르면 새 위치를 알립니다.', '移動ボタンをキーボードで操作でき、新しい位置が読み上げられます。', '可用键盘操作移动按钮，并播报新位置。'],

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { translations } from '../../demo/translations';
-import { recipes } from '../../demo/motion-gallery/catalog';
+import { recipes, recipeSourceFiles } from '../../demo/motion-gallery/catalog';
 import { readFile } from 'node:fs/promises';
 
 test('registry identities, bounds and source paths match the built examples', async ({ request }) => {
@@ -21,8 +21,10 @@ test('registry identities, bounds and source paths match the built examples', as
     expect(markdown).toContain(`#/motion-gallery/${recipe.id}`);
     expect(markdown).toContain(`import Recipe from './${recipe.id}';`);
     expect(markdown).toContain(`<Recipe value={${initial}} t={label => label} />`);
-    const source = (await readFile(`demo/motion-gallery/${recipe.id}.tsx`, 'utf8')).trimEnd();
-    expect(markdown).toContain(source);
+    const sources = await Promise.all(recipeSourceFiles(recipe.id).map(async ([file]) =>
+      (await readFile(`demo/motion-gallery/${file}`, 'utf8')).trimEnd(),
+    ));
+    for (const source of sources) expect(markdown).toContain(source);
     for (const [index, locale] of ['ko', 'ja', 'zh-CN'].entries()) {
       const path = `recipes/${locale}/${recipe.id}.md`;
       expect(links).toContain(path);
@@ -33,7 +35,7 @@ test('registry identities, bounds and source paths match the built examples', as
       expect(body).toContain(translations[recipe.accessibility][index]);
       expect(body).toContain(`?lang=${locale}#/motion-gallery/${recipe.id}`);
       expect(body).toContain(translations['Run this recipe in your project'][index]);
-      expect(body).toContain(source);
+      for (const source of sources) expect(body).toContain(source);
     }
   }
 });

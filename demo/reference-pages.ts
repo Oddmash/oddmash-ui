@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { staticTooltipHeading, staticTooltipUsage, staticTooltipCode } from './tooltip-static-example';
-import { galleryDescription, galleryTitle, recipeDocumentPath, recipes } from './motion-gallery/catalog';
+import { galleryDescription, galleryTitle, recipeDocumentPath, recipes, recipeSourceFiles } from './motion-gallery/catalog';
 import { componentIds, details, pages } from './content';
 import { translations } from './translations';
 import { packageVersion } from './package-links';
@@ -54,11 +54,7 @@ export const createReferencePages = () => {
     }
   }
   for (const recipe of recipes) {
-    const sourceSections = [
-      [`${recipe.id}.tsx`, 'tsx'],
-      ['recipes.scss', 'scss'],
-      ['recipe-props.ts', 'ts'],
-    ].flatMap(([file, language]) => [
+    const sourceSections = recipeSourceFiles(recipe.id).flatMap(([file, language]) => [
       `## ${file}`, '',
       '```' + language,
       readFileSync(resolve('demo/motion-gallery', file), 'utf8').trimEnd(),
