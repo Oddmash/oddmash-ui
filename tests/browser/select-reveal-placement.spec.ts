@@ -21,8 +21,9 @@ test('Select reveals from the trigger edge in both placements and closes immedia
       (element.getAnimations()[0]?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.clipPath,
     );
     expect(start).toMatch(placement === 'above' ? /^inset\(100% 0(?:px)? 0(?:px)?(?: 0(?:px)?)?\)$/ : /^inset\(0(?:px)? 0(?:px)? 100%(?: 0(?:px)?)?\)$/);
+    const originalMenu = (await menu.elementHandle())!;
     await trigger.press('Escape');
-    await expect(menu).toBeHidden();
+    expect(await originalMenu.isVisible()).toBe(false);
     await expect(trigger).toBeFocused();
   }
 
