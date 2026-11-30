@@ -28,25 +28,42 @@ try {
     for (let index = 0; index < sampleCount; index++) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'no-preference' });
       try {
-        const requests = [];
-        page.on('request', request => requests.push(new URL(request.url()).pathname));
+        const session = await page.context().newCDPSession(page);
+        const previewRequests = [];
+        session.on('Network.requestWillBeSent', ({ request, wallTime }) => {
+          if (previewChunk.test(new URL(request.url).pathname)) previewRequests.push(wallTime * 1000);
+        });
+        await session.send('Network.enable');
+        await page.addInitScript(() => {
+          window.addEventListener('click', event => {
+            const anchor = event.target instanceof Element && event.target.closest('a');
+            if (anchor?.hash === '#/motion-gallery/spring-switch') {
+              performance.mark('motion-gallery:recipe-activation', { startTime: event.timeStamp });
+            }
+          }, { capture: true });
+        });
         await page.goto(new URL('#/motion-gallery', base).href);
         const link = page.getByRole('link', { name: 'Spring switch', exact: true });
         await link.waitFor();
         const galleryReadyMs = await page.evaluate(() => Math.round(performance.now()));
-        const prematurePreviewRequests = requests.filter(path => previewChunk.test(path)).length;
 
-        const openStartedAt = performance.now();
+        await link.hover();
         await link.click();
-        const switchPreview = page.getByRole('switch');
-        await switchPreview.waitFor();
-        const previewReadyMs = Math.round(performance.now() - openStartedAt);
-        const selectedPreviewRequests = requests.filter(path => previewChunk.test(path)).length;
+        await page.getByRole('switch').waitFor();
+        const { activatedAt, previewReadyMs } = await page.evaluate(() => {
+          const [activation] = performance.getEntriesByName('motion-gallery:recipe-activation', 'mark');
+          if (!activation) throw new Error('The browser did not record recipe activation.');
+          return {
+            activatedAt: performance.timeOrigin + activation.startTime,
+            previewReadyMs: Math.round(performance.now() - activation.startTime),
+          };
+        });
+        const prematurePreviewRequests = previewRequests.filter(startedAt => startedAt < activatedAt).length;
+        const selectedPreviewRequests = previewRequests.length - prematurePreviewRequests;
         if (prematurePreviewRequests || !selectedPreviewRequests) {
           throw new Error('The Spring switch chunk must load only after selecting its recipe.');
         }
 
-        const session = await page.context().newCDPSession(page);
         await session.send('Performance.enable');
         const before = await session.send('Performance.getMetrics');
         const runningAnimations = await page.locator('.gallery-preview').evaluate(async (preview, windowMs) => {
