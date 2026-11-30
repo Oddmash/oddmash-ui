@@ -1,0 +1,26 @@
+@supports (width: calc(attr(value type(<number>), 0) * 1%)) and (opacity: sign(1)) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .om-progress[data-om-progress-motion]:not(:indeterminate):where(
+      :not([data-om-motion='none'], [data-om-motion='none'] *)
+    ) {
+      --om-progress-max: attr(max type(<number>), 1);
+      // Native progress uses a maximum of 1 when max is absent or nonpositive.
+      --om-progress-limit: calc(max(0, var(--om-progress-max)) + 1 - max(0, sign(var(--om-progress-max))));
+      --om-progress-fill: calc(clamp(0, attr(value type(<number>), 0) / var(--om-progress-limit), 1) * 100%);
+
+      appearance: none;
+      background-color: var(--om-semantic-color-border);
+      background-image: linear-gradient(var(--om-semantic-color-action), var(--om-semantic-color-action));
+      background-position: left center;
+      background-repeat: no-repeat;
+      background-size: var(--om-progress-fill) 100%;
+      transition: background-size
+        var(--om-semantic-motion-reflow-duration, var(--om-semantic-duration-ms-240))
+        var(--om-semantic-motion-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1));
+
+      &:dir(rtl) { background-position: right center; }
+      &::-webkit-progress-bar, &::-webkit-progress-value { background: transparent; }
+      &::-moz-progress-bar { background: transparent; }
+    }
+  }
+}

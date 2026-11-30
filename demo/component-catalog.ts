@@ -408,7 +408,7 @@ export const SaveNotice = () => (
       'Use an accessible name. Show the percentage in visible text when progress is determinate.',
     props: [['value', 'number', 'None']],
     exports: 'Progress',
-    code: '<label>Exporting events (65%)\n  <Progress value={65} max={100} />\n</label>',
+    code: '<label>Exporting events (65%)\n  <Progress value={65} max={100} data-om-progress-motion />\n</label>',
   },
   spinner: {
     title: 'Spinner',
