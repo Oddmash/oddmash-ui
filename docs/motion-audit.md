@@ -1,30 +1,10 @@
 # Visual and motion baseline
 
-The baseline is develop commit `0c98bca4afc362ebe6beceeec6ceb82c861551b6`. Chromium 158.0.8127.18 ran on macOS with simulated viewport and forced-colors settings. The full unit suite passed 125 tests at the baseline. Browser emulation does not represent physical Android or iOS input.
+This engineering record covers develop commit `0c98bca4afc362ebe6beceeec6ceb82c861551b6`. Chromium 158.0.8127.18 ran on macOS with simulated viewport and forced-colors settings. The full unit suite passed 125 tests at the baseline. Physical Android and iOS input require separate measurements.
 
-## Reproduce the capture
+## Capture evidence
 
-From the checkout containing the audit script, create a separate build checkout at the pinned baseline. Keep the preview running in this terminal.
-
-```sh
-git worktree add --detach ../oddmash-ui-motion-baseline 0c98bca4afc362ebe6beceeec6ceb82c861551b6
-cd ../oddmash-ui-motion-baseline
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm run build
-pnpm run build:demo
-git rev-parse HEAD > demo-dist/audit-revision.txt
-pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
-```
-
-In a second terminal, start in the original audit checkout.
-
-```sh
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm exec playwright install chromium
-pnpm exec tsx scripts/audit-motion.mts http://127.0.0.1:4173/
-```
-
-Open `report.json` in the printed `test-results/motion-audit/capture-*` directory. Check that it records the pinned commit as `sampledRevision` and the original checkout's commit as `auditRevision`. Each completed run has its own directory. Interrupted runs cannot replace a completed capture. Ignore any hidden `.capture-*` staging directory left by forced termination. The regular Pages build omits the local revision marker.
+Each completed capture contains a report, screenshots and a trace. The report identifies the served build as `sampledRevision` and the script checkout as `auditRevision`. Reproduction steps are in [contributor verification](../CONTRIBUTING.md#visual-and-motion-baseline-capture).
 
 The report inventories all 43 component preview routes from the audit checkout's documentation catalog. It records eight representative components across four widths (320, 390, 768 and 1440 CSS pixels), light and dark, and normal and forced colors. The output includes computed colors, border, radius, dimensions and timing declarations. Dialog and Switch screenshots allow visual comparison. The Dialog trace records a keyboard dismissal and reopen, with style/layout counts and durations from Chromium's performance API.
 

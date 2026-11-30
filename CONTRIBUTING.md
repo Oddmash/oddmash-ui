@@ -172,6 +172,30 @@ Run visual comparisons on Linux with the version of Chromium installed by Playwr
 
 Automated accessibility checks are not a WCAG certification or a substitute for manual assistive-technology testing. Publishing remains a separate owner-approved action; npm scope ownership and release permission must be confirmed before any release.
 
+### Visual and motion baseline capture
+
+From the checkout containing the audit script, create a separate build checkout at the pinned baseline. Keep its static preview running in this terminal.
+
+```sh
+git worktree add --detach ../oddmash-ui-motion-baseline 0c98bca4afc362ebe6beceeec6ceb82c861551b6
+cd ../oddmash-ui-motion-baseline
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+pnpm run build:demo
+git rev-parse HEAD > demo-dist/audit-revision.txt
+pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
+```
+
+In a second terminal, run the capture from the original audit checkout.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec playwright install chromium
+pnpm exec tsx scripts/audit-motion.mts http://127.0.0.1:4173/
+```
+
+Open `report.json` in the printed `test-results/motion-audit/capture-*` directory. Verify that `sampledRevision` matches the pinned baseline and `auditRevision` matches the audit checkout. Use the completed `capture-*` directories and exclude any hidden `.capture-*` staging directory left by forced termination. Remove the temporary revision marker before publishing a build.
+
 ## Shared navigation and feedback
 
 Use native link semantics for destinations (`ButtonLink`, `IconLink`, `PlatformLink`) and native button semantics for actions (`IconButton`). Name icon-only controls with an accessible label and pass destination URLs from the consuming product. PlatformLink renders the requested GitHub or npm mark and shares the directional interaction and pulse motion styles. Default hover color follows the theme, with a configurable npm brand accent; reduced motion disables the pulse. Both React and static HTML can use the platform classes and `data-platform` attribute.
