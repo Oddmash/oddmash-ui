@@ -45,3 +45,38 @@ test('touch profile gives single-digit pagination targets at least 44px in both 
   expect(bounds.width).toBeGreaterThanOrEqual(44);
   expect(bounds.height).toBeGreaterThanOrEqual(44);
 });
+
+test('appearance examples fit narrow and wide layouts and retain focus in a scoped overlay', async ({ page }) => {
+  await page.goto('/#/radius');
+  const workspace = page.getByRole('heading', { name: 'Compact workspace' }).locator('..');
+  const settings = page.getByRole('heading', { name: 'Project settings' }).locator('..');
+  const tasks = page.getByRole('heading', { name: 'Touch task queue' }).locator('..');
+  const soft = page.getByRole('region', { name: 'Soft corners' });
+  await soft.evaluate(element => element.setAttribute('data-om-density', 'touch'));
+
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['Light', 'Dark'] as const) {
+      await chooseDocsTheme(page, theme);
+      await expect(workspace.getByRole('textbox')).toHaveCSS('min-height', '28px');
+      await expect(settings.getByRole('textbox')).toHaveCSS('min-height', '36px');
+      await expect(tasks.getByRole('textbox')).toHaveCSS('min-height', '44px');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  }
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  const invalid = soft.getByRole('textbox', { name: 'Invalid project name' });
+  await invalid.focus();
+  await expect(invalid).toHaveAttribute('aria-invalid', 'true');
+  await expect(invalid).toHaveCSS('outline-style', 'solid');
+  await expect(soft.getByRole('button', { name: 'Unavailable' })).toBeDisabled();
+  const trigger = soft.getByRole('button', { name: 'Edit project' });
+  await trigger.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Edit project' });
+  await expect(dialog.getByRole('textbox')).toHaveCSS('min-height', '44px');
+  await expect(dialog.getByRole('textbox')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
