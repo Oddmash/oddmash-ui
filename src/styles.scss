@@ -41,7 +41,8 @@
   transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
     border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
     color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease);
+    opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+    box-shadow var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease));
   &:disabled {
     opacity: var(--om-semantic-number-opacity-0-5);
     cursor: not-allowed;
@@ -252,6 +253,16 @@
     outline-offset: calc(-1 * var(--om-semantic-dimension-px-3));
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.om-button, .om-tabs-trigger, .om-toggle-group-item):active:not(
+    :disabled, [aria-disabled='true'], [data-om-motion='none'], [data-om-motion='none'] *
+  ) {
+    box-shadow: inset
+      0 var(--om-semantic-motion-press-distance, var(--om-semantic-dimension-px-1))
+      0 var(--om-semantic-color-border);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .om-button,
   .om-tabs-trigger {
@@ -357,7 +368,4 @@
 .om-textarea:not(:disabled):not([aria-invalid='true']):not(:user-invalid):hover,
 .om-select-dropdown-trigger:not(:disabled):not([aria-invalid='true']):not(:user-invalid):hover {
   border-color: var(--om-semantic-color-muted);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .om-button:active:not(:disabled) { transform: translateY(var(--om-semantic-dimension-px-1)); }
 }
