@@ -29,6 +29,27 @@ test('scoped accordion closes immediately and leaves focus on the native control
   await expect(accordion.locator('.om-accordion-content')).not.toBeVisible();
 });
 
+test('the Dialog portal honors its own motion scope without affecting a neighboring portal', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/radius');
+  const scoped = page.getByRole('region', { name: 'Default corners' });
+  const neighboring = page.getByRole('region', { name: 'Soft corners' });
+  const portal = scoped.locator(':scope > div').last();
+  await portal.evaluate(element => element.setAttribute('data-om-motion', 'none'));
+
+  const trigger = scoped.getByRole('button', { name: 'Edit project' });
+  await trigger.click();
+  await expect(portal.getByRole('dialog')).toHaveCSS('animation-name', 'none');
+  await expect(portal.locator('.om-dialog-overlay')).toHaveCSS('animation-name', 'none');
+  await page.keyboard.press('Escape');
+  await expect(portal.getByRole('dialog')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  await neighboring.getByRole('button', { name: 'Edit project' }).click();
+  await expect(neighboring.getByRole('dialog')).not.toHaveCSS('animation-name', 'none');
+  await expect(neighboring.locator('.om-dialog-overlay')).toHaveCSS('animation-name', 'om-overlay-in');
+});
+
 test('semantic motion roles resolve in both themes and do not suppress adjacent transitions', async ({ page }) => {
   await page.goto('/#/button');
   for (const theme of ['light', 'dark']) {
