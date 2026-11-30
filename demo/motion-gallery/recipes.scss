@@ -1,0 +1,40 @@
+.om-recipe {
+  display: grid;
+  justify-items: start;
+  gap: var(--om-semantic-space-md);
+}
+.om-recipe > code { overflow-wrap: anywhere; }
+.om-recipe-actions, .om-recipe-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--om-semantic-space-sm);
+}
+.om-recipe-hold {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+}
+.om-recipe-hold::after {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: var(--om-semantic-focus-width);
+  content: '';
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .om-recipe-hold[data-holding='true']::after {
+    transform: scaleX(1);
+    transition: transform var(--recipe-duration) linear;
+  }
+  .om-switch.om-recipe-spring::before {
+    transition-duration: var(--recipe-duration);
+    transition-timing-function: cubic-bezier(.3, 1.5, .5, 1), ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .om-recipe-hold[data-holding='true']::after { transform: none; }
+}
