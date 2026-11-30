@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cx } from './cx';
+import { usePauseOffscreenAnimation } from './use-pause-offscreen-animation';
 
 const EXIT_DURATION = 220;
 const STACK_GAP = 8;
@@ -135,15 +136,20 @@ export type ToastProps = Omit<ComponentPropsWithoutRef<'div'>, 'title'> & {
   progress?: number;
 };
 
-const ToastIcon = ({ tone }: { tone: NonNullable<ToastProps['tone']> }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" data-icon={tone}>
-    {tone === 'neutral' ? <><path d="M18 8a6 6 0 0 0-12 0c0 6-2 7-2 9h16c0-2-2-3-2-9" /><path d="M10 20h4" /></>
-      : tone === 'success' ? <><circle cx="12" cy="12" r="9" /><path d="m8 12 2.5 2.5L16 9" /></>
-        : tone === 'warning' ? <><path d="M10.3 4.7a2 2 0 0 1 3.4 0l7 12.1a2 2 0 0 1-1.7 3H5a2 2 0 0 1-1.7-3z" /><path d="M12 9v4m0 3h.01" /></>
-          : tone === 'loading' ? <><circle cx="12" cy="12" r="9" opacity=".24" /><path d="M12 3a9 9 0 0 1 9 9" /></>
-            : <><circle cx="12" cy="12" r="9" /><path d={tone === 'info' ? 'M12 11v5m0-8h.01' : 'm9 9 6 6m0-6-6 6'} /></>}
-  </svg>
-);
+const ToastIcon = ({ tone }: { tone: NonNullable<ToastProps['tone']> }) => {
+  const icon = useRef<SVGSVGElement>(null);
+  usePauseOffscreenAnimation(icon, 'data-om-toast-icon-paused', tone === 'loading');
+
+  return (
+    <svg ref={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" data-icon={tone}>
+      {tone === 'neutral' ? <><path d="M18 8a6 6 0 0 0-12 0c0 6-2 7-2 9h16c0-2-2-3-2-9" /><path d="M10 20h4" /></>
+        : tone === 'success' ? <><circle cx="12" cy="12" r="9" /><path d="m8 12 2.5 2.5L16 9" /></>
+          : tone === 'warning' ? <><path d="M10.3 4.7a2 2 0 0 1 3.4 0l7 12.1a2 2 0 0 1-1.7 3H5a2 2 0 0 1-1.7-3z" /><path d="M12 9v4m0 3h.01" /></>
+            : tone === 'loading' ? <><circle cx="12" cy="12" r="9" opacity=".24" /><path d="M12 3a9 9 0 0 1 9 9" /></>
+              : <><circle cx="12" cy="12" r="9" /><path d={tone === 'info' ? 'M12 11v5m0-8h.01' : 'm9 9 6 6m0-6-6 6'} /></>}
+    </svg>
+  );
+};
 
 export const Toast = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastProps>(
   (

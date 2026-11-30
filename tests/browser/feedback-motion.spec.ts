@@ -1,5 +1,34 @@
 import { expect, test } from '@playwright/test';
 
+test('a loading toast icon pauses offscreen without changing its live status', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/toast');
+  const preview = page.locator('.playground .preview');
+  await preview.getByRole('combobox', { name: 'Notification tone' }).click();
+  await page.getByRole('option', { name: 'Loading', exact: true }).click();
+  const trigger = preview.getByRole('button', { name: 'Show toast' });
+  await trigger.click();
+  const icon = preview.locator('[data-icon="loading"]');
+  const status = preview.getByRole('status');
+  await icon.evaluate(element => element.scrollIntoView({ block: 'center' }));
+  await expect(icon).toHaveCSS('animation-play-state', 'running');
+  await icon.evaluate(element => {
+    (element.closest('.om-toast') as HTMLElement).style.insetBlockStart = '200vh';
+  });
+  await expect(icon).toHaveCSS('animation-play-state', 'paused');
+  await expect(status).toContainText('Saving project');
+  await icon.evaluate(element => {
+    (element.closest('.om-toast') as HTMLElement).style.removeProperty('inset-block-start');
+  });
+  await expect(icon).toHaveCSS('animation-play-state', 'running');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(icon).toHaveCSS('animation-name', 'none');
+  const dismiss = preview.getByRole('button', { name: 'Dismiss notification' });
+  await dismiss.press('Enter');
+  await expect(trigger).toBeFocused();
+  await expect(icon).toHaveCount(0);
+});
+
 test('spinner pauses outside the viewport without changing its status', async ({ page }) => {
   await page.goto('/#/spinner');
   const preview = page.locator('.playground .preview');
