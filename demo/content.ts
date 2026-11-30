@@ -203,7 +203,7 @@ export const details: Record<
   },
   tabs: {
     usage:
-      'Switch between related views, not different destinations. Use links for site navigation. Keep tab names short and distinct.',
+      'Use tabs for related views and links for site navigation. Keep tab names short and distinct. Set indicatorMotion="slide" on TabsList to opt into the moving indicator.',
     accessibility:
       'Label TabsList. Arrow keys move between enabled tabs; Home and End jump to the edges. Radix manages selection, focus, and panel relationships.',
     props: [
@@ -211,8 +211,9 @@ export const details: Record<
       ['onValueChange', '(value: string) => void', 'None'],
       ['orientation', 'horizontal | vertical', 'horizontal'],
       ['activationMode', 'automatic | manual', 'automatic'],
+      ['indicatorMotion (TabsList)', "'slide'", 'None'],
     ],
-    code: `<Tabs defaultValue="activity">\n  <TabsList aria-label="Project views">\n    <TabsTrigger value="activity">Activity</TabsTrigger>\n    <TabsTrigger value="settings">Settings</TabsTrigger>\n  </TabsList>\n  <TabsContent value="activity">No new events.</TabsContent>\n  <TabsContent value="settings">Project settings.</TabsContent>\n</Tabs>`,
+    code: `<Tabs defaultValue="activity">\n  <TabsList aria-label="Project views" indicatorMotion="slide">\n    <TabsTrigger value="activity">Activity</TabsTrigger>\n    <TabsTrigger value="settings">Settings</TabsTrigger>\n  </TabsList>\n  <TabsContent value="activity">No new events.</TabsContent>\n  <TabsContent value="settings">Project settings.</TabsContent>\n</Tabs>`,
   },
   dialog: {
     usage:
