@@ -6,6 +6,11 @@ import { previewTranslations } from './preview-translations';
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  'Control density': ['컨트롤 밀도', 'コントロールの密度', '控件密度'],
+  'Set data-om-density on a section. Use default inside a nested section to restore normal control sizing.': ['섹션에 data-om-density를 설정하세요. 하위 섹션에서 default를 사용하면 기본 크기로 돌아갑니다.', 'セクションに data-om-density を設定します。入れ子のセクションで default を使うと標準のサイズに戻ります。', '在区块上设置 data-om-density。在嵌套区块中使用 default 可恢复标准尺寸。'],
+  'For controls in a portal, set density and theme on the portal container.': ['포털에 있는 컨트롤은 포털 컨테이너에 밀도와 테마를 설정하세요.', 'ポータル内のコントロールでは、ポータルコンテナに密度とテーマを設定します。', '对于门户中的控件，请在门户容器上设置密度和主题。'],
+  'Compact workspace': ['촘촘한 작업 공간', 'コンパクトな作業領域', '紧凑工作区'],
+  'Touch task queue': ['터치용 작업 목록', 'タッチ向けタスク一覧', '触控任务队列'],
   ...recipeTranslations,
   'Mobile interactions': ['모바일 인터랙션', 'モバイルインタラクション', '移动端交互'],
   'Try the Mobile workspace examples and read the component guides.': ['Mobile 워크스페이스의 예제를 실행하고 컴포넌트 사용법을 살펴보세요.', 'Mobile ワークスペースの例を試し、コンポーネントガイドを確認できます。', '体验 Mobile 工作区中的示例，并查阅组件指南。'],
@@ -787,11 +792,11 @@ export const translations: Record<string, Translation> = {
     '同じページ内でパネルを切り替えます。',
     '在同一页面切换面板。',
   ],
-  'Switch between related views, not different destinations. Use links for site navigation. Keep tab names short and distinct.':
+  'Use tabs for related views and links for site navigation. Keep tab names short and distinct. Set indicatorMotion="slide" on TabsList to opt into the moving indicator.':
     [
-      '관련 화면 간 전환에 사용하고 탭 이름은 짧게 유지하세요.',
-      '関連するビューに使用し、タブ名は短くします。',
-      '用于切换相关视图，并保持标签简短。',
+      '관련 화면을 전환할 때는 탭을, 사이트 내 이동에는 링크를 쓰세요. 탭 이름은 짧고 명확하게 지으세요. 움직이는 표시선을 사용하려면 TabsList에 indicatorMotion="slide"를 설정하세요.',
+      '関連するビューの切り替えにはタブ、サイト内の移動にはリンクを使います。タブ名は短く明確にします。動くインジケーターを使うには、TabsList に indicatorMotion="slide" を設定します。',
+      '使用标签页切换相关视图，使用链接进行站点导航。请给标签页取简短明确的名称。要启用滑动指示条，请在 TabsList 上设置 indicatorMotion="slide"。',
     ],
   'Label TabsList. Arrow keys move between enabled tabs; Home and End jump to the edges. Radix manages selection, focus, and panel relationships.':
     [

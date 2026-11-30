@@ -820,6 +820,13 @@
           "value": 950,
           "unit": "ms"
         }
+      },
+      "ms-0": {
+        "$type": "duration",
+        "$value": {
+          "value": 0,
+          "unit": "ms"
+        }
       }
     },
     "number": {
