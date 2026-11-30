@@ -157,6 +157,28 @@ The document form keeps its reserved gutter while Oddmash Dialog locks the body.
 
 Run `pnpm exec playwright install chromium firefox webkit` before the browser suite when the browsers are not installed. Keep the four product README translations, language links, and visuals synchronized. Follow the [Oddmash organization contribution policy](https://github.com/Oddmash/.github/blob/main/CONTRIBUTING.md) and discuss cross-project API changes in an issue first.
 
+### Motion Gallery performance capture
+
+Build from a checkout with a clean tracked tree. The temporary revision marker identifies the static build under test. Remove it after the capture and before publishing any build.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+pnpm run build:demo
+git rev-parse HEAD > demo-dist/audit-revision.txt
+pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
+```
+
+In another terminal, run the capture and remove the marker.
+
+```sh
+pnpm exec playwright install chromium
+node scripts/measure-motion-gallery.mjs http://127.0.0.1:4173/
+rm demo-dist/audit-revision.txt
+```
+
+The [Motion Gallery performance baseline](docs/motion-gallery-performance.md) records the measured environment, results and limits.
+
 ## Branches, CI, and deployment
 
 - Target `develop` for feature, fix, documentation, test, and maintenance PRs; target `main` for consolidated releases or authorized hotfixes.
