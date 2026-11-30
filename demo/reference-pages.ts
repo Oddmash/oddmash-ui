@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { staticTooltipHeading, staticTooltipUsage, staticTooltipCode } from './tooltip-static-example';
-import { galleryDescription, galleryTitle, recipeDocumentPath, recipes } from './motion-gallery/catalog';
+import { galleryDescription, galleryTitle, recipeDocumentPath, recipes, recipeSourceFiles } from './motion-gallery/catalog';
 import { componentIds, details, pages } from './content';
 import { translations } from './translations';
 import { packageVersion } from './package-links';
@@ -54,11 +54,7 @@ export const createReferencePages = () => {
     }
   }
   for (const recipe of recipes) {
-    const sourceSections = [
-      [`${recipe.id}.tsx`, 'tsx'],
-      ['recipes.scss', 'scss'],
-      ['recipe-props.ts', 'ts'],
-    ].flatMap(([file, language]) => [
+    const sourceSections = recipeSourceFiles(recipe.id).flatMap(([file, language]) => [
       `## ${file}`, '',
       '```' + language,
       readFileSync(resolve('demo/motion-gallery', file), 'utf8').trimEnd(),
@@ -75,6 +71,10 @@ export const createReferencePages = () => {
         `## ${t('Run this recipe in your project')}`, '',
         t('In a Vite React TypeScript project, install the dependencies and save the source files below next to src/main.tsx.'), '',
         '```sh', 'npm install @oddmash/ui', 'npm install -D sass', '```', '',
+        ...(recipe.id === 'swipe-action' ? [
+          t('The swipe recipe also needs the Mobile workspace alpha. Build and pack it in a checkout of Oddmash UI, then install the resulting tarball in your project.'), '',
+          '```sh', 'pnpm --dir packages/mobile build', 'pnpm --dir packages/mobile pack', 'npm install /path/to/oddmash-mobile-interactions-0.1.0-alpha.0.tgz', '```', '',
+        ] : []),
         t('Replace src/main.tsx with this entry point, then run npm run dev. The sample uses the default parameter and keeps the English labels.'), '',
         '```tsx',
         "import { createRoot } from 'react-dom/client';",
