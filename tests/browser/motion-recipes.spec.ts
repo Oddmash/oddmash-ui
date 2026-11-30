@@ -92,6 +92,37 @@ test('a loading run retains its duration until replay', async ({ page }) => {
   await expect(page.getByText('Preview ready', { exact: true })).toBeVisible();
 });
 
+test('the loading orbit pauses offscreen and when the document is hidden', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 400 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto('/#/motion-gallery/orbit-loading');
+  await page.getByRole('spinbutton').fill('3000');
+  await page.getByRole('button', { name: 'Load preview' }).click();
+
+  const orbit = page.locator('.om-recipe-orbit');
+  const status = page.locator('.gallery-preview [role="status"]');
+  await orbit.scrollIntoViewIfNeeded();
+  await expect(orbit).toHaveCSS('animation-play-state', 'running');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => orbit.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThan(400);
+  await expect(orbit).toHaveCSS('animation-play-state', 'paused');
+
+  await orbit.scrollIntoViewIfNeeded();
+  await expect(orbit).toHaveCSS('animation-play-state', 'running');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(orbit).toHaveCSS('animation-play-state', 'paused');
+  await expect(status).toHaveText('Loading preview');
+
+  await page.clock.fastForward(3000);
+  await expect(status).toHaveText('Preview ready');
+  await expect(orbit).toHaveCount(0);
+});
+
 test('changing to reduced motion centers the magnetic label immediately', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#/motion-gallery/magnetic-button');
