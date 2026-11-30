@@ -1,5 +1,6 @@
 import { documentationNavigationTranslations } from './docs-navigation-translations';
 import { notificationTranslations } from './notification-translations';
+import { recipeTranslations } from './motion-gallery/translations';
 import { previewTranslations } from './preview-translations';
 
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
@@ -10,6 +11,7 @@ export const translations: Record<string, Translation> = {
   'For controls in a portal, set density and theme on the portal container.': ['포털에 있는 컨트롤은 포털 컨테이너에 밀도와 테마를 설정하세요.', 'ポータル内のコントロールでは、ポータルコンテナに密度とテーマを設定します。', '对于门户中的控件，请在门户容器上设置密度和主题。'],
   'Compact workspace': ['촘촘한 작업 공간', 'コンパクトな作業領域', '紧凑工作区'],
   'Touch task queue': ['터치용 작업 목록', 'タッチ向けタスク一覧', '触控任务队列'],
+  ...recipeTranslations,
   'Transition duration': ['전환 시간', '切り替え時間', '过渡时长'],
   'The switch updates immediately. Reduced motion removes the transition.': ['스위치 상태는 즉시 바뀝니다. 모션 줄이기에서는 전환 효과를 생략합니다.', 'スイッチの状態はすぐに切り替わります。動きを減らす設定ではアニメーションを省略します。', '开关状态立即更新。减少动态效果时会取消过渡。'],
   'Show a reversible spring-like transition on a native checkbox switch.': ['기본 체크박스 스위치에 방향 전환이 가능한 스프링 효과를 표시합니다.', 'ネイティブのチェックボックス型スイッチに、反転できるばねのような動きを付けます。', '为原生复选框开关添加可反向的弹簧式过渡。'],
@@ -36,6 +38,7 @@ export const translations: Record<string, Translation> = {
   'Loading preview': ['미리보기 불러오는 중', 'プレビューを読み込み中', '正在载入预览'],
   'Preview unavailable. Reload or choose another recipe.': ['미리보기를 불러오지 못했습니다. 새로고침하거나 다른 예제를 선택하세요.', 'プレビューを読み込めませんでした。再読み込みするか、別の操作例を選んでください。', '无法加载预览。请刷新页面或选择其他示例。'],
   'Run this recipe in your project': ['프로젝트에서 이 예제 실행하기', 'プロジェクトでこの操作例を実行する', '在您的项目中运行此示例'],
+  'The swipe recipe also needs the Mobile workspace alpha. Build and pack it in a checkout of Oddmash UI, then install the resulting tarball in your project.': ['스와이프 예제에는 Mobile 워크스페이스 알파도 필요합니다. Oddmash UI 체크아웃에서 빌드 및 패킹한 뒤 생성된 tarball을 프로젝트에 설치하세요.', 'スワイプの操作例には Mobile ワークスペースのアルファ版も必要です。Oddmash UI のチェックアウトでビルドしてパッケージ化し、生成された tarball をプロジェクトにインストールしてください。', '滑动示例还需要 Mobile 工作区的 Alpha 版本。请在 Oddmash UI 的检出目录中构建并打包，再将生成的 tarball 安装到项目中。'],
   'Enter a value from {min} to {max} {unit} in increments of {step}.': ['{min}~{max} {unit} 범위에서 {step} 단위로 값을 입력하세요.', '{min}〜{max} {unit} の範囲で {step} 刻みの値を入力してください。', '请输入 {min} 到 {max} {unit} 之间的值，步长为 {step}。'],
   'Select a recipe to open its preview and source code.': ['예제를 선택하면 미리보기와 소스 코드를 볼 수 있습니다.', '操作例を選ぶとプレビューとソースコードが表示されます。', '请选择一个示例以打开预览和源代码。'],
   'In a Vite React TypeScript project, install the dependencies and save the source files below next to src/main.tsx.': ['Vite React TypeScript 프로젝트에서 의존성을 설치하고 아래 소스 파일을 src/main.tsx와 같은 디렉터리에 저장하세요.', 'Vite の React TypeScript プロジェクトで依存関係をインストールし、以下のソースファイルを src/main.tsx と同じディレクトリに保存してください。', '在 Vite React TypeScript 项目中安装依赖，并将下方源文件保存到 src/main.tsx 所在目录。'],

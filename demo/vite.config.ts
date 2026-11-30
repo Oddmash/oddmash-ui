@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { createReferencePages, resolveReferenceAsset } from './reference-pages';
 
@@ -19,4 +20,17 @@ const referencePages = (): Plugin => ({
     }
   },
 });
-export default defineConfig({ root: 'demo', base: './', plugins: [referencePages()], build: { outDir: '../demo-dist', emptyOutDir: true } });
+export default defineConfig({
+  root: 'demo',
+  base: './',
+  plugins: [referencePages()],
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+
+    alias: {
+      '@oddmash/mobile-interactions/swipe-action': fileURLToPath(new URL('../packages/mobile/src/swipe-action.tsx', import.meta.url)),
+      '@oddmash/mobile-interactions/styles.css': fileURLToPath(new URL('../packages/mobile/src/styles.css', import.meta.url)),
+    },
+  },
+  build: { outDir: '../demo-dist', emptyOutDir: true },
+});
