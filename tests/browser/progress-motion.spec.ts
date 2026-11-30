@@ -5,7 +5,7 @@ test('opted-in progress interpolates while preserving native values and reversal
   const preview = page.locator('.playground .preview');
   await preview.getByRole('button', { name: 'Show loading state' }).click();
   const progress = preview.getByRole('progressbar', { name: 'Exporting events (65%)' });
-  const values = await progress.evaluate((element: HTMLProgressElement) => {
+  const values = await progress.evaluate(async (element: HTMLProgressElement) => {
     const fill = () => Number.parseFloat(getComputedStyle(element).backgroundSize);
     const transition = () => {
       fill();
@@ -17,6 +17,7 @@ test('opted-in progress interpolates while preserving native values and reversal
 
     const initial = fill();
     element.value = 90;
+    await Promise.resolve();
     const first = transition();
     if (!first) throw new Error('Expected a progress fill transition');
     first.currentTime = Number(first.effect?.getTiming().duration) / 2;
@@ -24,6 +25,7 @@ test('opted-in progress interpolates while preserving native values and reversal
     const nativeAtIncrease = element.position;
 
     element.value = 30;
+    await Promise.resolve();
     const reversal = transition();
     if (!reversal || reversal === first) throw new Error('Expected an interrupted progress transition');
     reversal.currentTime = 0;
