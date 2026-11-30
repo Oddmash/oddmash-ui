@@ -1,13 +1,14 @@
 import { Button, Input, Select } from '@oddmash/ui';
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { packageVersion } from '../package-links';
 import { useLocale } from '../locale';
-import { recipeDocumentPath, recipes, type Recipe } from './catalog';
+import { recipeDocumentPath, recipes, recipeSourceFiles, type Recipe } from './catalog';
 import type { RecipeProps } from './recipe-props';
 import galleryTokens from './gallery-tokens.json';
 import './gallery.scss';
 
 const views = import.meta.glob<{ default: React.ComponentType<RecipeProps> }>(['./*.tsx', '!./gallery.tsx']);
-const raw = import.meta.glob<string>(['./*.tsx', '!./gallery.tsx', './recipes.scss', './recipe-props.ts'], {
+const raw = import.meta.glob<string>(['./*.tsx', '!./gallery.tsx', './recipes.scss', './recipe-props.ts', './gallery-tokens.json'], {
   query: '?raw',
   import: 'default',
 });
@@ -45,7 +46,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
 
   useEffect(() => {
     let active = true;
-    for (const file of [`${recipe.id}.tsx`, 'recipes.scss', 'recipe-props.ts']) {
+    for (const [file] of recipeSourceFiles(recipe.id)) {
       const setSource = (source: string | null) => {
         if (active) setSources(previous => ({ ...previous, [file]: source }));
       };
@@ -68,7 +69,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   return (
     <section className="gallery-stage" aria-labelledby="recipe-title">
       <h2 ref={title} tabIndex={-1} id="recipe-title">{t(recipe.title)}</h2>
-      <p>{t(recipe.accessibility)}</p>
+      <p>{t('Experimental')} · {t(recipe.accessibility)}</p>
       <div className="gallery-controls">
         <label>
           {t(recipe.parameter.label)} ({unit})
@@ -108,14 +109,17 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
         </PreviewBoundary>
       </div>
       <div className="gallery-controls gallery-source">
-        {[`${recipe.id}.tsx`, 'recipes.scss', 'recipe-props.ts'].map(file => (
+        {recipeSourceFiles(recipe.id).map(([file]) => (
           <Button key={file} variant="secondary" disabled={typeof sources[file] !== 'string'}
             onClick={() => { if (typeof sources[file] === 'string') void copySource(sources[file]); }}>
             {t('Copy source')} <code>{file}</code>
           </Button>
         ))}
       </div>
-      <p><code>react</code> · <code>@oddmash/ui</code> · <code>sass</code></p>
+      <p>
+        <code>react@18/19</code> · <code>@oddmash/ui@{packageVersion}</code> · <code>sass</code>
+        {recipe.id === 'swipe-action' && <> · <code>@oddmash/mobile-interactions (workspace alpha)</code></>}
+      </p>
       <p><a href={`./${recipeDocumentPath(locale, recipe.id)}`}>{t('Run this recipe in your project')}</a></p>
       <span role="status">
         {copyStatus && <span key={copyStatus.attempt}>{t(copyStatus.text)}</span>}

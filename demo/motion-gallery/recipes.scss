@@ -38,3 +38,122 @@
 @media (prefers-reduced-motion: reduce) {
   .om-recipe-hold[data-holding='true']::after { transform: none; }
 }
+
+.om-recipe-magnetic-label { display: inline-block; }
+.om-recipe-layout-card {
+  display: grid;
+  gap: var(--om-semantic-space-md);
+  justify-items: start;
+  padding: var(--om-semantic-space-md);
+}
+.om-recipe-layout-mark {
+  inline-size: var(--om-semantic-control-small);
+  aspect-ratio: 1;
+  border: var(--om-semantic-border-width) solid currentColor;
+  border-radius: var(--om-semantic-radius-sm);
+  background: var(--om-semantic-color-action);
+}
+.om-recipe-layout-card[data-expanded='true'] .om-recipe-layout-mark {
+  translate: var(--om-semantic-space-xl) 0;
+  scale: .8;
+}
+.om-recipe-segments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+}
+.om-recipe-segments::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  inline-size: calc(100% / 3);
+  border-block-end: var(--om-semantic-focus-width) solid currentColor;
+  translate: var(--recipe-indicator) 0;
+  pointer-events: none;
+  z-index: var(--recipe-indicator-layer);
+}
+.om-recipe-segments > button { overflow-wrap: anywhere; min-inline-size: 0; }
+.om-recipe-orbit {
+  inline-size: var(--om-semantic-space-xl);
+  aspect-ratio: 1;
+  border: var(--om-semantic-focus-width) dotted currentColor;
+  border-radius: 50%;
+}
+.om-recipe-progress-native {
+  position: absolute;
+  inline-size: var(--om-semantic-dimension-px-1);
+  block-size: var(--om-semantic-dimension-px-1);
+  clip-path: inset(50%);
+}
+.om-recipe-progress {
+  inline-size: 100%;
+  block-size: var(--om-semantic-space-sm);
+  border: var(--om-semantic-border-width) solid currentColor;
+  border-radius: var(--om-semantic-radius-pill);
+  overflow: hidden;
+}
+.om-recipe-progress > span {
+  display: block;
+  block-size: 100%;
+  background: currentColor;
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .om-recipe-magnetic-label {
+    translate: var(--recipe-magnetic-offset, none);
+    transition: translate var(--om-semantic-motion-duration) ease-out;
+  }
+  .om-recipe-layout-mark { transition: translate var(--recipe-duration) ease-out, scale var(--recipe-duration) ease-out; }
+  .om-recipe-segments::before { transition: translate var(--recipe-duration) ease-out; }
+  .om-recipe-orbit { animation: om-recipe-orbit var(--recipe-duration) linear; }
+  .om-recipe-progress > span { transition: scale var(--recipe-duration) ease-out; }
+  @keyframes om-recipe-orbit { to { rotate: 360deg; } }
+}
+
+.om-recipe-toast-viewport.om-toast-viewport {
+  position: relative;
+  inset: auto;
+  inline-size: 100%;
+  max-block-size: min(50vh, var(--recipe-toast-height-limit));
+  margin-block-start: var(--om-semantic-space-sm);
+}
+.om-recipe-swipe {
+  --om-surface: var(--om-semantic-color-surface);
+  --om-text: var(--om-semantic-color-text);
+  --om-focus: var(--om-semantic-color-focus);
+}
+.om-recipe-reorder {
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--om-semantic-space-xs);
+}
+.om-recipe-reorder li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--om-semantic-space-xs);
+  overflow-wrap: anywhere;
+}
+.om-recipe-reorder li[data-dragged='true'] { background: var(--om-semantic-color-bg); }
+.om-recipe-drag-handle {
+  padding: var(--om-semantic-space-sm);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.om-recipe-elastic {
+  display: grid;
+  justify-items: center;
+  overflow: clip;
+  padding: var(--om-semantic-space-xs);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .om-recipe-reorder li { transition: background-color var(--recipe-duration) ease-out; }
+  .om-recipe-elastic > button { translate: var(--recipe-offset) 0; }
+  .om-recipe-elastic > button[data-dragging='false'] { transition: translate var(--recipe-duration) cubic-bezier(.2, 1.2, .4, 1); }
+}
+.om-recipe-reorder .om-recipe-drag-handle { touch-action: none; }
