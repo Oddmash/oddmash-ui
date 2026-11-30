@@ -58,8 +58,9 @@ export const ToastViewport = /* @__PURE__ */ forwardRef<HTMLDivElement, Componen
           }
         }
 
-        const fullHeight = active.reduce((sum, { card }) => sum + card.offsetHeight + STACK_GAP, 0) - STACK_GAP;
-        const frontHeight = active.at(-1)?.card.offsetHeight ?? 0;
+        const measurements = active.map(({ region, card }) => ({ region, height: card.offsetHeight }));
+        const fullHeight = measurements.reduce((sum, { height }) => sum + height + STACK_GAP, 0) - STACK_GAP;
+        const frontHeight = measurements.at(-1)?.height ?? 0;
         const blockLimit = browser.getComputedStyle(viewport).maxBlockSize;
         const maxHeight = /^\d+(?:\.\d+)?px$/.test(blockLimit)
           ? Math.min(browser.innerHeight - 32, Number.parseFloat(blockLimit))
@@ -67,10 +68,10 @@ export const ToastViewport = /* @__PURE__ */ forwardRef<HTMLDivElement, Componen
         const expanded = reduced.matches || !hover.matches || pointer || focused || frontHeight + 2 * STACK_PEEK > maxHeight;
         const overflow = expanded && fullHeight > maxHeight;
         let offset = 0;
-        active.slice().reverse().forEach(({ region, card }, index) => {
+        measurements.reverse().forEach(({ region, height }, index) => {
           const depth = Math.min(index, 2);
           const scale = expanded ? 1 : 1 - depth * .045;
-          const collapsedHeight = Math.min(card.offsetHeight, frontHeight) * scale;
+          const collapsedHeight = Math.min(height, frontHeight) * scale;
           const collapsedOffset = depth === 0 ? 0 : frontHeight + depth * STACK_PEEK - collapsedHeight;
           region.style.setProperty('--om-toast-offset', `${expanded ? offset : collapsedOffset}px`);
           region.style.setProperty('--om-toast-scale', String(scale));
@@ -78,7 +79,7 @@ export const ToastViewport = /* @__PURE__ */ forwardRef<HTMLDivElement, Componen
           region.style.setProperty('--om-toast-front-height', `${frontHeight}px`);
           region.dataset.stackBack = String(!expanded && index > 0);
           region.dataset.stackHidden = String(!expanded && index > 2);
-          offset += card.offsetHeight + STACK_GAP;
+          offset += height + STACK_GAP;
         });
         viewport.style.setProperty('--om-toast-stack-height', `${Math.max(0, expanded ? fullHeight : frontHeight + Math.min(Math.max(0, active.length - 1), 2) * STACK_PEEK)}px`);
         viewport.dataset.stackReady = 'true';
