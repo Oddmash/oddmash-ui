@@ -90,6 +90,32 @@ export const RadiusLab = () => {
         </p>
         <Code label={t('Scoped corner styles')}>{scopedRadiusExample}</Code>
       </section>
+      <section className="doc-section">
+        <h2>{t('Control density')}</h2>
+        <p>{t('Set data-om-density on a section. Use default inside a nested section to restore normal control sizing.')}</p>
+        <p>{t('For controls in a portal, set density and theme on the portal container.')}</p>
+        <div className="radius-lab">
+          {([
+            ['compact', 'Compact workspace'],
+            ['default', 'Project settings'],
+            ['touch', 'Touch task queue'],
+          ] as const).map(([profile, title]) => (
+            <Card key={profile} className="radius-example-card" data-om-density={profile}>
+              <h3>{t(title)}</h3>
+              <Input aria-label={t('Project name')} defaultValue="Oddmash" />
+              <Select
+                aria-label={t('Environment')}
+                defaultValue="preview"
+                options={[
+                  { value: 'production', label: t('Production') },
+                  { value: 'preview', label: t('Preview') },
+                ]}
+              />
+              <code>{profile}</code>
+            </Card>
+          ))}
+        </div>
+      </section>
     </>
   );
 };
