@@ -9,6 +9,7 @@
 @use 'date-picker';
 @use 'tooltip';
 @use 'radius-profile';
+@use 'tabs-indicator';
 
 .om-button,
 .om-input,
@@ -253,7 +254,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.om-button, .om-tabs-trigger, .om-toggle-group-item):active:not(
+  :is(.om-button, .om-tabs-trigger, .om-toggle-group-item, .om-checkbox):active:not(
     :disabled, [aria-disabled='true'], [data-om-motion='none'], [data-om-motion='none'] *
   ) {
     box-shadow: inset
