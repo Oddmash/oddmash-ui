@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--om-semantic-space-sm);
-  min-block-size: var(--om-semantic-control-height);
+  min-block-size: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding: var(--om-semantic-space-xs) var(--om-semantic-space-md);
   border: var(--om-semantic-border-default);
   border-radius: var(--om-semantic-radius-sm);
