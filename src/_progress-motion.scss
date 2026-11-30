@@ -5,7 +5,7 @@
     ) {
       --om-progress-max: attr(max type(<number>), 1);
       // Native progress uses a maximum of 1 when max is absent or nonpositive.
-      --om-progress-limit: calc(max(0, var(--om-progress-max)) + 1 - max(0, sign(var(--om-progress-max))));
+      --om-progress-limit: max(var(--om-progress-max), calc(1 - max(0, sign(var(--om-progress-max)))));
       --om-progress-fill: calc(clamp(0, attr(value type(<number>), 0) / var(--om-progress-limit), 1) * 100%);
 
       appearance: none;

@@ -69,6 +69,13 @@ test('progress keeps its native appearance for indeterminate and motion preferen
   await expect(progress).toHaveJSProperty('position', 1);
   await expect(progress).toHaveCSS('background-size', '100% 100%');
 
+  await progress.evaluate((element: HTMLProgressElement) => {
+    element.max = 1e-17;
+    element.value = 5e-18;
+  });
+  await expect(progress).toHaveJSProperty('position', 0.5);
+  await expect(progress).toHaveCSS('background-size', '50% 100%');
+
   await progress.evaluate(element => element.parentElement?.setAttribute('data-om-motion', 'none'));
   await expect(progress).toHaveCSS('background-image', 'none');
   await progress.evaluate(element => element.parentElement?.removeAttribute('data-om-motion'));
