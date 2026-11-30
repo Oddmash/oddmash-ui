@@ -24,9 +24,11 @@ pnpm exec playwright install chromium
 pnpm exec tsx scripts/audit-motion.mts http://127.0.0.1:4173/
 ```
 
-Check that `test-results/motion-audit/report.json` records the pinned commit as `sampledRevision` and the original checkout's commit as `auditRevision`. The regular Pages build omits the local revision marker.
+Open `report.json` in the printed `test-results/motion-audit/capture-*` directory. Check that it records the pinned commit as `sampledRevision` and the original checkout's commit as `auditRevision`. Each completed run has its own directory. Interrupted runs cannot replace a completed capture. Ignore any hidden `.capture-*` staging directory left by forced termination. The regular Pages build omits the local revision marker.
 
 The report inventories all 43 component preview routes from the audit checkout's documentation catalog. It records eight representative components across four widths (320, 390, 768 and 1440 CSS pixels), light and dark, and normal and forced colors. The output includes computed colors, border, radius, dimensions and timing declarations. Dialog and Switch screenshots allow visual comparison. The Dialog trace records a keyboard dismissal and reopen, with style/layout counts and durations from Chromium's performance API.
+
+The reduced-motion sample opens and dismisses the Dialog at 390 CSS pixels, records its computed entry animation and checks whether focus returns to the trigger after Escape. The existing browser suite covers additional components and interactions. The baseline sample is limited to the Dialog.
 
 ## State coverage
 

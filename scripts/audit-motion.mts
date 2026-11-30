@@ -1,5 +1,6 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { basename, join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { componentIds, pages } from '../demo/content';
 
@@ -10,7 +11,6 @@ const sampledRevision = (await revisionResponse.text()).trim();
 if (!revisionResponse.ok || !/^[0-9a-f]{40}$/.test(sampledRevision)) {
   throw new Error(`Missing or invalid served build revision at ${revisionUrl}`);
 }
-const browser = await chromium.launch({ channel: 'chromium' });
 const samples = {
   button: '.playground .preview .om-button',
   switch: '.om-switch',
@@ -21,6 +21,10 @@ const samples = {
   skeleton: '.om-skeleton',
   spinner: '.om-spinner',
 } as const;
+await mkdir(output, { recursive: true });
+const staging = await mkdtemp(join(output, '.capture-'));
+const result = join(output, basename(staging).slice(1));
+const browser = await chromium.launch({ channel: 'chromium' });
 const report = {
   sampledRevision,
   auditRevision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
@@ -60,7 +64,7 @@ try {
           }, selector);
           metrics.push({ id, ...state });
           if (id === 'dialog' || id === 'switch') {
-            await page.screenshot({ path: `${output}/${theme}-${width}-${forcedColors}-${id}.png`, animations: 'disabled' });
+            await page.screenshot({ path: join(staging, `${theme}-${width}-${forcedColors}-${id}.png`), animations: 'disabled' });
           }
         }
         report.runs.push({ theme, width, forcedColors, metrics });
@@ -91,9 +95,26 @@ try {
       - (before.metrics.find(metric => metric.name === name)?.value ?? 0),
     ])),
   });
-  await page.context().tracing.stop({ path: `${output}/dialog-trace.zip` });
-  await mkdir(output, { recursive: true });
-  await writeFile(`${output}/report.json`, JSON.stringify(report, null, 2) + '\n');
+  await page.context().tracing.stop({ path: join(staging, 'dialog-trace.zip') });
+  await page.close();
+
+  const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 900 } });
+  await reduced.goto(new URL('#/dialog', baseUrl).href);
+  const reducedTrigger = reduced.getByRole('button', { name: 'Edit project' });
+  await reducedTrigger.click();
+  const dialog = reduced.getByRole('dialog');
+  await dialog.waitFor();
+  const entryAnimation = await dialog.evaluate(element => getComputedStyle(element).animationName);
+  await reduced.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  const focusRestored = await reducedTrigger.evaluate(element => element === document.activeElement);
+  report.runs.push({ scenario: 'dialog reduced motion at 390px', entryAnimation, focusRestored });
+  await reduced.close();
+
+  await writeFile(join(staging, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+  await rename(staging, result);
+  console.log(result);
 } finally {
+  await rm(staging, { recursive: true, force: true });
   await browser.close();
 }
