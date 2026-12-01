@@ -107,3 +107,22 @@
 }
 .om-bottom-nav-icon { display: grid; place-items: center; line-height: 1; }
 @media(prefers-reduced-motion:reduce){.om-sheet,.om-swipe-content{transition:none!important}}
+
+/* Motion follows native open/current state; focus and visibility are never delayed. */
+@keyframes om-mobile-reveal {
+  from { opacity: 0; transform: translateY(var(--om-semantic-motion-reveal-distance, 5px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .om-overlay[open]:where(:not([data-om-motion="none"], [data-om-motion="none"] *)) > .om-overlay-inner {
+    animation: om-mobile-reveal var(--om-semantic-motion-reveal-duration, 160ms) var(--om-semantic-motion-reveal-ease, ease-out);
+  }
+  .om-bottom-nav:where(:not([data-om-motion="none"], [data-om-motion="none"] *)) a {
+    transition: background-color var(--om-semantic-motion-press-duration, 120ms) ease-out,
+      color var(--om-semantic-motion-press-duration, 120ms) ease-out;
+  }
+}
+.om-sheet:where([data-om-motion="none"], [data-om-motion="none"] *),
+.om-swipe-content:where([data-om-motion="none"], [data-om-motion="none"] *) {
+  transition: none !important;
+}

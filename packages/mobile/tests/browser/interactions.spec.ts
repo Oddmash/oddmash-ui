@@ -355,3 +355,29 @@ test('the narrow landing keeps the repository icon and zoomed swipe actions usab
   await preview.getByRole('button', { name: 'Archive', exact: true }).click();
   await expect(preview.getByRole('button', { name: 'Restore message' })).toBeFocused();
 });
+
+test('native overlay and navigation motion preserve immediate semantics and scoped opt-out', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Open filters' });
+  const modal = page.getByRole('dialog', { name: 'Filters' });
+  await trigger.click();
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('.om-overlay-inner')).toHaveCSS('animation-name', 'om-mobile-reveal');
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await page.evaluate(() => { document.documentElement.dataset.omMotion = 'none'; });
+  await trigger.click();
+  await expect(modal.locator('.om-overlay-inner')).toHaveCSS('animation-name', 'none');
+  await expect(modal).toHaveCSS('transition-property', 'none');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+
+  await page.evaluate(() => { delete document.documentElement.dataset.omMotion; });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await trigger.click();
+  await expect(modal.locator('.om-overlay-inner')).toHaveCSS('animation-name', 'none');
+  await expect(modal).toHaveCSS('transition-property', 'none');
+});
