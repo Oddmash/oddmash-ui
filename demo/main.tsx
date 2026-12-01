@@ -118,9 +118,22 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     window.scrollTo(0, page === 'overview' ? galleryPosition.scroll : 0);
   }, [page, galleryPosition]);
   useLayoutEffect(() => {
-    if (page === 'overview' && !readGalleryVisit()?.id) {
-      writeGalleryVisit({ ...galleryPosition, filters, id: crypto.getRandomValues(new Uint32Array(4)).join('-') });
-    }
+    if (page !== 'overview') return;
+    const stored = readGalleryVisit();
+    const id = stored?.id ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+    const initialVisit = stored?.id ? stored : { ...galleryPosition, filters, id };
+    if (!stored?.id) writeGalleryVisit(initialVisit);
+
+    const trackScroll = () => {
+      if (readPage() !== 'overview' || readGalleryVisit()?.id !== id) return;
+      const visit = galleryVisits.current.get(id) ?? initialVisit;
+      if (visit.scroll === window.scrollY) return;
+      const updated = { ...visit, scroll: window.scrollY };
+      galleryVisits.current.set(id, updated);
+      latestGalleryPosition.current = updated;
+    };
+    window.addEventListener('scroll', trackScroll, { passive: true });
+    return () => window.removeEventListener('scroll', trackScroll);
   }, [page, galleryPosition, filters]);
   useLayoutEffect(() => {
     const container = sidebar.current;

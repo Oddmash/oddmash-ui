@@ -94,6 +94,29 @@ test('back and forward restore each gallery visit separately', async ({ page }) 
   await expect(data).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('a gallery visit remembers scrolling before using browser history', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.gallery-caption').getByRole('link', { name: 'Button', exact: true }).click();
+  await expect(page).toHaveURL(/#\/button$/);
+  await page.getByRole('link', { name: 'Oddmash UI home' }).click();
+  await expect(page).toHaveURL(/#\/overview$/);
+  await expect(page.getByRole('searchbox', { name: 'Search components' })).toBeVisible();
+
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    window.addEventListener('scroll', () => resolve(), { once: true });
+    window.scrollTo(0, 900);
+  }));
+  const position = await scrollY();
+  expect(position).toBeGreaterThan(500);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/button$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/#\/overview$/);
+  await expect.poll(scrollY).toBe(position);
+});
+
 test('compact localized gallery opens details, and section navigation reaches the moved examples', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto('/?lang=ko#/overview');
