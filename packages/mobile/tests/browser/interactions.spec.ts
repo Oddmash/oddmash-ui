@@ -356,7 +356,7 @@ test('the narrow landing keeps the repository icon and zoomed swipe actions usab
   await expect(preview.getByRole('button', { name: 'Restore message' })).toBeFocused();
 });
 
-test('native overlay and navigation motion preserve immediate semantics and scoped opt-out', async ({ page }) => {
+test('native overlay motion preserves immediate semantics and scoped opt-out', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const trigger = page.getByRole('button', { name: 'Open filters' });
@@ -380,4 +380,28 @@ test('native overlay and navigation motion preserve immediate semantics and scop
   await trigger.click();
   await expect(modal.locator('.om-overlay-inner')).toHaveCSS('animation-name', 'none');
   await expect(modal).toHaveCSS('transition-property', 'none');
+});
+
+test('standalone motion defaults and shared overrides preserve scoped navigation opt-out', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/tests/browser/fixtures/controls.html');
+  const normal = page.getByRole('navigation', { name: 'Standalone navigation' }).getByRole('link');
+  const disabled = page.getByRole('navigation', { name: 'Motion-free navigation' }).getByRole('link');
+  await expect(normal).toHaveCSS('transition-duration', '0.12s, 0.12s');
+  await expect(disabled).toHaveCSS('transition-duration', '0s');
+  await page.getByRole('button', { name: 'Open compact sheet' }).click();
+  const modal = page.getByRole('dialog', { name: 'Compact sheet' });
+  await expect(modal.locator('.om-overlay-inner')).toHaveCSS('animation-duration', '0.16s');
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--om-semantic-motion-reveal-duration', '240ms');
+    document.documentElement.style.setProperty('--om-semantic-motion-press-duration', '200ms');
+  });
+  await expect(normal).toHaveCSS('transition-duration', '0.2s, 0.2s');
+  await page.getByRole('button', { name: 'Open compact sheet' }).click();
+  await expect(modal.locator('.om-overlay-inner')).toHaveCSS('animation-duration', '0.24s');
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(normal).toHaveCSS('transition-duration', '0s');
+  await expect(disabled).toHaveCSS('transition-duration', '0s');
 });

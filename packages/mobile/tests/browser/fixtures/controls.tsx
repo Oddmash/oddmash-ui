@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BottomSheet, PullToRefresh, SwipeAction } from '../../../src/index.js';
+import { BottomSheet, PullToRefresh, SwipeAction, BottomNavigation } from '../../../src/index.js';
 import '../../../src/styles.css';
 
 const Controls = () => {
@@ -12,7 +12,10 @@ const Controls = () => {
   const [refreshDisabled, setRefreshDisabled] = useState(false);
   const [refreshRequests, setRefreshRequests] = useState(0);
   const resolveRefresh = useRef<(() => void) | null>(null);
-  return <>
+  const navItems = [{ id: 'one', label: 'One', href: '#one' }];
+  return <> 
+    <BottomNavigation label="Standalone navigation" items={navItems} activeId="one" />
+    <section data-om-motion="none"><BottomNavigation label="Motion-free navigation" items={navItems} /></section>
     <button type="button" onClick={() => setOpen(true)}>Open compact sheet</button>
     <BottomSheet title="Compact sheet" open={open} onOpenChange={setOpen} snapPoints={[0.05]} dismissible={false}>
       <button type="button" onClick={() => setOpen(false)}>Finish</button>
