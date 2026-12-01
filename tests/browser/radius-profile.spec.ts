@@ -19,7 +19,8 @@ for (const theme of ['Light', 'Dark'] as const) {
       await expect(soft.locator('.om-card')).toHaveCSS('border-radius', '16px');
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveCSS('border-radius', '6px');
       const [standardBox, softBox] = await Promise.all([standardInput.boundingBox(), softInput.boundingBox()]);
-      expect(softBox?.height).toBe(standardBox?.height);
+      // Firefox can round identical box heights differently at different page positions.
+      expect(softBox?.height).toBeCloseTo(standardBox?.height ?? 0, 3);
       expect(softBox?.width).toBeCloseTo(standardBox?.width ?? 0, 0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 

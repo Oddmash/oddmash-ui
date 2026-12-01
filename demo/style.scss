@@ -265,69 +265,6 @@ h1:focus {
   letter-spacing: 1px;
   align-self: center;
 }
-.overview-heading {
-  padding-block-end: 8px;
-}
-.overview-heading .text-link {
-  display: inline-block;
-  margin-block-start: 4px;
-}
-.overview-section {
-  margin-block-start: 42px;
-}
-.overview-section h2 {
-  margin-block-end: 12px;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-}
-.component-directory {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 40px;
-}
-.directory-group:only-child {
-  grid-column: 1 / -1;
-}
-.directory-group h3 {
-  margin-block-end: 8px;
-  color: var(--om-semantic-color-muted);
-  font-weight: 500;
-  font-size: 13px;
-}
-.directory-group ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-block-start: 1px solid var(--om-semantic-color-border-subtle);
-}
-.directory-group li {
-  border-block-end: 1px solid var(--om-semantic-color-border-subtle);
-}
-.directory-group a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 16px;
-  align-items: baseline;
-  padding-block: 12px;
-}
-.directory-group a strong {
-  font-weight: 550;
-}
-.directory-group a:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.directory-description {
-  grid-row: 2;
-  color: var(--om-semantic-color-muted);
-  font-size: 13px;
-}
-.directory-group a > [aria-hidden] {
-  grid-column: 2;
-  grid-row: 1;
-  color: var(--om-semantic-color-muted);
-}
 .overview-hero {
   display: grid;
   grid-template-columns: 1.08fr 1fr;

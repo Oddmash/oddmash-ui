@@ -55,7 +55,7 @@ import type { ExtendedComponentId } from './component-catalog';
 import { useState, type ReactNode } from 'react';
 import type { Locale } from './locale';
 
-const pickerLabels = (t: (text: string) => string, withTime = false) => ({
+export const pickerLabels = (t: (text: string) => string, withTime = false) => ({
   year: t('Year'), month: t('Month'), day: t('Day'), hour: t('Hour'), minute: t('Minute'), second: t('Second'),
   clear: t(withTime ? 'Clear date and time' : 'Clear date'), calendar: t('Calendar'), previousMonth: t('Previous month'), nextMonth: t('Next month'), today: t('Today'),
 });

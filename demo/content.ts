@@ -85,6 +85,12 @@ export const pages = [
     return { id, title, group, description };
   }),
   {
+    id: 'patterns',
+    title: 'Patterns',
+    group: 'Patterns',
+    description: 'See how components work together in practical examples.',
+  },
+  {
     id: 'interaction-pattern',
     title: 'Interaction monitor',
     group: 'Patterns',

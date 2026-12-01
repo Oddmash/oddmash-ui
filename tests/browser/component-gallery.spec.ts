@@ -1,0 +1,274 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Locator } from '@playwright/test';
+import { componentIds } from '../../demo/content';
+import { chooseDocsTheme } from './docs-test-helpers';
+
+const mobileIds = [
+  'bottom-sheet',
+  'adaptive-dialog',
+  'swipe-action',
+  'pull-to-refresh',
+  'action-sheet',
+  'bottom-navigation',
+] as const;
+
+test('gallery covers the catalog and preserves the results, position and card focus on return', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await page.goto('/#/overview');
+  const main = page.getByRole('main');
+  const cards = main.locator('.gallery-grid .gallery-link');
+  const hrefs = await cards.evaluateAll((links) => links.map((link) => {
+    const destination = new URL((link as HTMLAnchorElement).href);
+    return destination.hash || destination.pathname;
+  }).sort());
+  expect(hrefs).toEqual([
+    ...componentIds.map((id) => `#/${id}`),
+    ...mobileIds.map((id) => `/mobile/guide/${id}/`),
+  ].sort());
+  await expect(main.getByRole('list', { name: 'Components' })).toBeVisible();
+  const search = main.getByRole('searchbox', { name: 'Search components' });
+  const filter = main.getByRole('button', { name: 'Inputs', exact: true });
+  await filter.click();
+  await search.fill('a');
+  const select = main.getByRole('link', { name: 'Switch', exact: true });
+  await select.scrollIntoViewIfNeeded();
+  const position = await page.evaluate(() => window.scrollY);
+  expect(position).toBeGreaterThan(0);
+  await select.press('Enter');
+  await expect(page).toHaveURL(/#\/switch$/);
+  await expect(page.locator('#page-title')).toBeFocused();
+  await expect(main.locator('.preview').getByRole('switch').first()).toBeVisible();
+  await page.goBack();
+  await expect(search).toHaveValue('a');
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  await expect(select).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position);
+  await search.fill('not-a-component-at-all');
+  await expect(main.getByRole('status')).toHaveText('No matching components.');
+  await expect(cards).toHaveCount(0);
+});
+
+test('compact localized gallery opens details, and section navigation reaches the moved examples', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('/?lang=ko#/overview');
+  const search = page.getByRole('searchbox', { name: '컴포넌트 검색' });
+  await search.fill('날짜 범위');
+  const card = page.getByRole('main').getByRole('link', { name: '기간 선택기', exact: true });
+  await expect(card).toBeVisible();
+  await card.click();
+  await expect(page).toHaveURL(/#\/date-range-picker$/);
+  await expect(page.locator('#page-title')).toHaveText('기간 선택기');
+  await page.goBack();
+  await expect(search).toHaveValue('날짜 범위');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('navigation', { name: '문서 섹션' }).getByRole('link', { name: '패턴', exact: true }).click();
+  await expect(page).toHaveURL(/#\/patterns$/);
+  await page.getByRole('main').locator('a[href="#/interaction-pattern"]').click();
+  const lab = page.locator('.pattern-content .interaction-lab');
+  await expect(lab).toBeVisible();
+  await lab.locator('input').first().fill('Demo project');
+  await lab.locator('button[type=submit]').click();
+  await expect(lab.getByRole('status')).toContainText('Demo project');
+});
+
+const overflowingSamples = (samples: Locator) =>
+  samples.evaluateAll((elements) =>
+    elements.flatMap((sample) => {
+      const box = sample.getBoundingClientRect();
+      const content = sample.querySelector('[data-gallery-stage]')?.getBoundingClientRect();
+      const tolerance = 1;
+      if (
+        sample.scrollWidth <= sample.clientWidth + tolerance &&
+        sample.scrollHeight <= sample.clientHeight + tolerance &&
+        content &&
+        content.width > 0 &&
+        content.height > 0 &&
+        content.left >= box.left - tolerance &&
+        content.top >= box.top - tolerance &&
+        content.right <= box.right + tolerance &&
+        content.bottom <= box.bottom + tolerance
+      ) {
+        return [];
+      }
+      return [sample.getAttribute('data-preview')];
+    }),
+  );
+
+test('every catalog preview fits its card on desktop and mobile in both themes', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/overview');
+  await page.addStyleTag({ content: '.gallery-sample { content-visibility: visible !important; }' });
+  await page.evaluate(() => document.fonts.ready);
+  const samples = page.locator('.gallery-grid .gallery-sample');
+  await expect(samples).toHaveCount(componentIds.length + mobileIds.length);
+
+  for (const width of [1440, 1024, 768, 320]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const theme of ['Light', 'Dark'] as const) {
+      await chooseDocsTheme(page, theme);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect.poll(() => overflowingSamples(samples), {
+        message: `Previews must fit their card at ${width}px in ${theme} theme`,
+      }).toEqual([]);
+      if (width === 1440 || width === 320) {
+        await page.screenshot({
+          path: testInfo.outputPath(`gallery-${width}-${theme.toLowerCase()}.png`),
+          animations: 'disabled',
+        });
+      }
+    }
+  }
+});
+
+test('gallery fits all supported languages at 320px and passes accessibility checks', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const locale of ['en', 'ko', 'ja', 'zh-CN']) {
+    await page.goto(`/?lang=${locale}#/overview`);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await page.addStyleTag({ content: '.gallery-sample { content-visibility: visible !important; }' });
+    await page.evaluate(() => document.fonts.ready);
+    const samples = page.locator('.gallery-grid .gallery-sample');
+    await expect(samples).toHaveCount(componentIds.length + mobileIds.length);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect.poll(() => overflowingSamples(samples), {
+      message: `Previews must fit their card in ${locale} at 320px`,
+    }).toEqual([]);
+    const accessibility = await new AxeBuilder({ page }).setLegacyMode(browserName === 'firefox').analyze();
+    expect(accessibility.violations, `Accessibility violations in ${locale}`).toEqual([]);
+  }
+});
+
+const hasRunningLoop = (preview: Locator) =>
+  preview.evaluate((element) =>
+    element.getAnimations({ subtree: true }).some(
+      (animation) => animation.effect?.getTiming().iterations === Infinity && animation.playState === 'running',
+    ),
+  );
+
+test('idle motion stops on hover, resumes on exit, and can be paused across the gallery', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/overview');
+  const preview = page.locator('.gallery-sample[data-preview="button"]');
+  await preview.scrollIntoViewIfNeeded();
+  await expect(preview).toHaveAttribute('data-mode', 'loop');
+  await expect.poll(() => hasRunningLoop(preview)).toBe(true);
+
+  await preview.hover();
+  await expect(preview).toHaveAttribute('data-mode', 'interactive');
+  await expect.poll(() => hasRunningLoop(preview)).toBe(false);
+  await preview.getByRole('button', { name: 'Create project' }).click();
+  await expect(preview.getByText('Project created', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/#\/overview$/);
+
+  const search = page.getByRole('searchbox', { name: 'Search components' });
+  await search.focus();
+  await page.mouse.move(0, 0);
+  await expect(preview).toHaveAttribute('data-mode', 'loop');
+  await expect.poll(() => hasRunningLoop(preview)).toBe(true);
+
+  await page.getByRole('button', { name: 'Pause previews', exact: true }).click();
+  await expect(preview).toHaveAttribute('data-mode', 'paused');
+  await expect.poll(() => hasRunningLoop(preview)).toBe(false);
+  await page.getByRole('button', { name: 'Resume previews', exact: true }).click();
+  await expect(preview).toHaveAttribute('data-mode', 'loop');
+  await expect.poll(() => hasRunningLoop(preview)).toBe(true);
+});
+
+test('reduced motion leaves previews still until keyboard interaction and preserves detail navigation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/overview');
+  const search = page.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('switch');
+  const preview = page.locator('.gallery-sample[data-preview="switch"]');
+  await preview.scrollIntoViewIfNeeded();
+  await expect(preview).toHaveAttribute('data-mode', 'paused');
+  await expect.poll(() => hasRunningLoop(preview)).toBe(false);
+
+  const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
+  await expect(toggle).toBeVisible();
+  await toggle.focus();
+  await expect(preview).toHaveAttribute('data-mode', 'interactive');
+  const checked = await toggle.isChecked();
+  await page.keyboard.press('Space');
+  await expect(toggle).toBeChecked({ checked: !checked });
+  await expect(page).toHaveURL(/#\/overview$/);
+  await search.focus();
+  await expect(preview).toHaveAttribute('data-mode', 'paused');
+  await expect(toggle).toBeChecked({ checked: !checked });
+
+  await page.getByRole('link', { name: 'Switch', exact: true }).click();
+  await expect(page).toHaveURL(/#\/switch$/);
+  await page.goBack();
+  await expect(search).toHaveValue('switch');
+});
+
+test('Empty State keeps keyboard focus as its action changes', async ({ page }) => {
+  await page.goto('/#/overview');
+  await page.getByRole('searchbox', { name: 'Search components' }).fill('empty state');
+  const preview = page.locator('.gallery-sample[data-preview="empty-state"]');
+  await preview.getByRole('button', { name: 'Capture interactions' }).press('Enter');
+  const reset = preview.getByRole('button', { name: 'Reset demo' });
+  await expect(reset).toBeFocused();
+  await expect(preview.getByRole('status')).toHaveText('Recorded events');
+  await reset.press('Enter');
+  await expect(preview.getByRole('button', { name: 'Capture interactions' })).toBeFocused();
+  await expect(preview.getByRole('status')).toHaveText('No events captured');
+});
+
+test('the Dialog example opens inside the card and returns focus to its trigger', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/overview');
+  await page.getByRole('searchbox', { name: 'Search components' }).fill('dialog');
+  const preview = page.locator('.gallery-sample[data-preview="dialog"]');
+  const trigger = preview.getByRole('button', { name: 'Edit project' });
+  await trigger.press('Enter');
+  const dialog = preview.getByRole('dialog', { name: 'Project settings' });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((element) => {
+    const popup = element.getBoundingClientRect();
+    const card = element.closest('.gallery-sample')!.getBoundingClientRect();
+    return popup.left >= card.left && popup.right <= card.right && popup.top >= card.top && popup.bottom <= card.bottom;
+  })).toBe(true);
+  await expect(page).toHaveURL(/#\/overview$/);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('a Mobile card keeps its navigation interactive and links to its canonical guide', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/overview');
+  await page.getByRole('searchbox', { name: 'Search components' }).fill('bottom navigation');
+  const preview = page.locator('.gallery-sample[data-preview="bottom-navigation"]');
+  const inbox = preview.getByRole('link', { name: 'Inbox' });
+  const projects = preview.getByRole('link', { name: 'Projects' });
+  await expect(inbox).toHaveAttribute('aria-current', 'page');
+  await projects.click();
+  await expect(projects).toHaveAttribute('aria-current', 'page');
+  await expect(inbox).not.toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveURL(/#\/overview$/);
+
+  await page.getByRole('link', { name: 'Bottom Navigation', exact: true }).click();
+  await expect(page).toHaveURL(/\/mobile\/guide\/bottom-navigation\/$/);
+  await expect(page.getByRole('heading', { name: 'Bottom Navigation' }).first()).toBeVisible();
+});
+
+test.describe('touch gallery', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('the first tap changes the live control without navigating', async ({ page }) => {
+    await page.goto('/#/overview');
+    await page.getByRole('searchbox', { name: 'Search components' }).fill('switch');
+    const preview = page.locator('.gallery-sample[data-preview="switch"]');
+    const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
+    const checked = await toggle.isChecked();
+
+    await toggle.tap();
+    await expect(toggle).toBeChecked({ checked: !checked });
+    await expect(page).toHaveURL(/#\/overview$/);
+    await page.getByRole('link', { name: 'Switch', exact: true }).tap();
+    await expect(page).toHaveURL(/#\/switch$/);
+  });
+});
