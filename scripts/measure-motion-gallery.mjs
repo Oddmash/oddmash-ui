@@ -82,9 +82,6 @@ try {
         if (inlineRequests !== 1 || detailRequests !== 1) {
           throw new Error('Opening detail must reuse the runtime and request its raw source once.');
         }
-        if (offscreenRequests.length) {
-          throw new Error('The offscreen Elastic drag preview or source loaded without interaction.');
-        }
 
         await session.send('Performance.enable');
         const before = await session.send('Performance.getMetrics');
@@ -100,6 +97,9 @@ try {
         }, idleWindowMs);
         const after = await session.send('Performance.getMetrics');
         if (runningAnimations !== 0) throw new Error('An idle preview kept animating.');
+        if (offscreenRequests.length) {
+          throw new Error('The offscreen Elastic drag preview or source loaded without interaction.');
+        }
         samples.push({
           width,
           galleryReadyMs,
