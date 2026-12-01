@@ -18,4 +18,4 @@ import '@oddmash/ui/styles.css';
 | ActionSheet | `@oddmash/ui/action-sheet` |
 | BottomNavigation | `@oddmash/ui/bottom-navigation` |
 
-The implementation is shared with the previous workspace package during migration. Existing alpha users should keep their current imports until a compatible UI release is available. The standalone publication and legacy source retirement remain separate verification gates.
+The implementation lives in the private Mobile verification workspace and is bundled into `@oddmash/ui`, the only public package. Existing alpha users should keep their current imports until a compatible UI release is available. The legacy source retirement and registry release remain separate verification gates.

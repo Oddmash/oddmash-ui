@@ -18,4 +18,4 @@ import '@oddmash/ui/styles.css';
 | ActionSheet | `@oddmash/ui/action-sheet` |
 | BottomNavigation | `@oddmash/ui/bottom-navigation` |
 
-移行中は従来のワークスペースパッケージと実装を共有します。既存のアルファ版ユーザーは互換性のある UI 版が公開されるまで現在の import を維持してください。独立パッケージの公開と旧リポジトリの廃止には別途検証が必要です。
+実装は非公開のモバイル検証ワークスペースにあり、唯一の公開パッケージ `@oddmash/ui` にバンドルされます。既存のアルファ版ユーザーは互換性のある UI 版が公開されるまで現在の import を維持してください。旧リポジトリの廃止とレジストリ公開には別途検証が必要です。
