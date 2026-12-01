@@ -1,4 +1,4 @@
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 
 const [url = 'http://127.0.0.1:4173/', repeats = '5'] = process.argv.slice(2);
 const sampleCount = Number(repeats);
@@ -14,6 +14,7 @@ if (!revisionResponse.ok || !/^[0-9a-f]{40}$/.test(revision)) {
 
 const idleWindowMs = 1000;
 const previewChunk = /\/assets\/spring-switch-[^/]+\.js$/;
+const offscreenChunk = /\/assets\/elastic-drag-[^/]+\.js$/;
 const metric = (result, name) => {
   const entry = result.metrics.find(candidate => candidate.name === name);
   if (!entry) throw new Error(`Chromium did not expose ${name}`);
@@ -30,8 +31,11 @@ try {
       try {
         const session = await page.context().newCDPSession(page);
         const previewRequests = [];
+        const offscreenRequests = [];
         session.on('Network.requestWillBeSent', ({ request, wallTime }) => {
-          if (previewChunk.test(new URL(request.url).pathname)) previewRequests.push(wallTime * 1000);
+          const path = new URL(request.url).pathname;
+          if (previewChunk.test(path)) previewRequests.push(wallTime * 1000);
+          if (offscreenChunk.test(path)) offscreenRequests.push(path);
         });
         await session.send('Network.enable');
         await page.addInitScript(() => {
@@ -47,9 +51,22 @@ try {
         await link.waitFor();
         const galleryReadyMs = await page.evaluate(() => Math.round(performance.now()));
 
+        const inlinePreview = page.locator('[data-recipe-preview="spring-switch"]');
+        await inlinePreview.scrollIntoViewIfNeeded();
+        await inlinePreview.getByRole('switch').waitFor();
+        const inlineReadyMs = await page.evaluate(() => Math.round(performance.now()));
         await link.hover();
+
+        const offscreenPreview = page.locator('[data-recipe-preview="elastic-drag"]');
+        const isBelowViewport = await offscreenPreview.evaluate(element =>
+          element.getBoundingClientRect().top >= window.innerHeight);
+        if (!isBelowViewport) throw new Error('Elastic drag must be below the viewport for this capture.');
+        if (previewRequests.length !== 1) {
+          throw new Error('The visible card must load its runtime without fetching raw recipe source.');
+        }
+
         await link.click();
-        await page.getByRole('switch').waitFor();
+        await page.locator('.gallery-preview').getByRole('switch').waitFor();
         const { activatedAt, previewReadyMs } = await page.evaluate(() => {
           const [activation] = performance.getEntriesByName('motion-gallery:recipe-activation', 'mark');
           if (!activation) throw new Error('The browser did not record recipe activation.');
@@ -58,10 +75,12 @@ try {
             previewReadyMs: Math.round(performance.now() - activation.startTime),
           };
         });
-        const prematurePreviewRequests = previewRequests.filter(startedAt => startedAt < activatedAt).length;
-        const selectedPreviewRequests = previewRequests.length - prematurePreviewRequests;
-        if (prematurePreviewRequests || !selectedPreviewRequests) {
-          throw new Error('The Spring switch chunk must load only after selecting its recipe.');
+        const source = page.getByRole('button', { name: 'Copy source spring-switch.tsx', exact: true });
+        await expect(source).toBeEnabled();
+        const inlineRequests = previewRequests.filter(startedAt => startedAt < activatedAt).length;
+        const detailRequests = previewRequests.length - inlineRequests;
+        if (inlineRequests !== 1 || detailRequests !== 1) {
+          throw new Error('Opening detail must reuse the runtime and request its raw source once.');
         }
 
         await session.send('Performance.enable');
@@ -78,12 +97,17 @@ try {
         }, idleWindowMs);
         const after = await session.send('Performance.getMetrics');
         if (runningAnimations !== 0) throw new Error('An idle preview kept animating.');
+        if (offscreenRequests.length) {
+          throw new Error('The offscreen Elastic drag preview or source loaded without interaction.');
+        }
         samples.push({
           width,
           galleryReadyMs,
+          inlineReadyMs,
           previewReadyMs,
-          prematurePreviewRequests,
-          selectedPreviewRequests,
+          inlineRequests,
+          detailRequests,
+          offscreenRequests: offscreenRequests.length,
           idle: {
             taskMs: milliseconds(metric(after, 'TaskDuration') - metric(before, 'TaskDuration')),
             layouts: metric(after, 'LayoutCount') - metric(before, 'LayoutCount'),
