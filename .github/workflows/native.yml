@@ -36,8 +36,13 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           test -f "$ANDROID_HOME/platforms/android-36/android.jar"
           test -d "$ANDROID_HOME/build-tools/35.0.0"
-      - run: ./gradlew --no-daemon :sample:assembleDebug
-      - run: ./gradlew --no-daemon :ui:testDebugUnitTest
+      - name: Generate Android lock files
+        run: |
+          ./gradlew --no-daemon :sample:assembleDebug :ui:testDebugUnitTest --write-locks
+          for module in sample ui; do
+            echo "::notice title=Lockfile::$module"
+            sed "s/^/LOCK-$module /" "$module/gradle.lockfile"
+          done
 
   flutter:
     runs-on: ubuntu-24.04

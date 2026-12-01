@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import com.oddmash.ui.OddmashButton
 import com.oddmash.ui.OddmashCard
 import com.oddmash.ui.OddmashDestination
@@ -39,7 +41,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { Gallery() }
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        setContent {
+            Gallery { darkTheme ->
+                insetsController.isAppearanceLightStatusBars = !darkTheme
+                insetsController.isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
     }
 }
 
@@ -49,12 +57,15 @@ private val destinations = listOf(
 )
 
 @Composable
-private fun Gallery() {
+private fun Gallery(onThemeChange: (Boolean) -> Unit) {
     var selected by rememberSaveable { mutableStateOf("gallery") }
     var presses by rememberSaveable { mutableIntStateOf(0) }
     var forceDark by rememberSaveable { mutableStateOf(false) }
 
-    OddmashTheme(darkTheme = forceDark || isSystemInDarkTheme()) {
+    val darkTheme = forceDark || isSystemInDarkTheme()
+    SideEffect { onThemeChange(darkTheme) }
+
+    OddmashTheme(darkTheme = darkTheme) {
         Scaffold(
             bottomBar = { OddmashNavigation(destinations, selected, onSelect = { selected = it }) },
         ) { insets ->
@@ -70,11 +81,11 @@ private fun Gallery() {
                         OddmashButton(onClick = {}, enabled = false) { Text("Disabled") }
                     }
                 } else {
-                    Text("Dark appearance")
+                    Text("Always use dark appearance")
                     Switch(
                         checked = forceDark,
                         onCheckedChange = { forceDark = it },
-                        modifier = Modifier.semantics { contentDescription = "Dark appearance" },
+                        modifier = Modifier.semantics { contentDescription = "Always use dark appearance" },
                     )
                 }
             }

@@ -43,7 +43,7 @@ class _GalleryState extends State<Gallery> {
             )
           else
             SwitchListTile(
-              title: const Text('Dark appearance'),
+              title: const Text('Always use dark appearance'),
               value: _mode == ThemeMode.dark,
               onChanged: (value) => setState(
                 () => _mode = value ? ThemeMode.dark : ThemeMode.system,

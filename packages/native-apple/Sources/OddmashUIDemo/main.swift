@@ -34,7 +34,7 @@ private struct Gallery: View {
                         }
                     } else {
                         Text("About").font(.largeTitle)
-                        Toggle("Dark appearance", isOn: $useDarkAppearance)
+                        Toggle("Always use dark appearance", isOn: $useDarkAppearance)
                     }
                 }
                 .frame(maxWidth: 500, alignment: .leading)
