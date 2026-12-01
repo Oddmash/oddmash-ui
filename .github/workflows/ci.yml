@@ -47,7 +47,7 @@ jobs:
         run: node scripts/ci-playwright-version.mjs
   quality:
     needs: [scope, browser-scope]
-    if: needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true'
+    if: needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true' || needs.browser-scope.outputs.native == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -224,7 +224,7 @@ jobs:
         env:
           SCOPE_RESULT: ${{ needs.scope.result }}
           BROWSER_SCOPE_RESULT: ${{ needs.browser-scope.result }}
-          RUN_QUALITY: ${{ needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true' }}
+          RUN_QUALITY: ${{ needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true' || needs.browser-scope.outputs.native == 'true' }}
           RUN_BROWSER: ${{ (needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true') && needs.browser-scope.outputs.browser == 'true' }}
           QUALITY_RESULT: ${{ needs.quality.result }}
           BROWSER_RESULT: ${{ needs.browser.result }}
