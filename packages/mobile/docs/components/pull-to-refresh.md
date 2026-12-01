@@ -3,8 +3,8 @@
 Place a refresh handle and a button above content that can update in place. An explicit handle scopes the gesture and coexists with normal vertical scrolling.
 
 ```tsx
-import { PullToRefresh } from '@oddmash/mobile-interactions/pull-to-refresh';
-import '@oddmash/mobile-interactions/styles.css';
+import { PullToRefresh } from '@oddmash/ui/pull-to-refresh';
+import '@oddmash/ui/styles.css';
 
 <PullToRefresh onRefresh={async () => {
   const response = await fetch('/api/messages');

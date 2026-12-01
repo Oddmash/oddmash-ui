@@ -1,7 +1,7 @@
 {
-  "name": "@oddmash/mobile-interactions",
+  "name": "@oddmash/ui-mobile-internal",
   "version": "0.1.0-alpha.0",
-  "description": "Mobile interaction primitives for React web applications.",
+  "description": "Private verification harness for Oddmash UI Mobile interactions.",
   "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@11.25.0",
@@ -13,52 +13,9 @@
     "url": "https://github.com/Oddmash/oddmash-ui.git",
     "directory": "packages/mobile"
   },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "publishConfig": {
-    "access": "public",
-    "tag": "alpha"
-  },
   "sideEffects": [
     "**/*.css"
   ],
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./bottom-sheet": {
-      "types": "./dist/bottom-sheet.d.ts",
-      "import": "./dist/bottom-sheet.js"
-    },
-    "./adaptive-dialog": {
-      "types": "./dist/adaptive-dialog.d.ts",
-      "import": "./dist/adaptive-dialog.js"
-    },
-    "./swipe-action": {
-      "types": "./dist/swipe-action.d.ts",
-      "import": "./dist/swipe-action.js"
-    },
-    "./pull-to-refresh": {
-      "types": "./dist/pull-to-refresh.d.ts",
-      "import": "./dist/pull-to-refresh.js"
-    },
-    "./action-sheet": {
-      "types": "./dist/action-sheet.d.ts",
-      "import": "./dist/action-sheet.js"
-    },
-    "./bottom-navigation": {
-      "types": "./dist/bottom-navigation.d.ts",
-      "import": "./dist/bottom-navigation.js"
-    },
-    "./styles.css": {
-      "types": "./dist/styles.css.d.ts",
-      "default": "./dist/styles.css"
-    }
-  },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
@@ -86,5 +43,6 @@
     "typescript": "6.0.3",
     "vite": "8.3.8",
     "vitest": "5.1.0"
-  }
+  },
+  "private": true
 }

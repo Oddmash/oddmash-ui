@@ -27,7 +27,7 @@ for (const [locale, copy] of Object.entries(locales)) {
     await expect(page.getByRole('heading', { name: copy.guide, exact: true })).toBeVisible();
     await expect(page.getByText(copy.paragraph, { exact: false })).toBeVisible();
     await expect(page.locator('#props')).toHaveText(copy.props);
-    await expect(page.locator('pre code').first()).toContainText("from '@oddmash/mobile-interactions/bottom-sheet'");
+    await expect(page.locator('pre code').first()).toContainText("from '@oddmash/ui/bottom-sheet'");
     await expect(page.getByRole('button', { name: copy.copyCode })).toBeVisible();
     await expect(page.locator('[hreflang]')).toHaveCount(4);
     expect(await page.locator('body').evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(320);
@@ -37,7 +37,7 @@ for (const [locale, copy] of Object.entries(locales)) {
     expect(markdownResponse.ok()).toBe(true);
     const markdown = await markdownResponse.text();
     expect(markdown).toContain(copy.paragraph);
-    expect(markdown).toContain("from '@oddmash/mobile-interactions/bottom-sheet'");
+    expect(markdown).toContain("from '@oddmash/ui/bottom-sheet'");
     expect(markdown).not.toContain('<!-- example -->');
 
     const adaptive = await page.locator('.guide-nav a[href$="/adaptive-dialog/"]').getAttribute('href');

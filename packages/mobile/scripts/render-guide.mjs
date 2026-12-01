@@ -131,8 +131,8 @@ export const renderGuide = async (slug, { locale = 'en', localized = false } = {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="${escape(title)}${locale === 'en' ? ' for the Oddmash Mobile React library.' : ' · Oddmash Mobile'}">
-  <title>${escape(title)} · Oddmash Mobile</title>
+  <meta name="description" content="${escape(title)}${locale === 'en' ? ' for the Oddmash UI React library.' : ' · Oddmash UI Mobile interactions'}">
+  <title>${escape(title)} · Oddmash UI Mobile interactions</title>
   <link rel="stylesheet" href="${prefix}guide.css">
   <script src="${prefix}guide.js" defer></script>
 </head>

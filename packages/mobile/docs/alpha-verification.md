@@ -1,6 +1,6 @@
 # Alpha verification
 
-These checks apply to the documentation preview and the packed alpha candidate for `@oddmash/mobile-interactions`.
+Historical results below apply to the original standalone alpha candidate. The unified package is verified by `scripts/verify-packed-workspace.mjs` and root CI; these results are not a claim of registry availability.
 
 | Area | Evidence |
 | --- | --- |

@@ -118,7 +118,7 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
       </div>
       <p>
         <code>react@18/19</code> · <code>@oddmash/ui@{packageVersion}</code> · <code>sass</code>
-        {recipe.id === 'swipe-action' && <> · <code>@oddmash/mobile-interactions (workspace alpha)</code></>}
+        {recipe.id === 'swipe-action' && <> · <code>@oddmash/ui</code></>}
       </p>
       <p><a href={`./${recipeDocumentPath(locale, recipe.id)}`}>{t('Run this recipe in your project')}</a></p>
       <span role="status">

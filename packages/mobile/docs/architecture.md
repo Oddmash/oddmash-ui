@@ -1,7 +1,7 @@
 # Architecture
 
 ## Proposed structure
-A single public package @oddmash/mobile-interactions in this independent repository. Keep framework-neutral logic internal until there is evidence of another adapter consumer.
+The original standalone proposal is superseded by #229: Mobile interactions are part of the single public `@oddmash/ui` package. The private workspace retains source, fixtures and verification tooling; it is not a publication target. Keep framework-neutral logic internal until there is evidence of another adapter consumer.
 
 | Layer | Responsibility |
 | --- | --- |

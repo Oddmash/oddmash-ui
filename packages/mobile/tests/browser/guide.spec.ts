@@ -14,7 +14,7 @@ test('landing discovery and the HTML guide preserve the installation flow', asyn
   await pages.getByRole('link', { name: 'Quickstart' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Quickstart' })).toBeVisible();
   await expect(page.getByRole('main')).toContainText('git clone https://github.com/Oddmash/oddmash-ui.git');
-  await expect(page.getByRole('main')).toContainText('cd packages/mobile');
+  await expect(page.getByRole('main')).toContainText('pnpm run build');
   await expect(page.getByRole('main')).toContainText('pnpm pack');
   await page.getByRole('link', { name: 'Bottom Sheet reference' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Bottom Sheet' })).toBeVisible();
