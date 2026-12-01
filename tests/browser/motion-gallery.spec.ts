@@ -230,3 +230,33 @@ test('repeated copy confirmation updates the same live region', async ({ page })
   await expect(status).toHaveText('Path copied');
   expect(await firstResult!.evaluate(element => element.isConnected)).toBe(false);
 });
+
+test('gallery index renders interactive previews without opening a recipe', async ({ page }) => {
+  await page.goto('/#/motion-gallery');
+  const spring = page.locator('[data-recipe-preview="spring-switch"]');
+  await spring.scrollIntoViewIfNeeded();
+  const toggle = spring.getByRole('switch');
+  await expect(toggle).toBeVisible();
+  await toggle.press('Space');
+  await expect(toggle).toBeChecked();
+  await expect(page).toHaveURL(/#\/motion-gallery$/);
+  await expect(page.locator('[data-recipe-preview]')).toHaveCount(recipes.length);
+});
+
+test('keyboard focus loads a preview before moving to the next recipe', async ({ page }) => {
+  await page.addInitScript(() => {
+    class OffscreenObserver {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    Object.defineProperty(window, 'IntersectionObserver', { value: OffscreenObserver });
+  });
+  await page.setViewportSize({ width: 390, height: 360 });
+  await page.goto('/#/motion-gallery');
+  const link = page.getByRole('link', { name: 'Spring switch' });
+  await link.focus();
+  const preview = page.locator('[data-recipe-preview="spring-switch"]');
+  await page.keyboard.press('Tab');
+  await expect(preview.getByRole('switch')).toBeFocused();
+});
