@@ -5,10 +5,12 @@ Build the source alpha, install it in an existing React 18 or 19 app, and render
 ## Build the package
 
 ```sh
-git clone https://github.com/Oddmash/oddmash-mobile.git
-cd oddmash-mobile
-pnpm install --frozen-lockfile
-pnpm build
+git clone https://github.com/Oddmash/oddmash-ui.git
+cd oddmash-ui
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+cd packages/mobile
+pnpm run build
 pnpm pack
 ```
 
