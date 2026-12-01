@@ -96,8 +96,8 @@ export function InboxExample() {
   );
 }`;
 
-const repository = 'https://github.com/Oddmash/oddmash-mobile';
-const buildCommands = 'git clone https://github.com/Oddmash/oddmash-mobile.git\ncd oddmash-mobile\npnpm install --frozen-lockfile\npnpm build\npnpm pack';
+const repository = 'https://github.com/Oddmash/oddmash-ui/tree/main/packages/mobile';
+const buildCommands = "git clone https://github.com/Oddmash/oddmash-ui.git\ncd oddmash-ui\npnpm install --frozen-lockfile --ignore-scripts\npnpm run build\ncd packages/mobile\npnpm run build\npnpm pack";
 const installCommand = 'pnpm add /path/to/oddmash-mobile-interactions-0.1.0-alpha.0.tgz';
 const copyLabels = { idle: 'Copy', pending: 'Copying…', copied: 'Copied', error: 'Copy failed' };
 const actionChoices = [
