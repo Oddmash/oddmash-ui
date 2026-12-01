@@ -26,7 +26,6 @@ export const translations: Record<string, Translation> = {
   "Projects": ["프로젝트","プロジェクト","项目"],
   "Account": ["계정","アカウント","账户"],
   "Search": ["검색","検索","搜索"],
-  "Cancel": ["취소","キャンセル","取消"],
   'Control density': ['컨트롤 밀도', 'コントロールの密度', '控件密度'],
   'Set data-om-density on a section. Use default inside a nested section to restore normal control sizing.': ['섹션에 data-om-density를 설정하세요. 하위 섹션에서 default를 사용하면 기본 크기로 돌아갑니다.', 'セクションに data-om-density を設定します。入れ子のセクションで default を使うと標準のサイズに戻ります。', '在区块上设置 data-om-density。在嵌套区块中使用 default 可恢复标准尺寸。'],
   'For controls in a portal, set density and theme on the portal container.': ['포털에 있는 컨트롤은 포털 컨테이너에 밀도와 테마를 설정하세요.', 'ポータル内のコントロールでは、ポータルコンテナに密度とテーマを設定します。', '对于门户中的控件，请在门户容器上设置密度和主题。'],
