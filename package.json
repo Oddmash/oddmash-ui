@@ -3,7 +3,16 @@
   "version": "0.12.0",
   "description": "Small, themeable React foundations for Oddmash tools.",
   "homepage": "https://oddmash.github.io/oddmash-ui/",
-  "keywords": ["react", "component-library", "design-system", "design-tokens", "accessibility", "scss", "dark-mode", "ui-components"],
+  "keywords": [
+    "react",
+    "component-library",
+    "design-system",
+    "design-tokens",
+    "accessibility",
+    "scss",
+    "dark-mode",
+    "ui-components"
+  ],
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "license": "MIT",
@@ -208,6 +217,30 @@
     "./toast-provider": {
       "types": "./dist/toast-provider.d.ts",
       "import": "./dist/toast-provider.js"
+    },
+    "./bottom-sheet": {
+      "types": "./dist/bottom-sheet.d.ts",
+      "import": "./dist/bottom-sheet.js"
+    },
+    "./adaptive-dialog": {
+      "types": "./dist/adaptive-dialog.d.ts",
+      "import": "./dist/adaptive-dialog.js"
+    },
+    "./swipe-action": {
+      "types": "./dist/swipe-action.d.ts",
+      "import": "./dist/swipe-action.js"
+    },
+    "./pull-to-refresh": {
+      "types": "./dist/pull-to-refresh.d.ts",
+      "import": "./dist/pull-to-refresh.js"
+    },
+    "./action-sheet": {
+      "types": "./dist/action-sheet.d.ts",
+      "import": "./dist/action-sheet.js"
+    },
+    "./bottom-navigation": {
+      "types": "./dist/bottom-navigation.d.ts",
+      "import": "./dist/bottom-navigation.js"
     }
   },
   "engines": {
