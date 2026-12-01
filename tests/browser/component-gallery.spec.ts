@@ -49,6 +49,51 @@ test('gallery covers the catalog and preserves the results, position and card fo
   await expect(cards).toHaveCount(0);
 });
 
+test('back and forward restore each gallery visit separately', async ({ page }) => {
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: 'Search components' });
+  const inputs = page.getByRole('button', { name: 'Inputs', exact: true });
+  const data = page.getByRole('button', { name: 'Data display', exact: true });
+  const captions = page.locator('.gallery-caption');
+  const switchLink = captions.getByRole('link', { name: 'Switch', exact: true });
+  const avatarLink = captions.getByRole('link', { name: 'Avatar', exact: true });
+
+  await inputs.click();
+  await search.fill('Switch');
+  await switchLink.click();
+  await expect(page).toHaveURL(/#\/switch$/);
+  await page.getByRole('link', { name: 'Oddmash UI home' }).click();
+  await data.click();
+  await search.fill('Avatar');
+  await avatarLink.click();
+  await expect(page).toHaveURL(/#\/avatar$/);
+
+  await page.goBack();
+  await expect(search).toHaveValue('Avatar');
+  await expect(data).toHaveAttribute('aria-pressed', 'true');
+  await expect(avatarLink).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/switch$/);
+  await page.goBack();
+  await expect(search).toHaveValue('Switch');
+  await expect(inputs).toHaveAttribute('aria-pressed', 'true');
+  await expect(switchLink).toBeFocused();
+
+  await page.goForward();
+  await expect(page).toHaveURL(/#\/switch$/);
+  await page.goForward();
+  await expect(search).toHaveValue('Avatar');
+  await expect(data).toHaveAttribute('aria-pressed', 'true');
+  await expect(avatarLink).toBeFocused();
+
+  await search.fill('Table');
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/switch$/);
+  await page.goForward();
+  await expect(search).toHaveValue('Table');
+  await expect(data).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('compact localized gallery opens details, and section navigation reaches the moved examples', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto('/?lang=ko#/overview');
@@ -306,9 +351,22 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
   await expect(inbox).not.toHaveAttribute('aria-current', 'page');
   await expect(page).toHaveURL(/#\/overview$/);
 
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.getByRole('button', { name: 'Pause previews', exact: true }).click();
+  await expect(preview).toHaveAttribute('data-mode', 'paused');
   await page.getByRole('link', { name: 'Bottom Navigation', exact: true }).click();
   await expect(page).toHaveURL(/\/mobile\/guide\/bottom-navigation\/$/);
   await expect(page.getByRole('heading', { name: 'Bottom Navigation' }).first()).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByRole('searchbox', { name: 'Search components' })).toHaveValue('bottom navigation');
+  const resume = page.getByRole('button', { name: 'Resume previews', exact: true });
+  await expect(resume).toBeVisible();
+  await page.reload();
+  await expect(resume).toBeVisible();
+  await resume.click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Pause previews', exact: true })).toBeVisible();
 });
 
 test.describe('touch gallery', () => {
