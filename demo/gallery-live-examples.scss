@@ -5,6 +5,15 @@
   min-inline-size: 0;
 }
 
+.gallery-field-error {
+  margin: 0;
+  color: var(--om-semantic-color-danger);
+}
+
+.gallery-field-error:empty {
+  position: absolute;
+}
+
 .gallery-example-actions {
   display: flex;
   flex-wrap: wrap;
