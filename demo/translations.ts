@@ -6,6 +6,7 @@ import { previewTranslations } from './preview-translations';
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  'Enter a project name.': ['프로젝트 이름을 입력하세요.', 'プロジェクト名を入力してください。', '请输入项目名称。'],
   'Pause previews': ['미리보기 일시정지', 'プレビューを一時停止', '暂停预览'],
   'Previews paused': ['미리보기 일시정지됨', 'プレビューは一時停止中', '预览已暂停'],
   'Resume previews': ['미리보기 재개', 'プレビューを再開', '继续预览'],

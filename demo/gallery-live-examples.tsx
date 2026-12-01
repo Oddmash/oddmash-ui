@@ -76,13 +76,19 @@ const GalleryOverlay = ({ children }: { children: (container: HTMLElement) => Re
 const ProjectDialog = ({ container }: { container: HTMLElement }) => {
   const { t } = useLocale();
   const nameId = useId();
+  const errorId = useId();
+  const nameInput = useRef<HTMLInputElement>(null);
+  const [invalid, setInvalid] = useState(false);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(projectName);
   const [draft, setDraft] = useState(name);
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => {
-      if (nextOpen) setDraft(name);
+      if (nextOpen) {
+        setDraft(name);
+        setInvalid(false);
+      }
       setOpen(nextOpen);
     }}>
       <div className="gallery-example-controls">
@@ -96,12 +102,31 @@ const ProjectDialog = ({ container }: { container: HTMLElement }) => {
         <DialogDescription className="gallery-visually-hidden">{t('Give your project a name.')}</DialogDescription>
         <form className="gallery-example-controls" onSubmit={(event) => {
           event.preventDefault();
-          if (!draft.trim()) return;
-          setName(draft.trim());
+          const trimmed = draft.trim();
+          if (!trimmed) {
+            setInvalid(true);
+            nameInput.current?.focus({ preventScroll: true });
+            return;
+          }
+          setName(trimmed);
           setOpen(false);
         }}>
           <label htmlFor={nameId}>{t('Project name')}</label>
-          <Input id={nameId} value={draft} required onChange={event => setDraft(event.target.value)} />
+          <Input
+            ref={nameInput}
+            id={nameId}
+            value={draft}
+            required
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? errorId : undefined}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              if (invalid && event.target.value.trim()) setInvalid(false);
+            }}
+          />
+          <p id={errorId} className="gallery-field-error" role="alert">
+            {invalid ? t('Enter a project name.') : ''}
+          </p>
           <div className="gallery-example-actions">
             <DialogClose asChild><Button variant="secondary" size="sm">{t('Cancel')}</Button></DialogClose>
             <Button type="submit" size="sm">{t('Done')}</Button>
@@ -185,6 +210,7 @@ const ToastTrigger = () => {
 const GalleryToast = ({ managed }: { managed: boolean }) => {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
+  const [showCount, setShowCount] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null);
   const closeAfterBlur = useRef(false);
 
@@ -198,7 +224,7 @@ const GalleryToast = ({ managed }: { managed: boolean }) => {
       }
     }, previewTokens.toastDuration);
     return () => window.clearTimeout(timer);
-  }, [managed, open]);
+  }, [managed, open, showCount]);
 
   if (managed) {
     return (
@@ -220,6 +246,7 @@ const GalleryToast = ({ managed }: { managed: boolean }) => {
     >
       <Button ref={trigger} variant="secondary" onClick={() => {
         closeAfterBlur.current = false;
+        setShowCount((count) => count + 1);
         setOpen(true);
       }}>{t('Show toast')}</Button>
       <Toast

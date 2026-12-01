@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 import { componentIds } from '../../demo/content';
+import previewTokens from '../../demo/preview-tokens.json' with { type: 'json' };
 import { chooseDocsTheme } from './docs-test-helpers';
 
 const mobileIds = [
@@ -235,6 +236,61 @@ test('the Dialog example opens inside the card and returns focus to its trigger'
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test('the Dialog reports a blank project name and accepts a valid replacement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/overview');
+  await page.getByRole('searchbox', { name: 'Search components' }).fill('dialog');
+  const preview = page.locator('.gallery-sample[data-preview="dialog"]');
+  const trigger = preview.getByRole('button', { name: 'Edit project' });
+  await trigger.press('Enter');
+
+  const dialog = preview.getByRole('dialog', { name: 'Project settings' });
+  const name = dialog.getByRole('textbox', { name: 'Project name' });
+  await name.fill('   ');
+  await name.press('Enter');
+  await expect(dialog).toBeVisible();
+  const error = dialog.getByRole('alert');
+  await expect(error).toBeVisible();
+  await expect(error).toHaveText('Enter a project name.');
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveAccessibleDescription('Enter a project name.');
+  await expect(name).toBeFocused();
+
+  await name.fill('  Preview project  ');
+  await name.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(preview.getByRole('status')).toHaveText('Preview project');
+});
+
+test('showing a focused toast again starts a full dismissal timer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto('/#/overview');
+  await page.getByRole('searchbox', { name: 'Search components' }).fill('toast');
+  const preview = page.locator('.gallery-sample[data-preview="toast"]');
+  const show = preview.getByRole('button', { name: 'Show toast' });
+  const dismiss = preview.getByRole('button', { name: 'Dismiss notification' });
+  const expiry = previewTokens.toastDuration;
+  await show.press('Enter');
+  await expect(dismiss).toBeVisible();
+  await dismiss.focus();
+
+  await page.clock.runFor(expiry + 1);
+  await expect(dismiss).toBeVisible();
+  await expect(dismiss).toBeFocused();
+
+  await show.focus();
+  await expect(dismiss).toBeVisible();
+  await show.press('Enter');
+  await page.clock.runFor(expiry - 1);
+  await expect(dismiss).toBeVisible();
+  await page.clock.runFor(2);
+  await expect(dismiss).toBeHidden();
+  await expect(show).toBeFocused();
 });
 
 test('a Mobile card keeps its navigation interactive and links to its canonical guide', async ({ page }) => {
