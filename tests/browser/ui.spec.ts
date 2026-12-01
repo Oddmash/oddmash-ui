@@ -6,39 +6,44 @@ import { tokens } from '../../src/generated/tokens';
 import { packageVersion, packageMinorVersion } from '../../demo/package-links';
 import { tabToAllControls } from './keyboard';
 
+const pagesPerAccessibilityTest = 12;
+
 for (const theme of ['light', 'dark']) {
-  test(`${theme}: document pages, examples, contrast and mobile layout`, async ({
-    page,
-    browserName,
-  }) => {
-    test.setTimeout(75_000);
-    await page.goto('/');
-    await expect(page.locator('.version-label')).toHaveText(`v${packageMinorVersion}`);
-    await chooseDocsTheme(page, theme === 'dark' ? 'Dark' : 'Light');
-    await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
-    for (const { id } of pages) {
-      await page.goto(`/#/${id}`);
-      await expect(page.locator('#page-title')).toBeVisible();
-      expect(
-        (
-          await new AxeBuilder({ page })
-            .setLegacyMode(browserName === 'firefox')
-            .analyze()
-        ).violations,
-        `${theme}/${id}`,
-      ).toEqual([]);
-      await page.setViewportSize({ width: 320, height: 780 });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        `${id} overflows`,
-      ).toBe(true);
-      await page.setViewportSize({ width: 1280, height: 800 });
-    }
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
-  });
+  for (let start = 0; start < pages.length; start += pagesPerAccessibilityTest) {
+    const batch = pages.slice(start, start + pagesPerAccessibilityTest);
+    test(`${theme}: document pages, examples, contrast and mobile layout (${batch[0].id})`, async ({
+      page,
+      browserName,
+    }) => {
+      test.setTimeout(75_000);
+      await page.goto(`/#/${batch[0].id}`);
+      await expect(page.locator('.version-label')).toHaveText(`v${packageMinorVersion}`);
+      await chooseDocsTheme(page, theme === 'dark' ? 'Dark' : 'Light');
+      await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
+      for (const { id } of batch) {
+        await page.goto(`/#/${id}`);
+        await expect(page.locator('#page-title')).toBeVisible();
+        expect(
+          (
+            await new AxeBuilder({ page })
+              .setLegacyMode(browserName === 'firefox')
+              .analyze()
+          ).violations,
+          `${theme}/${id}`,
+        ).toEqual([]);
+        await page.setViewportSize({ width: 320, height: 780 });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          `${id} overflows`,
+        ).toBe(true);
+        await page.setViewportSize({ width: 1280, height: 800 });
+      }
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
+    });
+  }
   test(`${theme}: modal focus, contrast and return`, async ({
     page,
     browserName,
