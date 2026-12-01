@@ -70,3 +70,36 @@ test('the Mobile workspace still opens its live examples and Markdown index', as
     expect(markdown).toContain(`oddmash-ui/mobile/docs/${locale}components/bottom-sheet.md`);
   }
 });
+
+test('all six Mobile examples run in the integrated documentation', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+  await page.goto('/#/mobile-interactions');
+  await expect(page.locator('[data-mobile-example]')).toHaveCount(6);
+  const sheet = page.getByRole('button', { name: 'Open filters' });
+  await sheet.click();
+  await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(sheet).toBeFocused();
+  const profile = page.getByRole('button', { name: 'Edit profile' });
+  await profile.click();
+  await expect(page.getByRole('dialog', { name: 'Edit profile' })).toBeVisible();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(profile).toBeFocused();
+  const swipe = page.locator('[data-mobile-example="swipe-action"]');
+  await swipe.getByRole('button', { name: 'Show actions' }).click();
+  await swipe.getByRole('button', { name: 'Archive' }).click();
+  await expect(swipe.getByText('Message archived')).toBeVisible();
+  const action = page.locator('[data-mobile-example="action-sheet"]');
+  await action.getByRole('button', { name: 'Choose action' }).click();
+  await page.getByRole('dialog', { name: 'Choose action' }).getByRole('button', { name: 'Share' }).click();
+  await expect(action.getByRole('status')).toHaveText('Share');
+  const refresh = page.locator('[data-mobile-example="pull-to-refresh"]');
+  await refresh.getByRole('button', { name: 'Refresh' }).click();
+  await expect(refresh.getByText('Revision 1')).toBeVisible();
+  const nav = page.locator('[data-mobile-example="bottom-navigation"]');
+  await nav.getByRole('link', { name: 'Projects' }).click();
+  await expect(nav.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveURL(/#\/mobile-interactions$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
