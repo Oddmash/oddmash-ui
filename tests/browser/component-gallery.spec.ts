@@ -203,6 +203,19 @@ test('reduced motion leaves previews still until keyboard interaction and preser
   await expect(search).toHaveValue('switch');
 });
 
+test('Empty State keeps keyboard focus as its action changes', async ({ page }) => {
+  await page.goto('/#/overview');
+  await page.getByRole('searchbox', { name: 'Search components' }).fill('empty state');
+  const preview = page.locator('.gallery-sample[data-preview="empty-state"]');
+  await preview.getByRole('button', { name: 'Capture interactions' }).press('Enter');
+  const reset = preview.getByRole('button', { name: 'Reset demo' });
+  await expect(reset).toBeFocused();
+  await expect(preview.getByRole('status')).toHaveText('Recorded events');
+  await reset.press('Enter');
+  await expect(preview.getByRole('button', { name: 'Capture interactions' })).toBeFocused();
+  await expect(preview.getByRole('status')).toHaveText('No events captured');
+});
+
 test('the Dialog example opens inside the card and returns focus to its trigger', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/overview');

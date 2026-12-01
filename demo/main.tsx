@@ -210,6 +210,20 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--gallery-calendar-scale': docsShellTokens.galleryCalendarScale,
       '--gallery-loop-duration': docsShellTokens.galleryLoopDuration,
       '--gallery-settle-duration': docsShellTokens.gallerySettleDuration,
+      '--gallery-header-layer': docsShellTokens.galleryHeaderLayer,
+      '--gallery-interactive-layer': docsShellTokens.galleryInteractiveLayer,
+      '--gallery-intro-top-min': docsShellTokens.galleryIntroTopMin,
+      '--gallery-intro-top-max': docsShellTokens.galleryIntroTopMax,
+      '--gallery-intro-bottom-min': docsShellTokens.galleryIntroBottomMin,
+      '--gallery-intro-bottom-max': docsShellTokens.galleryIntroBottomMax,
+      '--gallery-selected-weight': docsShellTokens.gallerySelectedWeight,
+      '--gallery-title-weight': docsShellTokens.galleryTitleWeight,
+      '--gallery-title-line': docsShellTokens.galleryTitleLine,
+      '--gallery-title-tracking': docsShellTokens.galleryTitleTracking,
+      '--gallery-description-min': docsShellTokens.galleryDescriptionMin,
+      '--gallery-description-max': docsShellTokens.galleryDescriptionMax,
+      '--gallery-card-title': docsShellTokens.galleryCardTitle,
+      '--gallery-link-underline-offset': docsShellTokens.galleryLinkUnderlineOffset,
     } as CSSProperties}>
       <a
         className="skip-link"

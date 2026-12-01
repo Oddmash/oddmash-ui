@@ -114,7 +114,10 @@ export const ComponentGallery = ({
   useEffect(() => {
     const media = reducedMotion();
     const synchronizeMotion = () => setPrefersReducedMotion(media.matches);
-    const synchronizeVisibility = () => setDocumentVisible(!document.hidden);
+    const synchronizeVisibility = () => {
+      setDocumentVisible(!document.hidden);
+      if (document.hidden) setTouchTarget('');
+    };
     const rememberTouch = (event: PointerEvent) => {
       if (event.pointerType !== 'touch') return;
       const stage = (event.target as Element).closest<HTMLElement>('[data-preview]');

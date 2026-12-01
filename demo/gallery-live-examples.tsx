@@ -186,11 +186,14 @@ const GalleryToast = ({ managed }: { managed: boolean }) => {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const closeAfterBlur = useRef(false);
 
   useEffect(() => {
     if (!open || managed) return;
     const timer = window.setTimeout(() => {
-      if (!trigger.current?.parentElement?.contains(document.activeElement) || document.activeElement === trigger.current) {
+      if (trigger.current?.parentElement?.contains(document.activeElement) && document.activeElement !== trigger.current) {
+        closeAfterBlur.current = true;
+      } else {
         setOpen(false);
       }
     }, previewTokens.toastDuration);
@@ -206,8 +209,19 @@ const GalleryToast = ({ managed }: { managed: boolean }) => {
   }
 
   return (
-    <div className="gallery-example-controls">
-      <Button ref={trigger} variant="secondary" onClick={() => setOpen(true)}>{t('Show toast')}</Button>
+    <div
+      className="gallery-example-controls"
+      onBlur={(event) => {
+        if (closeAfterBlur.current && !event.currentTarget.contains(event.relatedTarget)) {
+          closeAfterBlur.current = false;
+          setOpen(false);
+        }
+      }}
+    >
+      <Button ref={trigger} variant="secondary" onClick={() => {
+        closeAfterBlur.current = false;
+        setOpen(true);
+      }}>{t('Show toast')}</Button>
       <Toast
         className="gallery-toast"
         open={open}
@@ -215,6 +229,7 @@ const GalleryToast = ({ managed }: { managed: boolean }) => {
         title={t('Project saved')}
         dismissLabel={t('Dismiss notification')}
         onDismiss={() => {
+          closeAfterBlur.current = false;
           trigger.current?.focus({ preventScroll: true });
           setOpen(false);
         }}
@@ -353,15 +368,12 @@ const LocalLinkSample = ({ type }: { type: 'link-controls' | 'link-card' | 'site
 const GalleryEmptyState = () => {
   const { t } = useLocale();
   const [captured, setCaptured] = useState(false);
-  return captured ? (
-    <div className="gallery-example-controls">
-      <span role="status">{t('Recorded events')}</span>
-      <Button variant="secondary" onClick={() => setCaptured(false)}>{t('Reset demo')}</Button>
-    </div>
-  ) : (
+  return (
     <EmptyState>
-      <strong>{t('No events captured')}</strong>
-      <Button variant="secondary" onClick={() => setCaptured(true)}>{t('Capture interactions')}</Button>
+      <strong role="status">{t(captured ? 'Recorded events' : 'No events captured')}</strong>
+      <Button variant="secondary" onClick={() => setCaptured(current => !current)}>
+        {t(captured ? 'Reset demo' : 'Capture interactions')}
+      </Button>
     </EmptyState>
   );
 };
