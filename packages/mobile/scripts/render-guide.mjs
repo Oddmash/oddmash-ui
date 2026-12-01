@@ -59,7 +59,7 @@ md.renderer.rules.link_open = (tokens, index, options, env, self) => {
     const path = posix.normalize(posix.join(posix.dirname(env.path), local[1]));
     const slug = paths.get(path);
     const fallback = path.startsWith('../')
-      ? `https://github.com/Oddmash/oddmash-mobile/blob/main/${path.slice(3)}`
+      ? `https://github.com/Oddmash/oddmash-ui/blob/main/packages/mobile/${path.slice(3)}`
       : `${env.prefix}docs/${path}`;
     token.attrSet('href', `${slug === undefined ? fallback : guideHref(env.prefix, slug, env.locale)}${local[2] ?? ''}`);
   }

@@ -334,7 +334,7 @@ test('the narrow landing keeps the repository icon and zoomed swipe actions usab
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   const github = nav.getByRole('link', { name: 'Oddmash Mobile on GitHub' });
-  const sourceUrl = 'https://github.com/Oddmash/oddmash-mobile';
+  const sourceUrl = 'https://github.com/Oddmash/oddmash-ui/tree/main/packages/mobile';
   await expect(github).toHaveAttribute('href', sourceUrl);
   await github.focus();
   await expect(github).toBeFocused();
