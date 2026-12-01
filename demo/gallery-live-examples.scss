@@ -1,0 +1,95 @@
+.gallery-example-controls {
+  display: grid;
+  justify-items: start;
+  gap: var(--om-semantic-space-xs);
+  min-inline-size: 0;
+}
+
+.gallery-example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--om-semantic-space-xs);
+}
+
+.gallery-visually-hidden {
+  position: absolute;
+  inline-size: var(--om-semantic-dimension-px-1);
+  block-size: var(--om-semantic-dimension-px-1);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.gallery-sample .gallery-overlay-host {
+  position: absolute;
+  inset: 0;
+  z-index: var(--om-semantic-number-layer-900);
+  pointer-events: none;
+}
+
+.gallery-overlay-host > :is(.om-dialog-content, .om-dialog-overlay) {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.gallery-overlay-host > .om-dialog-content {
+  inline-size: calc(100% - var(--om-semantic-space-sm) * 2);
+  max-block-size: calc(100% - var(--om-semantic-space-sm) * 2);
+  padding: var(--om-semantic-space-sm);
+  scrollbar-gutter: stable;
+}
+
+.gallery-overlay-host .om-dialog-content h2 {
+  margin-block: 0 var(--om-semantic-space-xs);
+  font-size: var(--om-semantic-font-size);
+}
+
+.gallery-overlay-host > .om-command-palette input {
+  max-inline-size: 100%;
+}
+
+.gallery-sample .om-tooltip {
+  max-inline-size: min(var(--gallery-sample-width), 70vw);
+}
+
+.gallery-sample [data-om-calendar-panel] {
+  position: absolute;
+  inset: 0;
+  z-index: var(--om-semantic-number-layer-900);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--om-semantic-color-bg);
+}
+
+.gallery-sample [data-om-calendar-panel] > .om-date-calendar {
+  zoom: var(--gallery-calendar-scale);
+}
+
+.gallery-sample :is(.gallery-toast-viewport, .gallery-toast) {
+  position: absolute;
+  inset: auto var(--om-semantic-space-xs) var(--om-semantic-space-xs);
+  inline-size: auto;
+}
+
+.gallery-sample .gallery-toast-viewport:empty {
+  display: none;
+}
+
+.gallery-sample .om-progress {
+  max-inline-size: 100%;
+}
+
+.gallery-sample:has(.om-select-dropdown-trigger[aria-expanded='true']) .gallery-sample-content {
+  align-self: start;
+}
+
+.gallery-sample .om-select-dropdown > [role='listbox'] {
+  --om-select-menu-height: calc(var(--gallery-sample-height) - 2 * var(--om-semantic-control-height) - 2 * var(--om-semantic-space-lg));
+}
+
+.gallery-sample .om-select-dropdown > [role='listbox'][data-positioned][data-placement] {
+  inset-block: calc(var(--om-select-anchor-top) + var(--om-semantic-space-xs)) auto;
+  max-block-size: var(--om-select-menu-height);
+}

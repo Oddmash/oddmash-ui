@@ -25,6 +25,7 @@ import { MotionGallery } from './motion-gallery/gallery';
 import { npmPackageUrl, repositoryUrl, packageMinorVersion } from './package-links';
 import { readThemePreference, readSystemTheme, themeOptions, type ThemePreference } from './theme';
 import { ComponentGallery, componentSearchKeywords, type GalleryFilters } from './component-gallery';
+import { getMobileGalleryHref, getMobileGalleryTitle, mobileGalleryItems } from './gallery-mobile-examples';
 import docsShellTokens from './docs-shell-tokens.json';
 
 const navigationGroups = [...new Set(pages.map((page) => page.group))];
@@ -61,8 +62,19 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const [themePreference, setThemePreference] = useState<ThemePreference>(readThemePreference);
   const [systemTheme, setSystemTheme] = useState(readSystemTheme);
   const theme = themePreference === 'system' ? systemTheme : themePreference;
-  const [filters, setFilters] = useState<GalleryFilters>({ query: '', category: 'all' });
-  const galleryPosition = useRef({ scroll: 0, href: '' });
+  const savedGallery = window.history.state?.componentGallery as {
+    filters: GalleryFilters;
+    scroll: number;
+    href: string;
+  } | undefined;
+  const [filters, setFilters] = useState<GalleryFilters>(() => savedGallery?.filters ?? { query: '', category: 'all' });
+  const [previewsPaused, setPreviewsPaused] = useState(false);
+  const galleryPosition = useRef({ scroll: savedGallery?.scroll ?? 0, href: savedGallery?.href ?? '' });
+  const rememberGallery = (href = '') => {
+    const position = { scroll: window.scrollY, href };
+    galleryPosition.current = position;
+    window.history.replaceState({ ...window.history.state, componentGallery: { ...position, filters } }, '');
+  };
   const [menu, setMenu] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const sidebar = useRef<HTMLElement>(null);
@@ -71,7 +83,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     const heading = main.current?.querySelector<HTMLElement>('h1');
     const returnLink = page === 'overview' && galleryPosition.current.href
       ? Array.from(main.current?.querySelectorAll<HTMLAnchorElement>('.gallery-link') ?? [])
-        .find((link) => link.hash === galleryPosition.current.href)
+        .find((link) => link.getAttribute('href') === galleryPosition.current.href)
       : undefined;
     (returnLink || heading)?.focus({ preventScroll: true });
     window.scrollTo(0, page === 'overview' ? galleryPosition.current.scroll : 0);
@@ -158,7 +170,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   useEffect(() => {
     document.title = `${t(current.title)} | Oddmash UI`;
   }, [current.title, t]);
-  const searchItems = pages.map((item) => ({
+  const searchItems = [...pages.map((item) => ({
     id: item.id,
     label: t(item.title),
     group: t(item.group),
@@ -168,11 +180,21 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       setMenu(false);
       if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
       else {
-        if (page === 'overview') galleryPosition.current = { scroll: window.scrollY, href: '' };
+        if (page === 'overview') rememberGallery();
         location.hash = `/${item.id}`;
       }
     },
-  }));
+  })), ...mobileGalleryItems.map(({ id, title, description }) => ({
+    id,
+    label: getMobileGalleryTitle(id, locale),
+    group: t('Components'),
+    description: t(description),
+    keywords: [id, title, 'Mobile interactions', t('Mobile interactions')],
+    onSelect: () => {
+      if (page === 'overview') rememberGallery();
+      location.assign(getMobileGalleryHref(id, locale));
+    },
+  }))];
   return (
     <div className="docs-app" data-gallery={page === 'overview' ? '' : undefined} style={{
       '--docs-header-control-width': docsShellTokens.headerControlWidth,
@@ -186,6 +208,8 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--gallery-title-max': docsShellTokens.galleryTitleMax,
       '--gallery-range-scale': docsShellTokens.galleryRangeScale,
       '--gallery-calendar-scale': docsShellTokens.galleryCalendarScale,
+      '--gallery-loop-duration': docsShellTokens.galleryLoopDuration,
+      '--gallery-settle-duration': docsShellTokens.gallerySettleDuration,
     } as CSSProperties}>
       <a
         className="skip-link"
@@ -200,7 +224,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       <div className="docs-top" onClickCapture={(event) => {
         if (page !== 'overview') return;
         const link = (event.target as Element).closest('a[href^="#/"]');
-        if (link) galleryPosition.current = { scroll: window.scrollY, href: '' };
+        if (link) rememberGallery();
       }}>
         <header className="site-header">
           <a
@@ -313,7 +337,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
         onClickCapture={(event) => {
           if (page !== 'overview' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           const link = (event.target as Element).closest<HTMLAnchorElement>('.gallery-link');
-          if (link) galleryPosition.current = { scroll: window.scrollY, href: link.hash };
+          if (link) rememberGallery(link.getAttribute('href') ?? '');
         }}
         className={
           page === 'overview' ? 'docs-main overview' : 'docs-main detail'
@@ -326,7 +350,12 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
         </div>}
         <div key={page} className="route-content">
           {page === 'overview' ? (
-            <ComponentGallery filters={filters} onFilters={setFilters} />
+            <ComponentGallery
+              filters={filters}
+              onFilters={setFilters}
+              paused={previewsPaused}
+              onPause={() => setPreviewsPaused((paused) => !paused)}
+            />
           ) : (
             <>
               <header className="page-heading">

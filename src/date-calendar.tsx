@@ -132,8 +132,17 @@ export const DateCalendar = forwardRef<HTMLDivElement, DateCalendarProps>(({
         const date = utc(first.getUTCFullYear(), first.getUTCMonth(), day);
         const key = iso(date);
         const current = today !== null && key === iso(today);
+        const parts = dateFormatter.formatToParts(date);
+        const dayLabel = parts.find(part => part.type === 'day')?.value ?? String(day);
+        // Keep the visible day a distinct token for voice control in locales with attached date units.
+        const dateLabel = parts.map((part, index) => {
+          if (part.type !== 'day') return part.value;
+          const before = /[\p{L}\p{N}\p{M}]$/u.test(parts[index - 1]?.value ?? '') ? ' ' : '';
+          const after = /^[\p{L}\p{N}\p{M}]/u.test(parts[index + 1]?.value ?? '') ? ' ' : '';
+          return before + part.value + after;
+        }).join('');
         return <td key={column} aria-selected={key === selectedKey}>
-          <button type="button" className="om-date-calendar-day" aria-label={dateFormatter.format(date)} aria-current={current ? 'date' : undefined} data-selected={key === selectedKey || undefined} tabIndex={key === iso(active) ? 0 : -1} disabled={disabled || !isSelectable(date)} onClick={() => select(date)} onKeyDown={onGridKey}>{day}</button>
+          <button type="button" className="om-date-calendar-day" aria-label={dateLabel} aria-current={current ? 'date' : undefined} data-selected={key === selectedKey || undefined} tabIndex={key === iso(active) ? 0 : -1} disabled={disabled || !isSelectable(date)} onClick={() => select(date)} onKeyDown={onGridKey}>{dayLabel}</button>
         </td>;
       })}</tr>)}</tbody>
     </table>

@@ -1,27 +1,14 @@
-import { useMemo, type ReactNode } from 'react';
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  DatePicker,
-  DateRangePicker,
-  DateSelect,
-  EmptyState,
-  Input,
-  Progress,
-  Prose,
-  ScrollHeader,
-  SiteHeaderInner,
-  Skeleton,
-  Spinner,
-  Switch,
-  TableOfContents,
-  Toast,
-} from '@oddmash/ui';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Button, Input } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
-import { Example } from './examples';
-import { getComponentPreviews, pickerLabels } from './component-previews';
+import { getComponentPreviews } from './component-previews';
+import { GalleryLiveExample } from './gallery-live-examples';
+import {
+  GalleryMobileExample,
+  getMobileGalleryHref,
+  getMobileGalleryTitle,
+  mobileGalleryItems,
+} from './gallery-mobile-examples';
 import { useLocale } from './locale';
 import './component-gallery.scss';
 
@@ -72,156 +59,105 @@ export const componentSearchKeywords = (id: string, t: (value: string) => string
 const normalize = (value: string) =>
   value.normalize('NFKC').toLowerCase().replace(/[\s_-]+/g, '');
 
-const GallerySample = ({ id, children }: { id: ComponentId; children?: ReactNode }) => {
-  const { t, locale } = useLocale();
-  switch (id) {
-    case 'button':
-      return <Button>{t('Create project')}</Button>;
-    case 'input':
-      return (
-        <label className="gallery-sample-stack">
-          {t('Project name')}
-          <Input placeholder={t('Your next idea')} />
-        </label>
-      );
-    case 'card':
-      return (
-        <Card className="gallery-sample-card">
-          <strong>Interaction Inspector</strong>
-          <Badge>{t('Active')}</Badge>
-        </Card>
-      );
-    case 'badge':
-      return <Badge tone="accent">{t('Active')}</Badge>;
-    case 'switch':
-      return (
-        <div className="gallery-sample-switch">
-          <Switch aria-label={t('Switch')} />
-          <Switch aria-label={t('Switch')} defaultChecked />
-        </div>
-      );
-    case 'dialog':
-      return (
-        <Card className="gallery-sample-card gallery-sample-stack">
-          <strong>{t('Project settings')}</strong>
-          <Button>{t('Done')}</Button>
-        </Card>
-      );
-    case 'tooltip':
-      return (
-        <div className="gallery-sample-stack">
-          <span className="om-tooltip">{t('Open the original reference')}</span>
-          <Button variant="secondary">{t('Reference')}</Button>
-        </div>
-      );
-    case 'date-select':
-      return (
-        <DateSelect
-          label={t('Date and time')}
-          labels={pickerLabels(t, true)}
-          minYear={2025}
-          maxYear={2027}
-          defaultValue="2026-11-25T14:30:42"
-          required
-        />
-      );
-    case 'date-picker':
-      return (
-        <DatePicker
-          label={t('Date')}
-          labels={pickerLabels(t)}
-          locale={locale}
-          minYear={2025}
-          maxYear={2027}
-          defaultValue="2026-11-25"
-          required
-        />
-      );
-    case 'date-range-picker':
-      return (
-        <DateRangePicker
-          label={t('Date range')}
-          startLabel={t('Start date')}
-          endLabel={t('End date')}
-          labels={pickerLabels(t)}
-          locale={locale}
-          minYear={2025}
-          maxYear={2027}
-          defaultValue={{ start: '2026-11-01', end: '2026-11-25' }}
-          showCalendar={false}
-          required
-        />
-      );
-    case 'scroll-header':
-      return (
-        <div className="gallery-sample-stack">
-          <ScrollHeader locked>
-            <SiteHeaderInner><strong>Oddmash</strong></SiteHeaderInner>
-          </ScrollHeader>
-          <span>{t('Usage guide')}</span>
-        </div>
-      );
-    case 'empty-state':
-      return (
-        <EmptyState>
-          <strong>{t('No events captured')}</strong>
-          <Button variant="secondary">{t('Open Interaction Lab')}</Button>
-        </EmptyState>
-      );
-    case 'prose':
-      return (
-        <Prose>
-          <h3>{t('Usage guide')}</h3>
-          <p>{t('Learn how to use the library.')}</p>
-        </Prose>
-      );
-    case 'table-of-contents':
-      return (
-        <TableOfContents
-          label={t('On this page')}
-          mobileLabel={t('Browse sections')}
-          headings={[
-            { id: 'gallery-setup', label: t('Installation'), level: 2 },
-            { id: 'gallery-usage', label: t('Usage guide'), level: 3 },
-          ]}
-        />
-      );
-    case 'alert':
-      return <Alert>{t('Project updated')}</Alert>;
-    case 'toast':
-    case 'toast-provider':
-      return <Toast open title={t('Project saved')} tone="success" onDismiss={() => {}} dismissLabel={t('Dismiss notification')} />;
-    case 'progress':
-      return <div className="gallery-sample-stack"><Progress value={65} max={100} />65%</div>;
-    case 'spinner':
-      return <Spinner />;
-    case 'skeleton':
-      return (
-        <div className="gallery-sample-stack">
-          <Skeleton style={{ width: '65%' }} />
-          <Skeleton />
-        </div>
-      );
-    default:
-      return children ?? <Example id={id} />;
-  }
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
+
+const GalleryStage = ({
+  id,
+  paused,
+  touched,
+  children,
+}: {
+  id: string;
+  paused: boolean;
+  touched: boolean;
+  children: ReactNode;
+}) => {
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const mode = hovered || focused || touched ? 'interactive' : paused ? 'paused' : 'loop';
+  return (
+    <div
+      className="gallery-sample"
+      data-preview={id}
+      data-mode={mode}
+      onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true); }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+    >
+      <div className="gallery-sample-content" data-gallery-stage>{children}</div>
+    </div>
+  );
 };
 
 export const ComponentGallery = ({
   filters,
   onFilters,
+  paused,
+  onPause,
 }: {
   filters: GalleryFilters;
   onFilters: (filters: GalleryFilters) => void;
+  paused: boolean;
+  onPause: () => void;
 }) => {
   const { t, locale } = useLocale();
   const query = normalize(filters.query);
   const previews = useMemo(() => getComponentPreviews(t, locale), [t, locale]);
-  const visible = components.filter(({ id, title, description, category }) =>
+  const grid = useRef<HTMLUListElement>(null);
+  const [touchTarget, setTouchTarget] = useState('');
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => reducedMotion().matches);
+  const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
+
+  useEffect(() => {
+    const media = reducedMotion();
+    const synchronizeMotion = () => setPrefersReducedMotion(media.matches);
+    const synchronizeVisibility = () => setDocumentVisible(!document.hidden);
+    const rememberTouch = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return;
+      const stage = (event.target as Element).closest<HTMLElement>('[data-preview]');
+      setTouchTarget(stage?.dataset.preview ?? '');
+    };
+    media.addEventListener('change', synchronizeMotion);
+    document.addEventListener('visibilitychange', synchronizeVisibility);
+    document.addEventListener('pointerdown', rememberTouch, true);
+    return () => {
+      media.removeEventListener('change', synchronizeMotion);
+      document.removeEventListener('visibilitychange', synchronizeVisibility);
+      document.removeEventListener('pointerdown', rememberTouch, true);
+    };
+  }, []);
+
+  const visible = [
+    ...components.map(({ id, title, description, category }) => ({
+      id, title, label: t(title), description, category, href: `#/${id}`, mobile: false as const,
+    })),
+    ...mobileGalleryItems.map(({ id, title, description, category }) => ({
+      id, title, label: getMobileGalleryTitle(id, locale), description, category,
+      href: getMobileGalleryHref(id, locale), mobile: true as const,
+    })),
+  ].filter(({ id, title, label, description, category, mobile }) =>
     (filters.category === 'all' || filters.category === category) &&
-    [id, title, t(title), description, t(description), ...componentSearchKeywords(id, t)]
+    [
+      id, title, label, description, t(description),
+      ...(mobile ? ['Mobile interactions', t('Mobile interactions')] : componentSearchKeywords(id, t)),
+    ]
       .some((term) => normalize(term).includes(query)),
   );
+
+  useEffect(() => {
+    const stages = grid.current?.querySelectorAll<HTMLElement>('.gallery-sample');
+    if (!stages || typeof IntersectionObserver !== 'function') return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        target.toggleAttribute('data-in-view', isIntersecting);
+      }
+    });
+    stages.forEach((stage) => observer.observe(stage));
+    return () => observer.disconnect();
+  }, [query, filters.category, locale]);
 
   return (
     <>
@@ -237,6 +173,9 @@ export const ComponentGallery = ({
           value={filters.query}
           onChange={(event) => onFilters({ ...filters, query: event.target.value })}
         />
+        <Button variant="secondary" onClick={onPause} disabled={prefersReducedMotion}>
+          {t(prefersReducedMotion ? 'Previews paused' : paused ? 'Resume previews' : 'Pause previews')}
+        </Button>
         <div className="gallery-filters" role="group" aria-label={t('Component categories')}>
           {Object.entries(categories).map(([category, label]) => (
             <Button
@@ -255,19 +194,27 @@ export const ComponentGallery = ({
           ? t('{count} components').replace('{count}', String(visible.length))
           : t('No matching components.')}
       </p>
-      <ul className="gallery-grid" role="list" aria-label={t('Components')}>
-        {visible.map(({ id, title, description }) => (
-          <li key={id}>
-            <div className="gallery-sample" data-preview={id} inert aria-hidden="true">
-              <GallerySample id={id}>
-                {previews[id as keyof typeof previews]}
-              </GallerySample>
-            </div>
+      <ul ref={grid} className="gallery-grid" role="list" aria-label={t('Components')}>
+        {visible.map((item) => (
+          <li key={item.id}>
+            <GalleryStage
+              id={item.id}
+              touched={touchTarget === item.id}
+              paused={paused || prefersReducedMotion || !documentVisible}
+            >
+              {item.mobile ? <GalleryMobileExample id={item.id} /> : (
+                <GalleryLiveExample id={item.id}>
+                  {previews[item.id as keyof typeof previews]}
+                </GalleryLiveExample>
+              )}
+            </GalleryStage>
             <div className="gallery-caption">
-              <a className="gallery-link" href={`#/${id}`}>
-                {t(title)} <span aria-hidden="true">→</span>
-              </a>
-              <p>{t(description)}</p>
+              <h2>
+                <a className="gallery-link" href={item.href}>
+                  {item.label} <span aria-hidden="true">→</span>
+                </a>
+              </h2>
+              <p>{t(item.description)}</p>
             </div>
           </li>
         ))}

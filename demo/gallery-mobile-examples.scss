@@ -1,0 +1,46 @@
+.gallery-mobile-example {
+  display: grid;
+  justify-items: center;
+  gap: var(--om-semantic-space-sm);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.gallery-mobile-example > [role='status']:empty {
+  position: absolute;
+}
+
+.gallery-mobile-example .om-bottom-nav,
+.gallery-mobile-example .om-swipe {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.gallery-mobile-example .om-swipe {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'track' 'trigger';
+}
+
+.gallery-mobile-example .om-refresh {
+  display: grid;
+  justify-items: center;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.gallery-mobile-example .om-refresh > button,
+.gallery-mobile-example .om-swipe > button,
+.gallery-mobile-example .om-overlay-header > button {
+  padding-inline: var(--om-semantic-space-sm);
+}
+
+.gallery-mobile-form,
+.gallery-mobile-form > label {
+  display: grid;
+  gap: var(--om-semantic-space-sm);
+  min-inline-size: 0;
+}
+
+.gallery-mobile-form > button {
+  justify-self: start;
+}
