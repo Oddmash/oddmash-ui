@@ -8,6 +8,8 @@ plugins {
 subprojects {
     dependencyLocking {
         lockAllConfigurations()
+        // The JVM stdlib is locked; Kotlin metadata may substitute this common alias.
+        ignoredDependencies.add("org.jetbrains.kotlin:kotlin-stdlib-common")
         if (providers.gradleProperty("strictDependencyLocks").isPresent) {
             lockMode = org.gradle.api.artifacts.dsl.LockMode.STRICT
         }
