@@ -18,4 +18,4 @@ import '@oddmash/ui/styles.css';
 | ActionSheet | `@oddmash/ui/action-sheet` |
 | BottomNavigation | `@oddmash/ui/bottom-navigation` |
 
-이전 과정에서는 기존 워크스페이스 패키지와 구현을 공유합니다. 기존 알파 사용자는 호환되는 UI 버전이 배포될 때까지 현재 import를 유지하세요. 독립 패키지 배포와 기존 저장소 정리는 별도의 검증 절차입니다.
+모바일 구현은 비공개 검증 워크스페이스에 있으며 유일한 공개 패키지인 `@oddmash/ui`에 번들됩니다. 기존 알파 사용자는 호환되는 UI 버전이 배포될 때까지 현재 import를 유지하세요. 기존 저장소 정리와 레지스트리 배포는 별도의 검증 절차입니다.

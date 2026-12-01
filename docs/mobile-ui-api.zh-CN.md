@@ -18,4 +18,4 @@ import '@oddmash/ui/styles.css';
 | ActionSheet | `@oddmash/ui/action-sheet` |
 | BottomNavigation | `@oddmash/ui/bottom-navigation` |
 
-迁移期间与原工作区包共享实现。现有 Alpha 用户应保持当前导入方式，直到兼容的 UI 版本发布。独立包发布和旧仓库退役仍需单独验证。
+实现位于私有移动端验证工作区，并打包至唯一的公开包 `@oddmash/ui`。现有 Alpha 用户应保持当前导入方式，直到兼容的 UI 版本发布。旧仓库退役与注册表发布仍需单独验证。

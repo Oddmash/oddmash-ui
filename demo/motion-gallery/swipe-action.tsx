@@ -1,6 +1,6 @@
 import { Button } from '@oddmash/ui';
-import { SwipeAction } from '@oddmash/mobile-interactions/swipe-action';
-import '@oddmash/mobile-interactions/styles.css';
+import { SwipeAction } from '@oddmash/ui/swipe-action';
+import '@oddmash/ui/styles.css';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { RecipeProps } from './recipe-props';
 import './recipes.scss';

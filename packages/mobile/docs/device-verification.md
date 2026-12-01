@@ -13,7 +13,7 @@ Record the candidate commit, OS build, browser version, screen reader and versio
 
 ## Tasks
 
-Use the [public component demos](https://oddmash.github.io/oddmash-mobile/#components) and an app that installs the exact candidate tarball.
+Use the [public component demos](https://oddmash.github.io/oddmash-ui/#/mobile-interactions) and an app that installs the exact candidate tarball.
 
 1. **Bottom Sheet.** Open Filters using assistive activation. Confirm that the modal name, text field, resize and dismiss controls are announced. Open the software keyboard, change the detent, and apply. Verify trigger focus returns and background scroll is unchanged.
 2. **Adaptive Dialog.** Edit a name, open the software keyboard, then rotate or resize across the layout breakpoint. Verify the draft and current focus remain, then confirm the completion button is reachable.
@@ -39,4 +39,4 @@ The Android WebView smoke test used an emulated Pixel 8, Android 16 API 36 (`BE2
 | Action sheet | Focus started on Cancel. Activating the unavailable Share report choice left the sheet open with no action result. |
 | Bottom navigation | Activated Projects and TalkBack identified it as the current page. |
 
-Android Chrome, physical Android and iOS devices, iOS VoiceOver, and the remaining variants in the task matrix still need evidence. Track these checks and npm readiness in [issue #7](https://github.com/Oddmash/oddmash-mobile/issues/7).
+Android Chrome, physical Android and iOS devices, iOS VoiceOver, and the remaining variants in the task matrix still need evidence. Track these checks and npm readiness in [Oddmash UI #197](https://github.com/Oddmash/oddmash-ui/issues/197).

@@ -4,8 +4,8 @@ Use Action Sheet for a short list of choices following an explicit user action. 
 
 ```tsx
 import { useRef, useState } from 'react';
-import { ActionSheet } from '@oddmash/mobile-interactions/action-sheet';
-import '@oddmash/mobile-interactions/styles.css';
+import { ActionSheet } from '@oddmash/ui/action-sheet';
+import '@oddmash/ui/styles.css';
 
 export const ReportActions = () => {
   const trigger = useRef<HTMLButtonElement>(null);

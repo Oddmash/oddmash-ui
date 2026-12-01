@@ -3,8 +3,8 @@
 Use one form or modal task that appears as a sheet on a narrow viewport and a centered dialog on wider screens. The same content stays mounted when presentation changes, so draft values survive resizing.
 
 ```tsx
-import { AdaptiveDialog } from '@oddmash/mobile-interactions/adaptive-dialog';
-import '@oddmash/mobile-interactions/styles.css';
+import { AdaptiveDialog } from '@oddmash/ui/adaptive-dialog';
+import '@oddmash/ui/styles.css';
 
 <AdaptiveDialog title="Edit profile" open={open} onOpenChange={setOpen} breakpoint={720}>
   <label>Name <input defaultValue="Alex" /></label>

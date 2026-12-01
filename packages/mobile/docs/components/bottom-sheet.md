@@ -3,8 +3,8 @@
 Use a resizable modal panel for a task such as filtering a list or editing a short form. For a complete runnable integration, see the [Quickstart](../quickstart.md).
 
 ```tsx
-import { BottomSheet } from '@oddmash/mobile-interactions/bottom-sheet';
-import '@oddmash/mobile-interactions/styles.css';
+import { BottomSheet } from '@oddmash/ui/bottom-sheet';
+import '@oddmash/ui/styles.css';
 
 <BottomSheet title="Filters" open={open} onOpenChange={setOpen} snapPoints={[0.4, 0.85]}>
   <button type="button" onClick={() => setOpen(false)}>Apply</button>

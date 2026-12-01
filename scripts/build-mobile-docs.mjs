@@ -35,9 +35,9 @@ await Promise.all([
 ]);
 
 const index = [
-  '# Oddmash Mobile',
+  '# Oddmash UI Mobile interactions',
   '',
-  '> Experimental, independently installable React primitives for mobile interactions.',
+  '> Experimental, React primitives in @oddmash/ui for mobile interactions.',
   '',
   `- [Live examples](${publicSite})`,
   ...guidePages.map(([, title, path]) => `- [${title}](${new URL('docs/' + path, publicSite)})`),

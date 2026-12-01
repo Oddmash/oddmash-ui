@@ -1,10 +1,10 @@
-# Oddmash Mobile
+# Oddmash UI Mobile interactions
 
 Mobile interactions for React web apps.
 
-`@oddmash/mobile-interactions` helps you build touch-friendly React web apps without replacing your router or design system. The alpha candidate includes Bottom Sheet, Adaptive Dialog, Swipe Action, Pull to Refresh, Action Sheet and Bottom Navigation with optional scoped CSS. For example, add a product filter sheet that keeps shoppers on the catalog page while they adjust their options.
+`@oddmash/ui` helps you build touch-friendly React web apps without replacing your router or design system. The alpha candidate includes Bottom Sheet, Adaptive Dialog, Swipe Action, Pull to Refresh, Action Sheet and Bottom Navigation with optional scoped CSS. For example, add a product filter sheet that keeps shoppers on the catalog page while they adjust their options.
 
-**Status:** Experimental source. Registry availability and physical-device support are not yet verified.
+**Status:** Experimental components in the unified UI source. The private workspace is not a separate package publication target. Registry availability of these components and physical-device support are not yet verified.
 
 Try the [interactive demos](https://oddmash.github.io/oddmash-ui/#/mobile-interactions) and read the [public guide](https://oddmash.github.io/oddmash-ui/mobile/guide/). Explore the [planning documents](docs/README.md), [alpha usage and limitations](docs/alpha.md), and [roadmap](docs/roadmap.md).
 

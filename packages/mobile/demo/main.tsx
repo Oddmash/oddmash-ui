@@ -5,8 +5,7 @@ import { ClipboardButton } from '@oddmash/ui/clipboard-button';
 import { Input } from '@oddmash/ui/input';
 import { PlatformLink } from '@oddmash/ui/platform-link';
 import '@oddmash/ui/styles.css';
-import { ActionSheet, AdaptiveDialog, BottomNavigation, BottomSheet, PullToRefresh, SwipeAction } from '../src/index.js';
-import '../src/styles.css';
+import { ActionSheet, AdaptiveDialog, BottomNavigation, BottomSheet, PullToRefresh, SwipeAction } from '@oddmash/ui';
 import './demo.css';
 import theme from './design-tokens.json' with { type: 'json' };
 
@@ -15,8 +14,8 @@ for (const [name, value] of Object.entries(theme)) {
 }
 
 const filterExample = `import { useRef, useState } from 'react';
-import { BottomSheet } from '@oddmash/mobile-interactions/bottom-sheet';
-import '@oddmash/mobile-interactions/styles.css';
+import { BottomSheet } from '@oddmash/ui/bottom-sheet';
+import '@oddmash/ui/styles.css';
 
 export function FilterExample() {
   const trigger = useRef(null);
@@ -41,8 +40,8 @@ export function FilterExample() {
 }`;
 
 const adaptiveExample = `import { useState } from 'react';
-import { AdaptiveDialog } from '@oddmash/mobile-interactions/adaptive-dialog';
-import '@oddmash/mobile-interactions/styles.css';
+import { AdaptiveDialog } from '@oddmash/ui/adaptive-dialog';
+import '@oddmash/ui/styles.css';
 
 export function ProfileExample() {
   const [open, setOpen] = useState(false);
@@ -59,8 +58,8 @@ export function ProfileExample() {
 }`;
 
 const swipeExample = `import { useEffect, useRef, useState } from 'react';
-import { SwipeAction } from '@oddmash/mobile-interactions/swipe-action';
-import '@oddmash/mobile-interactions/styles.css';
+import { SwipeAction } from '@oddmash/ui/swipe-action';
+import '@oddmash/ui/styles.css';
 
 export function InboxRow() {
   const [archived, setArchived] = useState(false);
@@ -79,8 +78,8 @@ export function InboxRow() {
 }`;
 
 const refreshExample = `import { useState } from 'react';
-import { PullToRefresh } from '@oddmash/mobile-interactions/pull-to-refresh';
-import '@oddmash/mobile-interactions/styles.css';
+import { PullToRefresh } from '@oddmash/ui/pull-to-refresh';
+import '@oddmash/ui/styles.css';
 
 export function InboxExample() {
   const [revision, setRevision] = useState(0);
@@ -97,8 +96,8 @@ export function InboxExample() {
 }`;
 
 const repository = 'https://github.com/Oddmash/oddmash-ui/tree/main/packages/mobile';
-const buildCommands = "git clone https://github.com/Oddmash/oddmash-ui.git\ncd oddmash-ui\npnpm install --frozen-lockfile --ignore-scripts\npnpm run build\ncd packages/mobile\npnpm run build\npnpm pack";
-const installCommand = 'pnpm add /path/to/oddmash-mobile-interactions-0.1.0-alpha.0.tgz';
+const buildCommands = "git clone https://github.com/Oddmash/oddmash-ui.git\ncd oddmash-ui\npnpm install --frozen-lockfile --ignore-scripts\npnpm run build\npnpm pack";
+const installCommand = 'pnpm add /path/to/oddmash-ui-0.12.0.tgz';
 const copyLabels = { idle: 'Copy', pending: 'Copying…', copied: 'Copied', error: 'Copy failed' };
 const actionChoices = [
   { id: 'remove', label: 'Remove saved copy', destructive: true },

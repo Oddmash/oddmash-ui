@@ -12,9 +12,9 @@ Keep a single row ID in app state and pass the derived controlled `open` to each
 
 ```jsx
 import { useState } from 'react';
-import { SwipeAction } from '@oddmash/mobile-interactions/swipe-action';
-import { PullToRefresh } from '@oddmash/mobile-interactions/pull-to-refresh';
-import '@oddmash/mobile-interactions/styles.css';
+import { SwipeAction } from '@oddmash/ui/swipe-action';
+import { PullToRefresh } from '@oddmash/ui/pull-to-refresh';
+import '@oddmash/ui/styles.css';
 
 export function Inbox({ messages, reload, archive }) {
   const [openRow, setOpenRow] = useState(null);

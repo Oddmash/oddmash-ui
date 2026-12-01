@@ -49,7 +49,7 @@ Build into existing Vite demo and static Pages flow. Use localized recipe metada
 
 ### Mobile
 
-Retain package identity `@oddmash/mobile-interactions` and six existing exports: Bottom Sheet, Adaptive Dialog, Swipe Action, Pull to Refresh, Action Sheet, Bottom Navigation. Keep experimental alpha status; preserve CSS/types, tests, native mobile fallbacks, React peers, gzip budget and prior device evidence. Make a history-preserving import into `packages/mobile` with a pnpm workspace; initially keep UI package root stable to reduce conflict, then evaluate optional root relocation separately. Never copy unpublished credentials or make registry publication implicit.
+The historical standalone identity is superseded by #229; retain the six existing exports within `@oddmash/ui`: Bottom Sheet, Adaptive Dialog, Swipe Action, Pull to Refresh, Action Sheet, Bottom Navigation. Keep experimental alpha status; preserve CSS/types, tests, native mobile fallbacks, React peers, gzip budget and prior device evidence. Make a history-preserving import into `packages/mobile` with a pnpm workspace; initially keep UI package root stable to reduce conflict, then evaluate optional root relocation separately. Never copy unpublished credentials or make registry publication implicit.
 
 ## Verification and collaboration
 

@@ -197,8 +197,8 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm run build
       - run: pnpm exec eslint packages/mobile
-      - run: pnpm --filter @oddmash/mobile-interactions run verify
-      - run: pnpm --filter @oddmash/mobile-interactions pack --pack-destination "$RUNNER_TEMP"
+      - run: pnpm --filter ./packages/mobile run verify
+      - run: node scripts/verify-packed-workspace.mjs
       - name: Run Mobile browser tests
         shell: bash
         run: |
@@ -206,7 +206,7 @@ jobs:
           home_owner=$(stat -c '%u:%g' /github/home)
           chown "$(id -u):$(id -g)" /github/home
           trap 'chown "$home_owner" /github/home' EXIT
-          pnpm --filter @oddmash/mobile-interactions run test:browser
+          pnpm --filter ./packages/mobile run test:browser
 
   verify:
     needs: [scope, browser-scope, quality, browser, mobile]

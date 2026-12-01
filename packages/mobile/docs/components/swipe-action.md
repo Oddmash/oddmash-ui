@@ -3,8 +3,8 @@
 Reveal contextual controls beside a row while preserving a button path for pointer, keyboard, and assistive-technology users.
 
 ```tsx
-import { SwipeAction } from '@oddmash/mobile-interactions/swipe-action';
-import '@oddmash/mobile-interactions/styles.css';
+import { SwipeAction } from '@oddmash/ui/swipe-action';
+import '@oddmash/ui/styles.css';
 
 <SwipeAction
   actions={<button type="button" onClick={() => archive(message.id)}>Archive</button>}

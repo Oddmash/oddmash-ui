@@ -18,6 +18,12 @@ test('registry identities, bounds and source paths match the built examples', as
     expect(document.ok()).toBe(true);
     const markdown = await document.text();
     expect(markdown).toContain(recipe.accessibility);
+    if (recipe.id === 'swipe-action') {
+      expect(markdown).toContain('pnpm pack');
+      expect(markdown).toContain('npm install /path/to/oddmash-ui-');
+      expect(markdown).not.toContain('@oddmash/mobile-interactions');
+      expect(markdown).not.toContain('packages/mobile pack');
+    }
     expect(markdown).toContain(`#/motion-gallery/${recipe.id}`);
     expect(markdown).toContain(`import Recipe from './${recipe.id}';`);
     expect(markdown).toContain(`<Recipe value={${initial}} t={label => label} />`);
@@ -35,6 +41,10 @@ test('registry identities, bounds and source paths match the built examples', as
       expect(body).toContain(translations[recipe.accessibility][index]);
       expect(body).toContain(`?lang=${locale}#/motion-gallery/${recipe.id}`);
       expect(body).toContain(translations['Run this recipe in your project'][index]);
+      if (recipe.id === 'swipe-action') {
+        expect(body).toContain('npm install /path/to/oddmash-ui-');
+        expect(body).not.toContain('@oddmash/mobile-interactions');
+      }
       for (const source of sources) expect(body).toContain(source);
     }
   }
