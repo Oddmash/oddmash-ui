@@ -23,8 +23,8 @@ The workspace links the UI package into Mobile development via `workspace:*`. In
 - [Alpha usage and limitations](../packages/mobile/docs/alpha.md)
 - [Alpha verification](../packages/mobile/docs/alpha-verification.md)
 
-The existing Mobile site and source repository remain available during migration. Public integrated navigation, URL compatibility and independent release configuration are tracked in #196. Remaining device and registry verification is tracked in #197.
+The integrated [Mobile documentation](https://oddmash.github.io/oddmash-ui/#/mobile-interactions) and [public guide](https://oddmash.github.io/oddmash-ui/mobile/guide/) now use the UI site. Independent release configuration and legacy URL retirement are tracked in #196. Remaining device and registry verification is tracked in #197.
 
 ## History and retirement
 
-The initial import preserves the exact source develop and main histories. Original source tree content is under `packages/mobile`; workspace-specific adjustments are separate commits. The first import run verified source tree equality and ancestry before pushing the feature branch. Additional archival refs were rejected by GitHub because the source branch histories contain workflow files and the runner token does not have workflows permission. Do not bypass that restriction. Keep the source repository until full branch/tag/issue/PR backup and retirement gates in #198 are verified. No registry publication or source deletion is implied.
+The initial import preserves the exact source develop and main histories. Original source tree content is under `packages/mobile`; workspace-specific adjustments are separate commits. The first import run verified source tree equality and ancestry before pushing the feature branch. The archived records and source branch refs are preserved in [the Mobile archive](archive/mobile/README.md). Keep the source repository until retirement gates in #198 are verified. No registry publication or source deletion is implied.
