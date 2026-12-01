@@ -12,6 +12,7 @@
 | `direction` | `'left'` 或 `'right'`，默认 `'left'` | 行滑动的物理方向。 |
 | `actionWidth` | 数字，`112` | 展开操作区域的 CSS 像素宽度。为最长的按钮标签预留空间。 |
 | `label` | 字符串，`'Show actions'` | 关闭状态下展开按钮的可见名称。 |
+| `hideLabel` | 字符串，`'Hide actions'` | 操作区展开时按钮的可见名称。 |
 | `open`、`onOpenChange` | 可选布尔值和回调 | 由父组件协调当前展开的行。 |
 | `defaultOpen` | 布尔值，`false` | 非受控模式下的初始展开状态。 |
 

@@ -7,9 +7,15 @@ import { useDrag } from './use-drag.js';
 import { useViewport } from './use-viewport.js';
 import { clamp, nearestSnapPoint, normalizeSnapPoints } from './gesture.js';
 
-export type BottomSheetProps = { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; title: string; children: ReactNode; snapPoints?: readonly number[]; snapPoint?: number; defaultSnapPoint?: number; onSnapPointChange?: (point: number) => void; dismissible?: boolean; presentation?: 'sheet' | 'dialog'; returnFocusRef?: RefObject<HTMLElement | null> };
+export type BottomSheetLabels = {
+  close?: string;
+  resize?: string;
+  dismiss?: string;
+};
 
-export const BottomSheet = ({open, defaultOpen = false, onOpenChange, title, children, snapPoints = [0.5, 0.9], snapPoint, defaultSnapPoint, onSnapPointChange, dismissible = true, presentation = 'sheet', returnFocusRef}: BottomSheetProps) => {
+export type BottomSheetProps = { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; title: string; children: ReactNode; labels?: BottomSheetLabels; snapPoints?: readonly number[]; snapPoint?: number; defaultSnapPoint?: number; onSnapPointChange?: (point: number) => void; dismissible?: boolean; presentation?: 'sheet' | 'dialog'; returnFocusRef?: RefObject<HTMLElement | null> };
+
+export const BottomSheet = ({open, defaultOpen = false, onOpenChange, title, children, labels, snapPoints = [0.5, 0.9], snapPoint, defaultSnapPoint, onSnapPointChange, dismissible = true, presentation = 'sheet', returnFocusRef}: BottomSheetProps) => {
   const points = normalizeSnapPoints(snapPoints);
   const [visible, setVisible] = useControlled(open, defaultOpen, onOpenChange);
   const [selected, setSelected] = useControlled(snapPoint, defaultSnapPoint ?? points[0]!, onSnapPointChange);
@@ -67,9 +73,9 @@ export const BottomSheet = ({open, defaultOpen = false, onOpenChange, title, chi
     maxHeight: viewport.height * 0.85,
   } : undefined;
   const index = points.indexOf(current);
-  return <Overlay open={visible} onDismiss={() => setVisible(false)} dismissible={dismissible} title={title} returnFocusRef={returnFocusRef}
+  return <Overlay open={visible} onDismiss={() => setVisible(false)} dismissible={dismissible} title={title} closeLabel={labels?.close} returnFocusRef={returnFocusRef}
     className={centered ? 'om-centered' : 'om-sheet'} style={centered ? centeredStyle : {height: size, minHeight: `min(12rem, ${viewportHeight})`, maxHeight: viewportHeight, bottom: viewport?.bottomInset, transition: drag.dragging ? 'none' : undefined}}>
-    {showHandle && <div key="handle" className="om-sheet-controls"><button ref={setHandle} type="button" className="om-handle" aria-label={points.length > 1 ? "Resize sheet" : "Dismiss sheet"}
+    {showHandle && <div key="handle" className="om-sheet-controls"><button ref={setHandle} type="button" className="om-handle" aria-label={points.length > 1 ? (labels?.resize ?? 'Resize sheet') : (labels?.dismiss ?? 'Dismiss sheet')}
       onClick={(event) => {
         if (event.detail !== 0 && drag.didDrag()) return;
         if (points.length === 1) setVisible(false);

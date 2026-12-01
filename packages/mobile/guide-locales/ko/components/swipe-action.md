@@ -12,6 +12,7 @@
 | `direction` | `'left'` 또는 `'right'`, `'left'` | 동작을 표시할 때 행이 이동하는 물리적 방향입니다. |
 | `actionWidth` | 숫자, `112` | 펼친 동작 영역의 너비(CSS 픽셀)입니다. 가장 긴 레이블이 들어가는지 확인하세요. |
 | `label` | 문자열, `'Show actions'` | 닫힌 영역을 펼치는 버튼에 표시되는 이름입니다. |
+| `hideLabel` | 문자열, `'Hide actions'` | 작업 영역이 열렸을 때 버튼에 표시되는 이름입니다. |
 | `open`, `onOpenChange` | 선택 불리언 및 콜백 | 부모가 펼칠 행을 제어할 수 있습니다. |
 | `defaultOpen` | 불리언, `false` | 비제어 모드의 초기 펼침 상태입니다. |
 

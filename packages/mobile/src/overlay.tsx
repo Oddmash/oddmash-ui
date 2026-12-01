@@ -19,6 +19,7 @@ export type OverlayProps = {
   onDismiss: () => void;
   dismissible?: boolean;
   showCloseButton?: boolean;
+  closeLabel?: string;
   title: string;
   description?: string;
   children: ReactNode;
@@ -29,13 +30,13 @@ export type OverlayProps = {
   initialFocusRef?: RefObject<HTMLElement | null>;
 };
 
-export const Overlay = ({open, onDismiss, dismissible = true, showCloseButton = true, title, description, children, fixedFooter, className, style, returnFocusRef, initialFocusRef}: OverlayProps) => {
+export const Overlay = ({open, onDismiss, dismissible = true, showCloseButton = true, closeLabel = 'Close dialog', title, description, children, fixedFooter, className, style, returnFocusRef, initialFocusRef}: OverlayProps) => {
   const ref = useRef<HTMLDialogElement>(null);
   const backdropPress = useRef<number | null>(null);
   const titleId = useId();
   const descriptionId = useId();
   const body = <>
-    <header className="om-overlay-header"><h2 id={titleId}>{title}</h2>{dismissible && showCloseButton && <button type="button" onClick={onDismiss} aria-label="Close dialog">×</button>}</header>
+    <header className="om-overlay-header"><h2 id={titleId}>{title}</h2>{dismissible && showCloseButton && <button type="button" onClick={onDismiss} aria-label={closeLabel}>×</button>}</header>
     {description && <p id={descriptionId} className="om-overlay-description">{description}</p>}
     {children}
   </>;

@@ -5,9 +5,9 @@ import { useControlled } from './use-controlled.js';
 import { useDrag } from './use-drag.js';
 import { clamp } from './gesture.js';
 
-export type SwipeActionProps = { children: ReactNode; actions: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; actionWidth?: number; direction?: 'left' | 'right'; label?: string };
+export type SwipeActionProps = { children: ReactNode; actions: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; actionWidth?: number; direction?: 'left' | 'right'; label?: string; hideLabel?: string };
 
-export const SwipeAction = ({children, actions, open, defaultOpen = false, onOpenChange, actionWidth = 112, direction = 'left', label = 'Show actions'}: SwipeActionProps) => {
+export const SwipeAction = ({children, actions, open, defaultOpen = false, onOpenChange, actionWidth = 112, direction = 'left', label = 'Show actions', hideLabel = 'Hide actions'}: SwipeActionProps) => {
   const [visible, setVisible] = useControlled(open, defaultOpen, onOpenChange);
   const id = useId();
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -31,7 +31,7 @@ export const SwipeAction = ({children, actions, open, defaultOpen = false, onOpe
     setVisible(false);
     triggerRef.current?.focus();
   }}}>
-    <button ref={triggerRef} type="button" aria-expanded={visible} aria-controls={id} onClick={() => setVisible(!visible)}>{visible ? 'Hide actions' : label}</button>
+    <button ref={triggerRef} type="button" aria-expanded={visible} aria-controls={id} onClick={() => setVisible(!visible)}>{visible ? hideLabel : label}</button>
     <div className="om-swipe-track">
       <div ref={actionsRef} id={id} className="om-swipe-actions" aria-hidden={!visible} style={{width: actionWidth, [direction === 'left' ? 'right' : 'left']: 0}}>{actions}</div>
       <div className="om-swipe-content" style={{transform: `translateX(clamp(-100%, ${offset}px, 100%))`, transition: drag.dragging ? 'none' : undefined}} {...drag.handlers}>

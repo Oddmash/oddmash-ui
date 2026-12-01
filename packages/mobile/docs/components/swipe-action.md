@@ -21,6 +21,7 @@ import '@oddmash/ui/styles.css';
 | `direction` | `'left' \| 'right'`, `'left'` | Physical direction the row moves to reveal actions. |
 | `actionWidth` | Number, `112` | Width of the revealed action area in CSS pixels. Ensure it fits the longest useful action label. |
 | `label` | String, `'Show actions'` | Accessible visible label for the closed disclosure button. |
+| `hideLabel` | String, `'Hide actions'` | Visible label for the button when the action area is open. |
 | `open`, `onOpenChange` | Optional boolean and callback | Let the parent coordinate the open row. |
 | `defaultOpen` | Boolean, `false` | Initial visibility in uncontrolled mode. |
 

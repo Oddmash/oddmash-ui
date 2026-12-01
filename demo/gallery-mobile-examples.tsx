@@ -12,6 +12,7 @@ import {
 import { useRef, useState, type ComponentType } from 'react';
 import guideLocales from '../packages/mobile/guide-locales/navigation.json';
 import { useLocale, type Locale } from './locale';
+import { getRefreshLabels, getSheetLabels } from './mobile-preview-labels';
 import './gallery-mobile-examples.scss';
 
 export const mobileGalleryItems = [
@@ -46,6 +47,7 @@ const FilterSheet = () => {
         open={open}
         onOpenChange={setOpen}
         returnFocusRef={trigger}
+        labels={getSheetLabels(t)}
       >
         <div className="gallery-mobile-form">
           <label>
@@ -72,6 +74,7 @@ const ProfileDialog = () => {
         open={open}
         onOpenChange={setOpen}
         returnFocusRef={trigger}
+        labels={getSheetLabels(t)}
       >
         <div className="gallery-mobile-form">
           <label>
@@ -93,6 +96,7 @@ const ArchiveAction = () => {
   return (
     <SwipeAction
       label={t('Show actions')}
+      hideLabel={t('Hide actions')}
       open={open}
       onOpenChange={setOpen}
       actions={
@@ -119,6 +123,7 @@ const RefreshList = () => {
   return (
     <PullToRefresh
       label={t('Refresh')}
+      labels={getRefreshLabels(t)}
       onRefresh={() => setRevision((current) => current + 1)}
     >
       <span>{t('Revision')} {revision}</span>
