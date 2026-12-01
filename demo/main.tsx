@@ -56,24 +56,73 @@ const Patterns = () => {
   );
 };
 
+type GalleryPosition = { scroll: number; href: string };
+type GalleryVisit = GalleryPosition & { filters: GalleryFilters; id?: string };
+
+const readGalleryVisit = (): GalleryVisit | undefined => window.history.state?.componentGallery;
+
+const writeGalleryVisit = (visit: GalleryVisit) => {
+  window.history.replaceState({ ...window.history.state, componentGallery: visit }, '');
+};
+
+const galleryVisitKey = (id: string) => `om-docs-gallery-visit:${id}`;
+
+const readPersistedGalleryVisit = (visit = readGalleryVisit()): GalleryVisit | undefined => {
+  if (!visit?.id) return visit;
+  try {
+    const saved = sessionStorage.getItem(galleryVisitKey(visit.id));
+    const restored = saved ? JSON.parse(saved) as GalleryVisit : undefined;
+    if (restored?.id === visit.id) return restored;
+  } catch {}
+  return visit;
+};
+
+const persistGalleryVisit = (visit: GalleryVisit) => {
+  if (!visit.id) return;
+  try {
+    sessionStorage.setItem(galleryVisitKey(visit.id), JSON.stringify(visit));
+  } catch {}
+};
+
+const previewsPauseKey = 'om-docs-previews-paused';
+
+const readPreviewsPaused = () => {
+  try {
+    return sessionStorage.getItem(previewsPauseKey) === 'true';
+  } catch {
+    return false;
+  }
+};
+
 const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const { locale, t } = useLocale();
   const [page, setPage] = useState<PageId>(readPage);
   const [themePreference, setThemePreference] = useState<ThemePreference>(readThemePreference);
   const [systemTheme, setSystemTheme] = useState(readSystemTheme);
   const theme = themePreference === 'system' ? systemTheme : themePreference;
-  const savedGallery = window.history.state?.componentGallery as {
-    filters: GalleryFilters;
-    scroll: number;
-    href: string;
-  } | undefined;
-  const [filters, setFilters] = useState<GalleryFilters>(() => savedGallery?.filters ?? { query: '', category: 'all' });
-  const [previewsPaused, setPreviewsPaused] = useState(false);
-  const galleryPosition = useRef({ scroll: savedGallery?.scroll ?? 0, href: savedGallery?.href ?? '' });
-  const rememberGallery = (href = '') => {
-    const position = { scroll: window.scrollY, href };
-    galleryPosition.current = position;
-    window.history.replaceState({ ...window.history.state, componentGallery: { ...position, filters } }, '');
+  const [filters, setFilters] = useState<GalleryFilters>(() => readPersistedGalleryVisit()?.filters ?? { query: '', category: 'all' });
+  const [previewsPaused, setPreviewsPaused] = useState(readPreviewsPaused);
+  const [galleryPosition, setGalleryPosition] = useState<GalleryPosition>(() => readPersistedGalleryVisit() ?? { scroll: 0, href: '' });
+  const latestGalleryPosition = useRef(galleryPosition);
+  const galleryVisits = useRef(new Map<string, GalleryVisit>());
+  const trackGallery = (nextFilters: GalleryFilters, href = '') => {
+    const visit = { id: readGalleryVisit()?.id, scroll: window.scrollY, href, filters: nextFilters };
+    latestGalleryPosition.current = visit;
+    if (visit.id) galleryVisits.current.set(visit.id, visit);
+    persistGalleryVisit(visit);
+    return visit;
+  };
+  const rememberGallery = (href = '') => writeGalleryVisit(trackGallery(filters, href));
+  const updateGalleryFilters = (nextFilters: GalleryFilters) => {
+    trackGallery(nextFilters);
+    setFilters(nextFilters);
+  };
+  const togglePreviews = () => {
+    const next = !previewsPaused;
+    setPreviewsPaused(next);
+    try {
+      sessionStorage.setItem(previewsPauseKey, String(next));
+    } catch {}
   };
   const [menu, setMenu] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
@@ -81,13 +130,34 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const main = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const heading = main.current?.querySelector<HTMLElement>('h1');
-    const returnLink = page === 'overview' && galleryPosition.current.href
+    const returnLink = page === 'overview' && galleryPosition.href
       ? Array.from(main.current?.querySelectorAll<HTMLAnchorElement>('.gallery-link') ?? [])
-        .find((link) => link.getAttribute('href') === galleryPosition.current.href)
+        .find((link) => link.getAttribute('href') === galleryPosition.href)
       : undefined;
     (returnLink || heading)?.focus({ preventScroll: true });
-    window.scrollTo(0, page === 'overview' ? galleryPosition.current.scroll : 0);
-  }, [page]);
+    window.scrollTo(0, page === 'overview' ? galleryPosition.scroll : 0);
+  }, [page, galleryPosition]);
+  useLayoutEffect(() => {
+    if (page !== 'overview') return;
+    const stored = readGalleryVisit();
+    const id = stored?.id ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+    const initialVisit = stored?.id
+      ? (readPersistedGalleryVisit(stored) ?? stored)
+      : { ...galleryPosition, filters, id };
+    if (!stored?.id) writeGalleryVisit(initialVisit);
+
+    const trackScroll = () => {
+      if (readPage() !== 'overview' || readGalleryVisit()?.id !== id) return;
+      const visit = galleryVisits.current.get(id) ?? initialVisit;
+      if (visit.scroll === window.scrollY) return;
+      const updated = { ...visit, scroll: window.scrollY };
+      galleryVisits.current.set(id, updated);
+      persistGalleryVisit(updated);
+      latestGalleryPosition.current = updated;
+    };
+    window.addEventListener('scroll', trackScroll, { passive: true });
+    return () => window.removeEventListener('scroll', trackScroll);
+  }, [page, galleryPosition, filters]);
   useLayoutEffect(() => {
     const container = sidebar.current;
     const active = container?.querySelector<HTMLElement>('a[aria-current="page"]');
@@ -102,6 +172,17 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       const next = readPage();
       if (next === 'motion-gallery' && readPage(new URL(event.oldURL).hash) === next) {
         window.scrollTo(0, 0);
+      }
+      if (next === 'overview') {
+        const storedVisit = readGalleryVisit();
+        const visit = storedVisit?.id
+          ? (galleryVisits.current.get(storedVisit.id) ?? readPersistedGalleryVisit(storedVisit))
+          : storedVisit;
+        if (visit) {
+          latestGalleryPosition.current = visit;
+          setFilters(visit.filters);
+        }
+        setGalleryPosition(latestGalleryPosition.current);
       }
       setPage(next);
       setMenu(false);
@@ -366,9 +447,9 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
           {page === 'overview' ? (
             <ComponentGallery
               filters={filters}
-              onFilters={setFilters}
+              onFilters={updateGalleryFilters}
               paused={previewsPaused}
-              onPause={() => setPreviewsPaused((paused) => !paused)}
+              onPause={togglePreviews}
             />
           ) : (
             <>
