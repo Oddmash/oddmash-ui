@@ -6,7 +6,7 @@ Oddmash UI is the shared interface foundation for Oddmash products. It gives sma
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/playground-dark.png">
-  <img alt="Oddmash UI documentation with its patterns and component index" src="docs/assets/playground.png">
+  <img alt="Oddmash UI documentation showing the component gallery" src="docs/assets/playground.png">
 </picture>
 
 ## What it provides
@@ -14,7 +14,7 @@ Oddmash UI is the shared interface foundation for Oddmash products. It gives sma
 - Accessible React components for forms, feedback, navigation, overlays, and data display.
 - JSON design tokens for color, typography, spacing, radius, shadow, border, and motion.
 - Light and dark themes that can be applied to a whole app or a single subtree.
-- A documentation site with live examples, API guidance, accessibility notes, and a token explorer.
+- A documentation site with an interactive component gallery, API guidance, accessibility notes, and a token explorer.
 - An Interaction Lab that shows how the components work together in a developer-tool interface.
 - Documentation and landing primitives for linked cards, code examples, site navigation, rendered Markdown, platform/icon links, copy feedback, managed notifications, language selection, scroll-aware headers, and grouped search, with static HTML class contracts.
 - Experimental mobile interactions for bottom sheets, adaptive dialogs, swipe actions, pull to refresh, action sheets, and bottom navigation in the same UI package source.
