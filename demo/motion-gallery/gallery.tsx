@@ -129,6 +129,30 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   );
 }
 
+const GalleryIndexPreview = ({ recipe }: { recipe: Recipe }) => {
+  const { t } = useLocale();
+  const element = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = element.current;
+    if (!node) return;
+    if (!('IntersectionObserver' in window)) { setVisible(true); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const Preview = previews[recipe.id];
+  return <div ref={element} className="gallery-index-preview" data-recipe-preview={recipe.id}>
+    {visible && <PreviewBoundary message={t('Preview unavailable. Reload or choose another recipe.')}>
+      <Suspense fallback={<p role="status">{t('Loading preview')}</p>}>
+        <Preview value={recipe.parameter.initial} t={t} />
+      </Suspense>
+    </PreviewBoundary>}
+  </div>;
+};
+
 function readRecipe() {
   return recipes.find(recipe => location.hash === `#/motion-gallery/${recipe.id}`);
 }
@@ -171,6 +195,7 @@ export function MotionGallery() {
               {t(recipe.title)}
             </a>
             <p>{t(recipe.description)}</p>
+            {!selected && <GalleryIndexPreview recipe={recipe} />}
           </li>
         ))}
       </ul>

@@ -17,7 +17,7 @@
   list-style: none;
   padding: 0;
 }
-.gallery-list > li, .gallery-stage {
+.gallery-stage {
   min-inline-size: 0;
   padding: var(--om-semantic-space-md);
   border: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
@@ -27,3 +27,7 @@
 .gallery-preview, .gallery-source { margin-block-start: var(--om-semantic-space-md); }
 .gallery-source button { flex-wrap: wrap; }
 .gallery-source code { overflow-wrap: anywhere; }
+
+.gallery-list > li { min-inline-size: 0; padding-block: var(--om-semantic-space-md); border-block-end: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle); }
+.gallery-index-preview { display: grid; align-content: center; min-block-size: 10rem; min-inline-size: 0; margin-block-start: var(--om-semantic-space-sm); }
+.gallery-list:has([aria-current]) .gallery-index-preview { display: none; }

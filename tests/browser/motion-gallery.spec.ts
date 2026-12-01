@@ -230,3 +230,15 @@ test('repeated copy confirmation updates the same live region', async ({ page })
   await expect(status).toHaveText('Path copied');
   expect(await firstResult!.evaluate(element => element.isConnected)).toBe(false);
 });
+
+test('gallery index renders interactive previews without opening a recipe', async ({ page }) => {
+  await page.goto('/#/motion-gallery');
+  const spring = page.locator('[data-recipe-preview="spring-switch"]');
+  await spring.scrollIntoViewIfNeeded();
+  const toggle = spring.getByRole('switch');
+  await expect(toggle).toBeVisible();
+  await toggle.press('Space');
+  await expect(toggle).toBeChecked();
+  await expect(page).toHaveURL(/#\/motion-gallery$/);
+  await expect(page.locator('[data-recipe-preview]')).toHaveCount(recipes.length);
+});
