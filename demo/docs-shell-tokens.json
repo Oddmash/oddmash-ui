@@ -2,5 +2,12 @@
   "headerControlWidth": "6rem",
   "searchMaxWidth": "20rem",
   "searchPreferredWidth": "16rem",
-  "searchCompactWidth": "10rem"
+  "searchCompactWidth": "10rem",
+  "galleryColumnWidth": "15.75rem",
+  "gallerySampleHeight": "10.5rem",
+  "gallerySampleWidth": "13rem",
+  "galleryTitleMin": "2.5rem",
+  "galleryTitleMax": "4.5rem",
+  "galleryRangeScale": 0.77,
+  "galleryCalendarScale": 0.49
 }

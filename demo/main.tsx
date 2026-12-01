@@ -24,90 +24,57 @@ import { MobileWorkspace } from './mobile-workspace';
 import { MotionGallery } from './motion-gallery/gallery';
 import { npmPackageUrl, repositoryUrl, packageMinorVersion } from './package-links';
 import { readThemePreference, readSystemTheme, themeOptions, type ThemePreference } from './theme';
+import { ComponentGallery, componentSearchKeywords, type GalleryFilters } from './component-gallery';
 import docsShellTokens from './docs-shell-tokens.json';
 
 const navigationGroups = [...new Set(pages.map((page) => page.group))];
 
-const readPage = (): PageId => {
-  const candidate = location.hash.slice(2);
+const readPage = (hash = location.hash): PageId => {
+  const candidate = hash.slice(2);
   if (candidate.startsWith('motion-gallery/')) return 'motion-gallery';
   return pages.find((page) => page.id === candidate)?.id ?? 'overview';
 };
-const Overview = () => {
+const sections = [
+  { id: 'overview', label: 'Components' },
+  { id: 'patterns', label: 'Patterns' },
+  { id: 'tokens', label: 'Design tokens' },
+  { id: 'installation', label: 'Installation' },
+] as const;
+
+const Patterns = () => {
   const { t } = useLocale();
-  const componentGroups = navigationGroups.filter((group) =>
-    pages.some((page) => page.group === group && componentIds.includes(page.id as ComponentId)),
-  );
-  const sections = [
-    { title: 'Patterns', groups: ['Patterns'] },
-    { title: 'Components', groups: componentGroups },
-    { title: 'Foundations', groups: ['Foundations'] },
-  ];
   return (
-    <>
-      <header className="overview-heading renewal-hero">
-        <div className="renewal-copy">
-          <p className="renewal-kicker">React · {t('Tokens')}</p>
-          <h1 tabIndex={-1} id="page-title">Oddmash UI</h1>
-          <p>{t('React components and design tokens for Oddmash developer tools.')}</p>
-          <div className="hero-actions">
-            <a className="solid-link" href="#/installation">
-              {t('Getting started')} <Arrow />
-            </a>
-            <a className="text-link" href="#/button">
-              {t('Browse components')} <Arrow />
-            </a>
-          </div>
-        </div>
-        <div className="renewal-mark" aria-hidden="true">
-          <img src="./oddmash-logo.png" alt="" />
-        </div>
-      </header>
-      <InteractionLab />
-      {sections.map(({ title, groups }) => (
-        <section className="overview-section" key={title}>
-          <h2>{t(title)}</h2>
-          <div className="component-directory">
-            {groups.map((group) => {
-              const items = pages.filter((page) => page.group === group);
-              if (!items.length) return null;
-              return (
-                <div className="directory-group" key={group}>
-                  {groups.length > 1 && (
-                    <h3>{t(group === 'Components' ? 'Core components' : group)}</h3>
-                  )}
-                  <ul>
-                    {items.map(({ id, title, description }) => (
-                      <li key={id}>
-                        <a href={`#/${id}`}>
-                          <strong>{t(title)}</strong>
-                          <span className="directory-description">{t(description)}</span>
-                          <Arrow />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+    <ul className="pattern-directory" role="list">
+      {pages.filter((entry) => entry.group === 'Patterns' && entry.id !== 'patterns').map((entry) => (
+        <li key={entry.id}>
+          <a className="gallery-link" href={`#/${entry.id}`}>{t(entry.title)}<span aria-hidden="true">→</span></a>
+          <p>{t(entry.description)}</p>
+        </li>
       ))}
-    </>
+    </ul>
   );
 };
+
 const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const { locale, t } = useLocale();
   const [page, setPage] = useState<PageId>(readPage);
   const [themePreference, setThemePreference] = useState<ThemePreference>(readThemePreference);
   const [systemTheme, setSystemTheme] = useState(readSystemTheme);
   const theme = themePreference === 'system' ? systemTheme : themePreference;
+  const [filters, setFilters] = useState<GalleryFilters>({ query: '', category: 'all' });
+  const galleryPosition = useRef({ scroll: 0, href: '' });
   const [menu, setMenu] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const sidebar = useRef<HTMLElement>(null);
   const main = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    const heading = main.current?.querySelector<HTMLElement>('h1');
+    const returnLink = page === 'overview' && galleryPosition.current.href
+      ? Array.from(main.current?.querySelectorAll<HTMLAnchorElement>('.gallery-link') ?? [])
+        .find((link) => link.hash === galleryPosition.current.href)
+      : undefined;
+    (returnLink || heading)?.focus({ preventScroll: true });
+    window.scrollTo(0, page === 'overview' ? galleryPosition.current.scroll : 0);
   }, [page]);
   useLayoutEffect(() => {
     const container = sidebar.current;
@@ -119,13 +86,21 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     else if (item.bottom > viewport.bottom) container.scrollTop += item.bottom - viewport.bottom;
   }, [page, menu, locale]);
   useEffect(() => {
-    const navigate = () => {
-      setPage(readPage());
+    const navigate = (event: HashChangeEvent) => {
+      const next = readPage();
+      if (next === 'motion-gallery' && readPage(new URL(event.oldURL).hash) === next) {
+        window.scrollTo(0, 0);
+      }
+      setPage(next);
       setMenu(false);
-      window.scrollTo(0, 0);
     };
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
     window.addEventListener('hashchange', navigate);
-    return () => window.removeEventListener('hashchange', navigate);
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
+      window.removeEventListener('hashchange', navigate);
+    };
   }, []);
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -175,6 +150,11 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     return () => document.removeEventListener('keydown', shortcut);
   }, []);
   const current = pages.find((item) => item.id === page)!;
+  const component = componentIds.includes(page as ComponentId);
+  const activeSection = page === 'overview' || component ? 'overview'
+    : current.group === 'Patterns' ? 'patterns'
+    : current.group === 'Foundations' ? 'tokens'
+    : 'installation';
   useEffect(() => {
     document.title = `${t(current.title)} | Oddmash UI`;
   }, [current.title, t]);
@@ -183,20 +163,29 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     label: t(item.title),
     group: t(item.group),
     description: t(item.description),
-    keywords: [item.id, item.title, item.group, item.description],
+    keywords: [item.id, item.title, item.group, item.description, ...componentSearchKeywords(item.id, t)],
     onSelect: () => {
       setMenu(false);
       if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
-      else location.hash = `/${item.id}`;
+      else {
+        if (page === 'overview') galleryPosition.current = { scroll: window.scrollY, href: '' };
+        location.hash = `/${item.id}`;
+      }
     },
   }));
-  const component = componentIds.includes(page as ComponentId);
   return (
-    <div className="docs-app" style={{
+    <div className="docs-app" data-gallery={page === 'overview' ? '' : undefined} style={{
       '--docs-header-control-width': docsShellTokens.headerControlWidth,
       '--docs-search-max-width': docsShellTokens.searchMaxWidth,
       '--docs-search-preferred-width': docsShellTokens.searchPreferredWidth,
       '--docs-search-compact-width': docsShellTokens.searchCompactWidth,
+      '--gallery-column-width': docsShellTokens.galleryColumnWidth,
+      '--gallery-sample-height': docsShellTokens.gallerySampleHeight,
+      '--gallery-sample-width': docsShellTokens.gallerySampleWidth,
+      '--gallery-title-min': docsShellTokens.galleryTitleMin,
+      '--gallery-title-max': docsShellTokens.galleryTitleMax,
+      '--gallery-range-scale': docsShellTokens.galleryRangeScale,
+      '--gallery-calendar-scale': docsShellTokens.galleryCalendarScale,
     } as CSSProperties}>
       <a
         className="skip-link"
@@ -208,73 +197,88 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       >
         {t('Skip to content')}
       </a>
-      <header className="site-header">
-        <a
-          className="wordmark"
-          href="#/overview"
-          aria-label={t('Oddmash UI home')}
-        >
-          <img className="brand-logo" src="./oddmash-logo.png" alt="" />
-          <strong>Oddmash UI</strong>
-        </a>
-        <CommandPalette
-          trigger={
-            <Button variant="secondary" className="search-box docs-search-trigger" aria-keyshortcuts="Control+K Meta+K">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m16 16 4 4" />
-              </svg>
-              <span>{t('Search documentation')}</span>
-              <Kbd>{/(Mac|iPhone|iPad)/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K'}</Kbd>
-            </Button>
-          }
-          title={t('Search documentation')}
-          description={t('Choose a documentation page')}
-          searchLabel={t('Search documentation')}
-          emptyLabel={t('No pages found.')}
-          dismissLabel={t('Close search')}
-          items={searchItems}
-          theme={theme}
-          shortcut
-          onOpenChange={(open) => { if (open) setMenu(false); }}
-        />
-        <div className="header-actions">
-          <span className="version-label">v{packageMinorVersion}</span>
-          <Select
-            className="locale-select"
-            aria-label={t('Language')}
-            value={locale}
-            lang={locale}
-            options={Object.entries(languages).map(([id, label]) => ({
-              value: id,
-              label,
-              lang: id,
-            }))}
-            onValueChange={(value) => onLocale(value as Locale)}
-          />
-          <Select
-            className="theme-select"
-            aria-label={t('Theme')}
-            value={themePreference}
-            options={themeOptions.map(({ value, label }) => ({ value, label: t(label) }))}
-            onValueChange={(value) => setThemePreference(value as ThemePreference)}
-          />
-          <button
-            ref={menuToggle}
-            className="icon-button menu-toggle"
-            aria-expanded={menu}
-            aria-controls="docs-sidebar"
-            onClick={() => setMenu((open) => !open)}
-            aria-label={t('Toggle navigation')}
+      <div className="docs-top" onClickCapture={(event) => {
+        if (page !== 'overview') return;
+        const link = (event.target as Element).closest('a[href^="#/"]');
+        if (link) galleryPosition.current = { scroll: window.scrollY, href: '' };
+      }}>
+        <header className="site-header">
+          <a
+            className="wordmark"
+            href="#/overview"
+            aria-label={t('Oddmash UI home')}
           >
-            ☰
-          </button>
-        </div>
-        <PlatformLinks className="header-package-links" role="group" aria-label={t('Platform links')}>
-          <PlatformLink platform="github" href={repositoryUrl} aria-label="GitHub" title="GitHub" />
-          <PlatformLink platform="npm" href={npmPackageUrl} aria-label="npm" title="npm" />
-        </PlatformLinks>
-      </header>
+            <img className="brand-logo" src="./oddmash-logo.png" alt="" />
+            <strong>Oddmash UI</strong>
+          </a>
+          <CommandPalette
+            trigger={
+              <Button variant="secondary" className="search-box docs-search-trigger" aria-keyshortcuts="Control+K Meta+K">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m16 16 4 4" />
+                </svg>
+                <span>{t('Search documentation')}</span>
+                <Kbd>{/(Mac|iPhone|iPad)/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K'}</Kbd>
+              </Button>
+            }
+            title={t('Search documentation')}
+            description={t('Choose a documentation page')}
+            searchLabel={t('Search documentation')}
+            emptyLabel={t('No pages found.')}
+            dismissLabel={t('Close search')}
+            items={searchItems}
+            theme={theme}
+            shortcut
+            onOpenChange={(open) => { if (open) setMenu(false); }}
+          />
+          <div className="header-actions">
+            <span className="version-label">v{packageMinorVersion}</span>
+            <Select
+              className="locale-select"
+              aria-label={t('Language')}
+              value={locale}
+              lang={locale}
+              options={Object.entries(languages).map(([id, label]) => ({
+                value: id,
+                label,
+                lang: id,
+              }))}
+              onValueChange={(value) => onLocale(value as Locale)}
+            />
+            <Select
+              className="theme-select"
+              aria-label={t('Theme')}
+              value={themePreference}
+              options={themeOptions.map(({ value, label }) => ({ value, label: t(label) }))}
+              onValueChange={(value) => setThemePreference(value as ThemePreference)}
+            />
+            <button
+              ref={menuToggle}
+              className="icon-button menu-toggle"
+              aria-expanded={menu}
+              aria-controls="docs-sidebar"
+              onClick={() => setMenu((open) => !open)}
+              aria-label={t('Toggle navigation')}
+            >
+              ☰
+            </button>
+          </div>
+          <PlatformLinks className="header-package-links" role="group" aria-label={t('Platform links')}>
+            <PlatformLink platform="github" href={repositoryUrl} aria-label="GitHub" title="GitHub" />
+            <PlatformLink platform="npm" href={npmPackageUrl} aria-label="npm" title="npm" />
+          </PlatformLinks>
+        </header>
+        <nav className="docs-section-nav" aria-label={t('Documentation sections')}>
+          {sections.map(({ id, label }) => (
+            <a
+              key={id}
+              href={`#/${id}`}
+              aria-current={page === id ? 'page' : activeSection === id ? 'location' : undefined}
+            >{t(label)}</a>
+          ))}
+        </nav>
+      </div>
       <aside
         ref={sidebar}
         id="docs-sidebar"
@@ -306,18 +310,23 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
         id="main-content"
         tabIndex={-1}
         ref={main}
+        onClickCapture={(event) => {
+          if (page !== 'overview' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = (event.target as Element).closest<HTMLAnchorElement>('.gallery-link');
+          if (link) galleryPosition.current = { scroll: window.scrollY, href: link.hash };
+        }}
         className={
           page === 'overview' ? 'docs-main overview' : 'docs-main detail'
         }
       >
-        <div className="breadcrumb">
+        {page !== 'overview' && <div className="breadcrumb">
           <span>{t(current.group)}</span>
           <span aria-hidden="true">/</span>
           <strong>{t(current.title)}</strong>
-        </div>
+        </div>}
         <div key={page} className="route-content">
           {page === 'overview' ? (
-            <Overview />
+            <ComponentGallery filters={filters} onFilters={setFilters} />
           ) : (
             <>
               <header className="page-heading">
@@ -328,6 +337,8 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
               </header>
               {component ? (
                 <ComponentPage key={page} id={page as ComponentId} />
+              ) : page === 'patterns' ? (
+                <Patterns />
               ) : page === 'colors' ? (
                 <Colors theme={theme} />
               ) : page === 'typography' ? (

@@ -6,6 +6,21 @@ import { previewTranslations } from './preview-translations';
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  'Inputs': ['입력', '入力', '输入'],
+  'Documentation UI': ['문서 UI', 'ドキュメント UI', '文档界面'],
+  'Documentation sections': ['문서 섹션', 'ドキュメントのセクション', '文档分区'],
+  'Design tokens': ['디자인 토큰', 'デザイントークン', '设计令牌'],
+  'Search components': ['컴포넌트 검색', 'コンポーネントを検索', '搜索组件'],
+  'Component categories': ['컴포넌트 분류', 'コンポーネントの分類', '组件分类'],
+  'No matching components.': ['일치하는 컴포넌트가 없습니다.', '一致するコンポーネントはありません。', '找不到匹配的组件。'],
+  '{count} components': ['컴포넌트 {count}개', 'コンポーネント {count} 件', '{count} 个组件'],
+  'See how components work together in practical examples.': ['실제 예제에서 컴포넌트를 함께 사용하는 방법을 살펴보세요.', '実践的な例でコンポーネントの組み合わせ方を確認できます。', '通过实际示例了解如何组合组件。'],
+  'Date': ['날짜', '日付', '日期'],
+  'Date interval': ['날짜 범위', '日付範囲', '日期范围'],
+  'Toggle': ['전환', '切り替え', '切换'],
+  'Overlays': ['오버레이', 'オーバーレイ', '浮层'],
+  'All': ['전체', 'すべて', '全部'],
+
   "Open filters": ["필터 열기","フィルターを開く","打开筛选器"],
   "Filters": ["필터","フィルター","筛选器"],
   "Search products": ["제품 검색","商品を検索","搜索商品"],

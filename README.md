@@ -6,7 +6,7 @@ Oddmash UI is the shared interface foundation for Oddmash products. It gives sma
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/playground-dark.png">
-  <img alt="Oddmash UI documentation with its patterns and component index" src="docs/assets/playground.png">
+  <img alt="Oddmash UI documentation showing the component gallery" src="docs/assets/playground.png">
 </picture>
 
 ## What it provides

@@ -6,7 +6,7 @@ Oddmash UI 是 Oddmash 产品共享的界面基础。它为小型 React 开发�
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/playground-dark.png">
-  <img alt="展示模式和组件目录的 Oddmash UI 文档" src="../assets/playground.png">
+  <img alt="展示组件库的 Oddmash UI 文档" src="../assets/playground.png">
 </picture>
 
 ## 提供什么

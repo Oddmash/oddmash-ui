@@ -6,7 +6,7 @@ Oddmash UI は、Oddmash 製品で共有するインターフェース基盤で�
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/playground-dark.png">
-  <img alt="パターンとコンポーネント一覧を表示する Oddmash UI ドキュメント" src="../assets/playground.png">
+  <img alt="コンポーネントギャラリーを表示する Oddmash UI ドキュメント" src="../assets/playground.png">
 </picture>
 
 ## 提供するもの

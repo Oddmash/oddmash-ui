@@ -6,7 +6,7 @@ Oddmash UI는 Oddmash 제품이 함께 사용하는 인터페이스 기반입니
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/playground-dark.png">
-  <img alt="제품 패턴과 컴포넌트 목록이 보이는 Oddmash UI 문서" src="../assets/playground.png">
+  <img alt="컴포넌트 갤러리가 보이는 Oddmash UI 문서" src="../assets/playground.png">
 </picture>
 
 ## 무엇을 제공하나요?
