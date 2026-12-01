@@ -4,7 +4,7 @@ import { guidePages, renderGuide } from './render-guide.mjs';
 const source = new URL('../docs/', import.meta.url);
 const site = new URL('../docs-dist/', import.meta.url);
 const siteDocs = new URL('docs/', site);
-const publicDocs = new URL('https://oddmash.github.io/oddmash-mobile/docs/');
+const publicDocs = new URL('https://oddmash.github.io/oddmash-ui/mobile/docs/');
 const entries = [
   ['Alpha usage and limitations', 'alpha.md'],
   ['Alpha verification', 'alpha-verification.md'],
@@ -32,11 +32,11 @@ await Promise.all(guidePages.map(async ([slug]) => {
 }));
 
 const index = [
-  '# Oddmash Mobile',
+  '# Oddmash UI Mobile interactions',
   '',
   '> Experimental React components for Bottom Sheet, Adaptive Dialog, Swipe Action, Pull to Refresh, Action Sheet and Bottom Navigation.',
   '',
-  'Package: `@oddmash/mobile-interactions`',
+  'Package: `@oddmash/ui`',
   '',
   ...entries.map(([title, path]) => `- [${title}](${new URL(path, publicDocs)})`),
   '',

@@ -17,6 +17,7 @@ Oddmash UI 是 Oddmash 产品共享的界面基础。它为小型 React 开发�
 - 包含实时示例、API 指南、无障碍说明和令牌浏览器的文档站点
 - 在由组件组合而成的开发者工具界面中查看焦点、按键和点击事件的 Interaction Lab
 - 链接卡片、代码示例、网站导航、已渲染 Markdown、平台及图标链接、复制反馈、通知管理、语言选择、滚动方向页眉和分组搜索组件及静态 HTML 类契约
+- 同一 UI 包源码中的实验性移动交互：Bottom Sheet、Adaptive Dialog、Swipe Action、Pull to Refresh、Action Sheet 和 Bottom Navigation
 
 ## 适合谁
 

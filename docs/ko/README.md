@@ -17,6 +17,7 @@ Oddmash UI는 Oddmash 제품이 함께 사용하는 인터페이스 기반입니
 - 실시간 예제, API 안내, 접근성 설명, 토큰 탐색기를 갖춘 문서 사이트
 - 컴포넌트를 조합한 개발자 도구 UI에서 포커스, 키 입력, 클릭을 직접 확인할 수 있는 Interaction Lab
 - 링크 카드, 코드 예제, 사이트 탐색, 렌더링된 Markdown, 플랫폼·아이콘 링크, 복사 피드백, 알림 관리, 언어 선택, 스크롤 방향 헤더, 그룹 검색 구성 요소 및 정적 HTML 클래스 계약
+- 동일한 UI 패키지 소스에 포함된 실험적 모바일 인터랙션: Bottom Sheet, Adaptive Dialog, Swipe Action, Pull to Refresh, Action Sheet, Bottom Navigation
 
 ## 누구를 위한 시스템인가요?
 

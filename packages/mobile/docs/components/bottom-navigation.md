@@ -3,8 +3,8 @@
 Use Bottom Navigation for a small set of primary destinations. It renders an accessible navigation landmark and ordinary links. The host router or page owns location and supplies the active item.
 
 ```tsx
-import { BottomNavigation } from '@oddmash/mobile-interactions/bottom-navigation';
-import '@oddmash/mobile-interactions/styles.css';
+import { BottomNavigation } from '@oddmash/ui/bottom-navigation';
+import '@oddmash/ui/styles.css';
 
 export const AppNavigation = ({ current }: { current: string }) => (
   <BottomNavigation

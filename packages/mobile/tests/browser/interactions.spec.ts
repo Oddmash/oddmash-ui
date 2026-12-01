@@ -307,7 +307,7 @@ test('each preview demo includes its usage inputs and runnable component example
     const example = disclosure.locator('..').locator('pre');
     await expect(example).toBeVisible();
     await expect(example).toContainText(`<${component}`);
-    await expect(example).toContainText('@oddmash/mobile-interactions/');
+    await expect(example).toContainText('@oddmash/ui/');
   }
 });
 

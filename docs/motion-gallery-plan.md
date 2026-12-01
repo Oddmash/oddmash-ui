@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-Extend the existing Interaction Lab into an interactive, searchable catalog of motion recipes. Keep the existing `@oddmash/ui` package and component documentation stable. The gallery is a documentation feature, not a mandatory animation dependency. Mobile interactions remain independently installable as `@oddmash/mobile-interactions` after the workspace consolidation in #183.
+Extend the existing Interaction Lab into an interactive, searchable catalog of motion recipes. Keep the existing `@oddmash/ui` package and component documentation stable. The gallery is a documentation feature, not a mandatory animation dependency. Mobile interactions are now exposed through `@oddmash/ui` (#229), superseding the standalone package plan in #183.
 
 ## Experience
 
