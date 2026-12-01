@@ -2,6 +2,12 @@ import { defineConfig } from 'tsup';
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
+    'bottom-sheet': 'packages/mobile/src/bottom-sheet.tsx',
+    'adaptive-dialog': 'packages/mobile/src/adaptive-dialog.tsx',
+    'swipe-action': 'packages/mobile/src/swipe-action.tsx',
+    'pull-to-refresh': 'packages/mobile/src/pull-to-refresh.tsx',
+    'action-sheet': 'packages/mobile/src/action-sheet.tsx',
+    'bottom-navigation': 'packages/mobile/src/bottom-navigation.tsx',
     button: 'src/button.tsx',
     input: 'src/input.tsx',
     slider: 'src/slider.tsx',
