@@ -36,3 +36,14 @@
 .mobile-showcase-swipe .om-swipe { grid-template-columns: minmax(0, 1fr); grid-template-areas: "track" "trigger"; }
 .mobile-showcase-stage dialog { color: var(--om-semantic-color-text); background: var(--om-semantic-color-surface); }
 .mobile-showcase-stage dialog label { display: grid; gap: var(--om-semantic-space-xs); }
+
+.mobile-showcase-stage .om-swipe > button,
+.mobile-showcase-stage .om-refresh > button,
+.mobile-showcase-stage .om-overlay-header > button {
+  appearance: none;
+  color: var(--om-semantic-color-text);
+  background: var(--om-semantic-color-surface);
+  border: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
+  border-radius: var(--om-semantic-radius-md);
+  padding-inline: var(--om-semantic-space-sm);
+}
