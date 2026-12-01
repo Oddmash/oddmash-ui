@@ -13,7 +13,7 @@ const Controls = () => {
   const [refreshRequests, setRefreshRequests] = useState(0);
   const resolveRefresh = useRef<(() => void) | null>(null);
   const navItems = [{ id: 'one', label: 'One', href: '#one' }];
-  return <> 
+  return <>
     <BottomNavigation label="Standalone navigation" items={navItems} activeId="one" />
     <section data-om-motion="none"><BottomNavigation label="Motion-free navigation" items={navItems} /></section>
     <button type="button" onClick={() => setOpen(true)}>Open compact sheet</button>
