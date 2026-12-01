@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { chooseDocsTheme } from './docs-test-helpers';
 import AxeBuilder from '@axe-core/playwright';
 import { pages } from '../../demo/content';
+import { tokens } from '../../src/generated/tokens';
 import { packageVersion, packageMinorVersion } from '../../demo/package-links';
 import { tabToAllControls } from './keyboard';
 
@@ -173,7 +174,12 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
       .evaluate((swatch) => getComputedStyle(swatch).backgroundColor),
   );
   await page.getByRole('textbox', { name: 'Filter tokens' }).fill('motion');
-  await expect(page.locator('tbody tr')).toHaveCount(2);
+  const motionTokens = Object.entries(tokens).filter(([name]) => name.startsWith('motion.'));
+  const motionRows = tokenTable.getByRole('rowgroup').last().getByRole('row');
+  await expect(motionRows).toHaveCount(motionTokens.length);
+  for (const [, token] of motionTokens) {
+    await expect(tokenTable.getByText(token.slice(4, -1), { exact: true })).toBeVisible();
+  }
   await page.reload();
   await expect(page.locator('#page-title')).toHaveText('Tokens');
   await page.setViewportSize({ width: 375, height: 812 });

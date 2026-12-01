@@ -1,10 +1,62 @@
 import { documentationNavigationTranslations } from './docs-navigation-translations';
 import { notificationTranslations } from './notification-translations';
+import { recipeTranslations } from './motion-gallery/translations';
 import { previewTranslations } from './preview-translations';
 
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  'Control density': ['컨트롤 밀도', 'コントロールの密度', '控件密度'],
+  'Set data-om-density on a section. Use default inside a nested section to restore normal control sizing.': ['섹션에 data-om-density를 설정하세요. 하위 섹션에서 default를 사용하면 기본 크기로 돌아갑니다.', 'セクションに data-om-density を設定します。入れ子のセクションで default を使うと標準のサイズに戻ります。', '在区块上设置 data-om-density。在嵌套区块中使用 default 可恢复标准尺寸。'],
+  'For controls in a portal, set density and theme on the portal container.': ['포털에 있는 컨트롤은 포털 컨테이너에 밀도와 테마를 설정하세요.', 'ポータル内のコントロールでは、ポータルコンテナに密度とテーマを設定します。', '对于门户中的控件，请在门户容器上设置密度和主题。'],
+  'Compact workspace': ['촘촘한 작업 공간', 'コンパクトな作業領域', '紧凑工作区'],
+  'Touch task queue': ['터치용 작업 목록', 'タッチ向けタスク一覧', '触控任务队列'],
+  ...recipeTranslations,
+  'Mobile interactions': ['모바일 인터랙션', 'モバイルインタラクション', '移动端交互'],
+  'Try the Mobile workspace examples and read the component guides.': ['Mobile 워크스페이스의 예제를 실행하고 컴포넌트 사용법을 살펴보세요.', 'Mobile ワークスペースの例を試し、コンポーネントガイドを確認できます。', '体验 Mobile 工作区中的示例，并查阅组件指南。'],
+  'Experimental alpha': ['실험적 알파', '実験的アルファ', '实验性 Alpha'],
+  'Try all six Mobile examples': ['Mobile 예제 6개 실행하기', 'Mobile の例を6つ試す', '体验全部六个 Mobile 示例'],
+  'Component guides': ['컴포넌트 가이드', 'コンポーネントガイド', '组件指南'],
+  'Support and limitations': ['지원 범위 및 제한 사항', 'サポート範囲と制限事項', '支持范围和限制'],
+  'Device verification': ['실기기 검증', '実機検証', '真机验证'],
+  'Transition duration': ['전환 시간', '切り替え時間', '过渡时长'],
+  'The switch updates immediately. Reduced motion removes the transition.': ['스위치 상태는 즉시 바뀝니다. 모션 줄이기에서는 전환 효과를 생략합니다.', 'スイッチの状態はすぐに切り替わります。動きを減らす設定ではアニメーションを省略します。', '开关状态立即更新。减少动态效果时会取消过渡。'],
+  'Show a reversible spring-like transition on a native checkbox switch.': ['기본 체크박스 스위치에 방향 전환이 가능한 스프링 효과를 표시합니다.', 'ネイティブのチェックボックス型スイッチに、反転できるばねのような動きを付けます。', '为原生复选框开关添加可反向的弹簧式过渡。'],
+  'Spring switch': ['스프링 스위치', 'スプリングスイッチ', '弹簧动效开关'],
+  'Sample history cleared': ['예시 기록을 지웠습니다', 'サンプル履歴を消去しました', '示例记录已清除'],
+  'Confirm clear': ['지우기 확인', '消去を確定', '确认清除'],
+  'Clear without holding': ['길게 누르지 않고 지우기', '長押しせずに消去', '无需长按即可清除'],
+  'Hold to clear': ['길게 눌러 지우기', '長押しして消去', '长按清除'],
+  'Hold duration': ['길게 누르는 시간', '長押しの時間', '长按时长'],
+  'Use the confirmation button instead of holding. Releasing early or leaving the control cancels the hold.': ['길게 누르기 대신 확인 버튼을 사용할 수 있습니다. 일찍 떼거나 컨트롤을 벗어나면 취소됩니다.', '長押しの代わりに確認ボタンを使えます。途中で離したりボタンの外に出たりすると長押しを中止します。', '也可使用确认按钮。提前松开或移出控件会取消长按。'],
+  'Require a deliberate hold before clearing a sample history.': ['예시 기록을 지우기 전에 일정 시간 버튼을 누르게 합니다.', 'サンプル履歴を消去する前にボタンの長押しを求めます。', '清除示例记录前需要持续按住按钮。'],
+  'Hold to confirm': ['길게 눌러 확인', '長押しで確認', '长按确认'],
+  'Could not copy. Try again.': ['복사하지 못했습니다. 다시 시도해 주세요.', 'コピーできませんでした。もう一度お試しください。', '复制失败，请重试。'],
+  'Path copied': ['경로를 복사했습니다', 'パスをコピーしました', '路径已复制'],
+  'Copy path': ['경로 복사', 'パスをコピー', '复制路径'],
+  'Confirmation duration': ['확인 메시지 표시 시간', '確認メッセージの表示時間', '确认提示时长'],
+  'A persistent live region announces the result. The button keeps focus.': ['항상 존재하는 라이브 영역에서 결과를 읽어 줍니다. 포커스는 버튼에 유지됩니다.', '常設のライブ領域が結果を読み上げ、フォーカスはボタンに残ります。', '持续存在的实时区域会播报结果，焦点保留在按钮上。'],
+  'Acknowledge a copied value, and let the user retry if clipboard access fails.': ['복사 결과를 알리고 클립보드 접근 실패 시 다시 시도할 수 있게 합니다.', 'コピー結果を伝え、クリップボードへのアクセスに失敗したときは再試行できます。', '显示复制结果，并允许用户在剪贴板访问失败时重试。'],
+  'Copy confirmation': ['복사 확인', 'コピー結果の通知', '复制确认'],
+  'Source copied': ['소스를 복사했습니다', 'ソースをコピーしました', '源代码已复制'],
+  'Copy source': ['소스 복사', 'ソースをコピー', '复制源代码'],
+  'Interactive preview': ['인터랙티브 미리보기', 'インタラクティブプレビュー', '交互预览'],
+  'Source unavailable. Reload to try again.': ['소스를 불러오지 못했습니다. 새로고침해 다시 시도하세요.', 'ソースを取得できません。再読み込みしてお試しください。', '无法加载源代码。请刷新后重试。'],
+  'Loading preview': ['미리보기 불러오는 중', 'プレビューを読み込み中', '正在载入预览'],
+  'Preview unavailable. Reload or choose another recipe.': ['미리보기를 불러오지 못했습니다. 새로고침하거나 다른 예제를 선택하세요.', 'プレビューを読み込めませんでした。再読み込みするか、別の操作例を選んでください。', '无法加载预览。请刷新页面或选择其他示例。'],
+  'Run this recipe in your project': ['프로젝트에서 이 예제 실행하기', 'プロジェクトでこの操作例を実行する', '在您的项目中运行此示例'],
+  'The swipe recipe also needs the Mobile workspace alpha. Build and pack it in a checkout of Oddmash UI, then install the resulting tarball in your project.': ['스와이프 예제에는 Mobile 워크스페이스 알파도 필요합니다. Oddmash UI 체크아웃에서 빌드 및 패킹한 뒤 생성된 tarball을 프로젝트에 설치하세요.', 'スワイプの操作例には Mobile ワークスペースのアルファ版も必要です。Oddmash UI のチェックアウトでビルドしてパッケージ化し、生成された tarball をプロジェクトにインストールしてください。', '滑动示例还需要 Mobile 工作区的 Alpha 版本。请在 Oddmash UI 的检出目录中构建并打包，再将生成的 tarball 安装到项目中。'],
+  'Enter a value from {min} to {max} {unit} in increments of {step}.': ['{min}~{max} {unit} 범위에서 {step} 단위로 값을 입력하세요.', '{min}〜{max} {unit} の範囲で {step} 刻みの値を入力してください。', '请输入 {min} 到 {max} {unit} 之间的值，步长为 {step}。'],
+  'Select a recipe to open its preview and source code.': ['예제를 선택하면 미리보기와 소스 코드를 볼 수 있습니다.', '操作例を選ぶとプレビューとソースコードが表示されます。', '请选择一个示例以打开预览和源代码。'],
+  'In a Vite React TypeScript project, install the dependencies and save the source files below next to src/main.tsx.': ['Vite React TypeScript 프로젝트에서 의존성을 설치하고 아래 소스 파일을 src/main.tsx와 같은 디렉터리에 저장하세요.', 'Vite の React TypeScript プロジェクトで依存関係をインストールし、以下のソースファイルを src/main.tsx と同じディレクトリに保存してください。', '在 Vite React TypeScript 项目中安装依赖，并将下方源文件保存到 src/main.tsx 所在目录。'],
+  'Replace src/main.tsx with this entry point, then run npm run dev. The sample uses the default parameter and keeps the English labels.': ['이 코드로 src/main.tsx를 교체한 다음 npm run dev를 실행하세요. 예제는 기본 매개변수와 영어 레이블을 사용합니다.', 'このコードで src/main.tsx を置き換え、npm run dev を実行してください。サンプルでは既定のパラメーターと英語のラベルを使用します。', '用以下代码替换 src/main.tsx，然后运行 npm run dev。此示例使用默认参数和英文标签。'],
+  'Micro-interactions': ['마이크로 인터랙션', 'マイクロインタラクション', '微交互'],
+  'No matching recipes': ['일치하는 예제가 없습니다', '該当する操作例がありません', '没有匹配的示例'],
+  'All categories': ['전체 분류', 'すべての分類', '全部分类'],
+  'Recipe category': ['예제 분류', '操作例の分類', '示例分类'],
+  'Find a recipe': ['예제 검색', '操作例を検索', '搜索示例'],
+  'Explore interaction recipes and copy the same source used in the preview.': ['인터랙션 예제를 살펴보고 미리보기와 동일한 소스를 복사하세요.', '操作例を試して、プレビューと同じソースをコピーできます。', '体验交互示例，并复制预览所用的源代码。'],
+  'Motion Gallery': ['모션 갤러리', 'モーションギャラリー', '动效示例库'],
   Close: ['닫기', '閉じる', '关闭'],
   Unavailable: ['사용할 수 없음', '利用不可', '不可用'],
   'Use soft corners': ['부드러운 모서리 적용하기', '丸みのある角を使う', '使用柔和圆角'],
@@ -740,11 +792,11 @@ export const translations: Record<string, Translation> = {
     '同じページ内でパネルを切り替えます。',
     '在同一页面切换面板。',
   ],
-  'Switch between related views, not different destinations. Use links for site navigation. Keep tab names short and distinct.':
+  'Use tabs for related views and links for site navigation. Keep tab names short and distinct. Set indicatorMotion="slide" on TabsList to opt into the moving indicator.':
     [
-      '관련 화면 간 전환에 사용하고 탭 이름은 짧게 유지하세요.',
-      '関連するビューに使用し、タブ名は短くします。',
-      '用于切换相关视图，并保持标签简短。',
+      '관련 화면을 전환할 때는 탭을, 사이트 내 이동에는 링크를 쓰세요. 탭 이름은 짧고 명확하게 지으세요. 움직이는 표시선을 사용하려면 TabsList에 indicatorMotion="slide"를 설정하세요.',
+      '関連するビューの切り替えにはタブ、サイト内の移動にはリンクを使います。タブ名は短く明確にします。動くインジケーターを使うには、TabsList に indicatorMotion="slide" を設定します。',
+      '使用标签页切换相关视图，使用链接进行站点导航。请给标签页取简短明确的名称。要启用滑动指示条，请在 TabsList 上设置 indicatorMotion="slide"。',
     ],
   'Label TabsList. Arrow keys move between enabled tabs; Home and End jump to the edges. Radix manages selection, focus, and panel relationships.':
     [

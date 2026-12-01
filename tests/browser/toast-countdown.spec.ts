@@ -2,6 +2,41 @@ import { expect, test, type Locator } from '@playwright/test';
 
 const remaining = (card: Locator) => card.evaluate(element => Number((element as HTMLElement).style.getPropertyValue('--om-toast-remaining')));
 
+type LayoutTrace = Window & { toastLayoutPasses?: string[][] };
+
+test('the toast stack measures each open card before writing its layout', async ({ page }) => {
+  await page.addInitScript(() => {
+    const completed: string[][] = [];
+    (window as LayoutTrace).toastLayoutPasses = completed;
+    let pass: string[] = [];
+    const offsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')!;
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      ...offsetHeight,
+      get(this: HTMLElement) {
+        if (this.classList.contains('om-toast')) pass.push('read');
+        return offsetHeight.get!.call(this);
+      },
+    });
+    const setProperty = CSSStyleDeclaration.prototype.setProperty;
+    CSSStyleDeclaration.prototype.setProperty = function (name, value, priority) {
+      if (name === '--om-toast-offset') pass.push('write');
+      if (name === '--om-toast-stack-height') {
+        completed.push(pass);
+        pass = [];
+      }
+      setProperty.call(this, name, value, priority);
+    };
+  });
+
+  await page.goto('/#/toast-provider');
+  await page.getByRole('button', { name: 'Show saved notification' }).click();
+  await page.getByRole('button', { name: 'Show error notification' }).click();
+
+  await expect.poll(() => page.evaluate(() => (window as LayoutTrace).toastLayoutPasses?.some(
+    pass => pass.join(' ') === 'read read write write',
+  ))).toBe(true);
+});
+
 test('managed toast countdown follows expiry and freezes on hover or keyboard focus', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#/toast-provider');

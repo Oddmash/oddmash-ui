@@ -1,3 +1,4 @@
+@use 'motion-preference' as motion;
 @use 'generated/tokens.css';
 @use 'scrollbar-gutter';
 @use 'additional-components';
@@ -5,10 +6,13 @@
 @use 'link-controls';
 @use 'docs-navigation';
 @use 'clipboard-button';
+@use 'progress-motion';
 @use 'toggle-group';
 @use 'date-picker';
 @use 'tooltip';
 @use 'radius-profile';
+@use 'appearance-profile';
+@use 'tabs-indicator';
 
 .om-button,
 .om-input,
@@ -29,7 +33,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding: var(--om-semantic-space-xs) var(--om-semantic-space-md);
   border: var(--om-semantic-border-width) var(--om-semantic-border-style)
     var(--om-semantic-color-border);
@@ -37,10 +41,13 @@
   font-weight: var(--om-semantic-font-weight);
   cursor: pointer;
   gap: var(--om-semantic-space-sm);
-  transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-    opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease);
+  @include motion.enabled {
+    transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+      box-shadow var(--om-semantic-motion-press-duration) var(--om-semantic-motion-press-ease);
+  }
   &:disabled {
     opacity: var(--om-semantic-number-opacity-0-5);
     cursor: not-allowed;
@@ -73,7 +80,7 @@
   font-size: var(--om-semantic-font-small);
 }
 .om-input {
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   width: 100%;
   min-width: 0;
   border: var(--om-semantic-border-width) var(--om-semantic-border-style)
@@ -251,6 +258,16 @@
     outline-offset: calc(-1 * var(--om-semantic-dimension-px-3));
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.om-button, .om-tabs-trigger, .om-toggle-group-item, .om-checkbox):active:not(
+    :disabled, [aria-disabled='true'], [data-om-motion='none'], [data-om-motion='none'] *
+  ) {
+    box-shadow: inset
+      0 var(--om-semantic-motion-press-distance, var(--om-semantic-dimension-px-1))
+      0 var(--om-semantic-color-border);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .om-button,
   .om-tabs-trigger {
@@ -270,11 +287,24 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .om-dialog-overlay[data-state='open'] {
-    animation: om-overlay-in var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+    @include motion.enabled {
+      animation: om-overlay-in
+        var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
+        var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    }
   }
 
   .om-dialog-content[data-state='open'] {
-    animation: om-enter var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+    @include motion.enabled {
+      animation: om-dialog-reveal
+        var(--om-semantic-motion-reveal-duration, var(--om-semantic-motion-duration))
+        var(--om-semantic-motion-reveal-ease, var(--om-semantic-motion-ease)) both;
+    }
+  }
+
+  @keyframes om-dialog-reveal {
+    from { translate: 0 var(--om-semantic-motion-reveal-distance, var(--om-semantic-dimension-px-5)); }
+    to { translate: 0 0; }
   }
 
   @keyframes om-overlay-in {
@@ -287,7 +317,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   accent-color: var(--om-semantic-color-action);
   cursor: pointer;
   margin: 0;
@@ -356,7 +386,4 @@
 .om-textarea:not(:disabled):not([aria-invalid='true']):not(:user-invalid):hover,
 .om-select-dropdown-trigger:not(:disabled):not([aria-invalid='true']):not(:user-invalid):hover {
   border-color: var(--om-semantic-color-muted);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .om-button:active:not(:disabled) { transform: translateY(var(--om-semantic-dimension-px-1)); }
 }
