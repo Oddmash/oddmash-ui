@@ -13,6 +13,7 @@
 | `disabled` | 布尔值，`false` | 禁用按钮并取消正在进行的手势。 |
 | `threshold` | 数字，`64` | 触发所需的拖动距离，单位为 CSS 像素。请使用正数。 |
 | `label` | 字符串，`'Refresh'` | 刷新按钮的名称。 |
+| `labels` | 可选对象 | `pull`, `release`, `refreshing`, `success`, `error`. 为下拉说明、松开提示、刷新中、成功和失败消息提供文本。默认值为英语。 |
 
 ## 请求失败后的恢复
 

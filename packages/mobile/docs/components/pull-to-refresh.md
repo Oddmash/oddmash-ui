@@ -24,6 +24,7 @@ import '@oddmash/ui/styles.css';
 | `disabled` | Boolean, `false` | Disable the button and cancel a pending gesture. |
 | `threshold` | Number, `64` | Pull distance in CSS pixels. Use a positive value. |
 | `label` | String, `'Refresh'` | Label for the refresh button. |
+| `labels` | Optional object | `pull`, `release`, `refreshing`, `success`, `error`. Text for the pull instruction, release prompt, and refreshing, success, and error messages. Locale strings default to English. |
 
 ## Recovery
 
