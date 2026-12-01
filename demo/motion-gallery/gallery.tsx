@@ -157,7 +157,7 @@ const GalleryIndexPreview = ({ recipe, activated }: { recipe: Recipe; activated:
     return () => observer.disconnect();
   }, []);
   const Preview = previews[recipe.id];
-  return <div ref={element} className="gallery-index-preview" data-recipe-preview={recipe.id} tabIndex={ready ? -1 : 0} aria-label={t(recipe.title)} onFocus={() => setVisible(true)}>
+  return <div ref={element} className="gallery-index-preview" data-recipe-preview={recipe.id} tabIndex={ready ? -1 : 0} role="group" aria-label={t(recipe.title)} onFocus={() => setVisible(true)}>
     {(visible || activated) && <PreviewBoundary message={t('Preview unavailable. Reload or choose another recipe.')}>
       <Suspense fallback={<p role="status">{t('Loading preview')}</p>}>
         <PreviewReady onReady={onReady}><Preview value={recipe.parameter.initial} t={t} /></PreviewReady>
