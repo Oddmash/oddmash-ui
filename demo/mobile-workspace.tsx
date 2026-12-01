@@ -1,9 +1,10 @@
 import { Button, Input } from '@oddmash/ui';
-import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { BottomSheet, AdaptiveDialog, SwipeAction, PullToRefresh, ActionSheet, BottomNavigation } from '../packages/mobile/src';
 import '@oddmash/mobile-interactions/styles.css';
 import { useLocale } from './locale';
 import guideLocales from '../packages/mobile/guide-locales/navigation.json';
+import galleryTokens from './motion-gallery/gallery-tokens.json';
 import './mobile-showcase.scss';
 
 const components = [
@@ -45,7 +46,7 @@ export const MobileWorkspace = () => {
   }));
 
   return (
-    <section aria-labelledby="mobile-guides" className="mobile-showcase">
+    <section aria-labelledby="mobile-guides" className="mobile-showcase" style={{ '--showcase-min': galleryTokens.previewMinimum, '--mobile-showcase-column-min': galleryTokens.mobileColumnMinimum } as CSSProperties}>
       <p><code>@oddmash/mobile-interactions</code> · {t('Experimental alpha')}</p>
       <p><a href="./mobile/#components">{t('Try all six Mobile examples')}</a></p>
       <h2 id="mobile-guides">{t('Component guides')}</h2>

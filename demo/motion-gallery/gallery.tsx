@@ -1,5 +1,5 @@
 import { Button, Input, Select } from '@oddmash/ui';
-import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { packageVersion } from '../package-links';
 import { useLocale } from '../locale';
 import { recipeDocumentPath, recipes, recipeSourceFiles, type Recipe } from './catalog';
@@ -129,10 +129,23 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   );
 }
 
-const GalleryIndexPreview = ({ recipe }: { recipe: Recipe }) => {
+const PreviewReady = ({ onReady, children }: { onReady: () => void; children: ReactNode }) => {
+  useLayoutEffect(onReady, [onReady]);
+  return <>{children}</>;
+};
+
+const GalleryIndexPreview = ({ recipe, activated }: { recipe: Recipe; activated: boolean }) => {
   const { t } = useLocale();
   const element = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { if (activated) setVisible(true); }, [activated]);
+  const onReady = useCallback(() => {
+    setReady(true);
+    if (document.activeElement === element.current) {
+      element.current?.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href], select, textarea, [tabindex="0"]')?.focus();
+    }
+  }, []);
   useEffect(() => {
     const node = element.current;
     if (!node) return;
@@ -144,10 +157,10 @@ const GalleryIndexPreview = ({ recipe }: { recipe: Recipe }) => {
     return () => observer.disconnect();
   }, []);
   const Preview = previews[recipe.id];
-  return <div ref={element} className="gallery-index-preview" data-recipe-preview={recipe.id}>
-    {visible && <PreviewBoundary message={t('Preview unavailable. Reload or choose another recipe.')}>
+  return <div ref={element} className="gallery-index-preview" data-recipe-preview={recipe.id} tabIndex={ready ? -1 : 0} aria-label={t(recipe.title)} onFocus={() => setVisible(true)}>
+    {(visible || activated) && <PreviewBoundary message={t('Preview unavailable. Reload or choose another recipe.')}>
       <Suspense fallback={<p role="status">{t('Loading preview')}</p>}>
-        <Preview value={recipe.parameter.initial} t={t} />
+        <PreviewReady onReady={onReady}><Preview value={recipe.parameter.initial} t={t} /></PreviewReady>
       </Suspense>
     </PreviewBoundary>}
   </div>;
@@ -161,6 +174,7 @@ export function MotionGallery() {
   const { t } = useLocale();
   const [selected, setSelected] = useState(readRecipe);
   const [query, setQuery] = useState('');
+  const [focusedRecipe, setFocusedRecipe] = useState('');
   const [category, setCategory] = useState('');
   useEffect(() => {
     const onHash = () => setSelected(readRecipe());
@@ -175,7 +189,7 @@ export function MotionGallery() {
   ));
 
   return (
-    <div className="motion-gallery" style={{ '--gallery-column-min': galleryTokens.columnMinimum } as CSSProperties}>
+    <div className="motion-gallery" style={{ '--gallery-column-min': galleryTokens.columnMinimum, '--showcase-min': galleryTokens.previewMinimum } as CSSProperties}>
       <div className="gallery-controls">
         <label>
           {t('Find a recipe')}
@@ -190,12 +204,12 @@ export function MotionGallery() {
       </div>
       <ul className="gallery-list">
         {filtered.map(recipe => (
-          <li key={recipe.id}>
+          <li key={recipe.id} onFocusCapture={() => setFocusedRecipe(recipe.id)}>
             <a href={`#/motion-gallery/${recipe.id}`} aria-current={selected?.id === recipe.id ? 'location' : undefined}>
               {t(recipe.title)}
             </a>
             <p>{t(recipe.description)}</p>
-            {!selected && <GalleryIndexPreview recipe={recipe} />}
+            {!selected && <GalleryIndexPreview recipe={recipe} activated={focusedRecipe === recipe.id} />}
           </li>
         ))}
       </ul>

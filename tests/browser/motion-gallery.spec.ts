@@ -242,3 +242,21 @@ test('gallery index renders interactive previews without opening a recipe', asyn
   await expect(page).toHaveURL(/#\/motion-gallery$/);
   await expect(page.locator('[data-recipe-preview]')).toHaveCount(recipes.length);
 });
+
+test('keyboard focus loads a preview before moving to the next recipe', async ({ page }) => {
+  await page.addInitScript(() => {
+    class OffscreenObserver {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    Object.defineProperty(window, 'IntersectionObserver', { value: OffscreenObserver });
+  });
+  await page.setViewportSize({ width: 390, height: 360 });
+  await page.goto('/#/motion-gallery');
+  const link = page.getByRole('link', { name: 'Spring switch' });
+  await link.focus();
+  const preview = page.locator('[data-recipe-preview="spring-switch"]');
+  await page.keyboard.press('Tab');
+  await expect(preview.getByRole('switch')).toBeFocused();
+});

@@ -13,7 +13,7 @@
   --om-nav-selected: var(--om-semantic-color-bg);
   --om-nav-selected-text: var(--om-semantic-color-text);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--mobile-showcase-column-min)), 1fr));
   border-block-start: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
   gap: 0 var(--om-semantic-space-lg);
 }
@@ -28,7 +28,7 @@
   place-content: center;
   justify-items: center;
   gap: var(--om-semantic-space-sm);
-  min-block-size: 10rem;
+  min-block-size: var(--showcase-min);
   min-inline-size: 0;
 }
 .mobile-showcase-stage .om-bottom-nav,
