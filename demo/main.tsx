@@ -65,6 +65,25 @@ const writeGalleryVisit = (visit: GalleryVisit) => {
   window.history.replaceState({ ...window.history.state, componentGallery: visit }, '');
 };
 
+const galleryVisitKey = (id: string) => `om-docs-gallery-visit:${id}`;
+
+const readPersistedGalleryVisit = (visit = readGalleryVisit()): GalleryVisit | undefined => {
+  if (!visit?.id) return visit;
+  try {
+    const saved = sessionStorage.getItem(galleryVisitKey(visit.id));
+    const restored = saved ? JSON.parse(saved) as GalleryVisit : undefined;
+    if (restored?.id === visit.id) return restored;
+  } catch {}
+  return visit;
+};
+
+const persistGalleryVisit = (visit: GalleryVisit) => {
+  if (!visit.id) return;
+  try {
+    sessionStorage.setItem(galleryVisitKey(visit.id), JSON.stringify(visit));
+  } catch {}
+};
+
 const previewsPauseKey = 'om-docs-previews-paused';
 
 const readPreviewsPaused = () => {
@@ -81,15 +100,16 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const [themePreference, setThemePreference] = useState<ThemePreference>(readThemePreference);
   const [systemTheme, setSystemTheme] = useState(readSystemTheme);
   const theme = themePreference === 'system' ? systemTheme : themePreference;
-  const [filters, setFilters] = useState<GalleryFilters>(() => readGalleryVisit()?.filters ?? { query: '', category: 'all' });
+  const [filters, setFilters] = useState<GalleryFilters>(() => readPersistedGalleryVisit()?.filters ?? { query: '', category: 'all' });
   const [previewsPaused, setPreviewsPaused] = useState(readPreviewsPaused);
-  const [galleryPosition, setGalleryPosition] = useState<GalleryPosition>(() => readGalleryVisit() ?? { scroll: 0, href: '' });
+  const [galleryPosition, setGalleryPosition] = useState<GalleryPosition>(() => readPersistedGalleryVisit() ?? { scroll: 0, href: '' });
   const latestGalleryPosition = useRef(galleryPosition);
   const galleryVisits = useRef(new Map<string, GalleryVisit>());
   const trackGallery = (nextFilters: GalleryFilters, href = '') => {
     const visit = { id: readGalleryVisit()?.id, scroll: window.scrollY, href, filters: nextFilters };
     latestGalleryPosition.current = visit;
     if (visit.id) galleryVisits.current.set(visit.id, visit);
+    persistGalleryVisit(visit);
     return visit;
   };
   const rememberGallery = (href = '') => writeGalleryVisit(trackGallery(filters, href));
@@ -121,7 +141,9 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     if (page !== 'overview') return;
     const stored = readGalleryVisit();
     const id = stored?.id ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
-    const initialVisit = stored?.id ? stored : { ...galleryPosition, filters, id };
+    const initialVisit = stored?.id
+      ? (readPersistedGalleryVisit(stored) ?? stored)
+      : { ...galleryPosition, filters, id };
     if (!stored?.id) writeGalleryVisit(initialVisit);
 
     const trackScroll = () => {
@@ -130,6 +152,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       if (visit.scroll === window.scrollY) return;
       const updated = { ...visit, scroll: window.scrollY };
       galleryVisits.current.set(id, updated);
+      persistGalleryVisit(updated);
       latestGalleryPosition.current = updated;
     };
     window.addEventListener('scroll', trackScroll, { passive: true });
@@ -153,7 +176,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       if (next === 'overview') {
         const storedVisit = readGalleryVisit();
         const visit = storedVisit?.id
-          ? (galleryVisits.current.get(storedVisit.id) ?? storedVisit)
+          ? (galleryVisits.current.get(storedVisit.id) ?? readPersistedGalleryVisit(storedVisit))
           : storedVisit;
         if (visit) {
           latestGalleryPosition.current = visit;

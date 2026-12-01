@@ -89,6 +89,7 @@ test('back and forward restore each gallery visit separately', async ({ page }) 
   await search.fill('Table');
   await page.goBack();
   await expect(page).toHaveURL(/#\/switch$/);
+  await page.reload();
   await page.goForward();
   await expect(search).toHaveValue('Table');
   await expect(data).toHaveAttribute('aria-pressed', 'true');
@@ -112,6 +113,7 @@ test('a gallery visit remembers scrolling before using browser history', async (
 
   await page.goBack();
   await expect(page).toHaveURL(/#\/button$/);
+  await page.reload();
   await page.goForward();
   await expect(page).toHaveURL(/#\/overview$/);
   await expect.poll(scrollY).toBe(position);
