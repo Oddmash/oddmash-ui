@@ -24,6 +24,7 @@ import '@oddmash/ui/styles.css';
 | `dismissible` | Boolean, `true` | Allow close button, Escape, backdrop and eligible downward handle dismissal. |
 | `presentation` | `'sheet' \| 'dialog'`, `'sheet'` | Set a bottom sheet or centered modal explicitly. |
 | `returnFocusRef` | Optional element ref | Supply the trigger when the browser does not focus it on pointer activation. |
+| `labels` | Optional object | `close`, `resize`, `dismiss`. Accessible names for the header close button, multi-detent resize handle, and single-detent dismiss handle. Locale strings default to English. |
 
 ## Interaction and constraints
 

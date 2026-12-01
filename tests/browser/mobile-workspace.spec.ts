@@ -103,3 +103,55 @@ test('all six Mobile examples run in the integrated documentation', async ({ pag
   await expect(page).toHaveURL(/#\/mobile-interactions$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+const mobileControlNames = {
+  ko: { close: '대화상자 닫기', resize: '시트 높이 조절', hide: '작업 숨기기', pull: '아래로 당겨 새로고침 ↓', success: '새로고침 완료' },
+  ja: { close: 'ダイアログを閉じる', resize: 'シートの高さを調整', hide: '操作を非表示にする', pull: '下に引っ張って更新 ↓', success: '更新しました' },
+  'zh-CN': { close: '关闭对话框', resize: '调整面板高度', hide: '隐藏操作', pull: '下拉刷新 ↓', success: '已刷新' },
+};
+
+for (const [locale, names] of Object.entries(mobileControlNames)) {
+  test(`Mobile controls and live messages use the ${locale} locale`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/?lang=${locale}#/mobile-interactions`);
+    const sample = (id: string) => page.locator(`[data-mobile-example="${id}"]`);
+    const sheetTrigger = sample('bottom-sheet').getByRole('button');
+    await sheetTrigger.click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.getByRole('button', { name: names.resize })).toBeVisible();
+    await sheet.getByRole('button', { name: names.close }).click();
+    await expect(sheetTrigger).toBeFocused();
+
+    const adaptiveTrigger = sample('adaptive-dialog').getByRole('button');
+    await adaptiveTrigger.click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: names.resize })).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: names.close }).click();
+
+    await page.setViewportSize({ width: 1024, height: 844 });
+    await adaptiveTrigger.click();
+    const centered = page.getByRole('dialog');
+    await expect(centered).toHaveClass(/om-centered/);
+    await centered.getByRole('button', { name: names.close }).click();
+    await expect(adaptiveTrigger).toBeFocused();
+
+    const swipe = sample('swipe-action');
+    await swipe.getByRole('button').click();
+    const hide = swipe.getByRole('button', { name: names.hide });
+    await expect(hide).toHaveAttribute('aria-expanded', 'true');
+    await hide.click();
+
+    const refresh = sample('pull-to-refresh');
+    await expect(refresh.getByText(names.pull, { exact: true })).toBeVisible();
+    await refresh.getByRole('button').click();
+    await expect(refresh.getByRole('status')).toHaveText(names.success);
+
+    await page.goto(`/?lang=${locale}#/overview`);
+    const refreshPreview = page.locator('.gallery-sample[data-preview="pull-to-refresh"]');
+    await refreshPreview.getByRole('button').click();
+    await expect(refreshPreview.getByRole('status')).toHaveText(names.success);
+    const sheetPreview = page.locator('.gallery-sample[data-preview="bottom-sheet"]');
+    await sheetPreview.getByRole('button').click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: names.resize })).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: names.close }).click();
+  });
+}

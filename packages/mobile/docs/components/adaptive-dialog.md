@@ -20,6 +20,7 @@ All [Bottom Sheet props](bottom-sheet.md#props) are accepted, with these present
 | --- | --- | --- |
 | `presentation` | `'auto' \| 'sheet' \| 'dialog'`, `'auto'` | Choose by breakpoint or force one presentation. |
 | `breakpoint` | Number, `640` | In auto mode, the sheet appears below this width in CSS pixels. |
+| `labels` | Optional object | Uses the Bottom Sheet labels in both presentations. The handle only appears in sheet mode. |
 
 ## Focus and resizing
 

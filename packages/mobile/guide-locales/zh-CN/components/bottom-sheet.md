@@ -17,6 +17,7 @@
 | `dismissible` | 布尔值，`true` | 允许通过关闭按钮、Escape、背景区域或满足条件的向下拖动关闭面板。 |
 | `presentation` | `'sheet'` 或 `'dialog'`，默认 `'sheet'` | 指定底部面板或居中对话框。 |
 | `returnFocusRef` | 可选元素 ref | 当指针打开面板时浏览器没有聚焦触发按钮，可指定关闭后返回焦点的元素。 |
+| `labels` | 可选对象 | `close`, `resize`, `dismiss`. 为标题栏关闭按钮、多档面板的高度调节手柄和单档面板的关闭手柄提供无障碍名称。默认值为英语。 |
 
 ## 操作与限制
 
