@@ -28,7 +28,7 @@
   font-size: 12px;
 }
 
-.header-actions .om-select-dropdown > [role='listbox'] {
+.header-actions .om-select-dropdown > [role='listbox']:not([data-positioned]) {
   inset-inline: auto 0;
   min-inline-size: 100%;
   inline-size: max-content;

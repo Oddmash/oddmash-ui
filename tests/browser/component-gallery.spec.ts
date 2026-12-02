@@ -236,12 +236,22 @@ test('idle motion stops on hover, resumes on exit, and can be paused across the 
   await preview.scrollIntoViewIfNeeded();
   await expect(preview).toHaveAttribute('data-mode', 'loop');
   await expect.poll(() => hasRunningLoop(preview)).toBe(true);
+  const replay = preview.locator('.gallery-playback');
+  await expect(replay).toContainText('Project created');
+  await expect.poll(() => replay.evaluate((element) => Number(getComputedStyle(element).opacity))).toBeGreaterThan(0.8);
 
   await preview.hover();
   await expect(preview).toHaveAttribute('data-mode', 'interactive');
   await expect.poll(() => hasRunningLoop(preview)).toBe(false);
-  await preview.getByRole('button', { name: 'Create project' }).click();
-  await expect(preview.getByText('Project created', { exact: true })).toBeVisible();
+  await expect(replay).toBeEmpty();
+  const create = preview.getByRole('button', { name: 'Create project' });
+  const status = preview.getByRole('status');
+  await expect(status).toBeEmpty();
+  await create.click();
+  await expect(create).toHaveAttribute('aria-busy', 'true');
+  await expect(preview.getByRole('button', { name: 'Project created' })).toBeVisible();
+  await expect(status).toHaveText('Project created');
+  await expect(create).toBeVisible();
   await expect(page).toHaveURL(/#\/overview$/);
 
   const search = page.getByRole('searchbox', { name: 'Search components' });
@@ -256,6 +266,19 @@ test('idle motion stops on hover, resumes on exit, and can be paused across the 
   await page.getByRole('button', { name: 'Resume previews', exact: true }).click();
   await expect(preview).toHaveAttribute('data-mode', 'loop');
   await expect.poll(() => hasRunningLoop(preview)).toBe(true);
+});
+
+test('a gallery link updates its existing status region without leaving the page', async ({ page }) => {
+  await page.goto('/#/overview');
+  await page.getByRole('searchbox', { name: 'Search components' }).fill('link controls');
+  const preview = page.locator('.gallery-sample[data-preview="link-controls"]');
+  const link = preview.getByRole('link', { name: 'Read guide' });
+  const status = preview.getByRole('status');
+  await expect(status).toBeEmpty();
+  await link.press('Enter');
+  await expect(status).toContainText('Usage guide');
+  await expect(link).toBeFocused();
+  await expect(page).toHaveURL(/#\/overview$/);
 });
 
 test('reduced motion leaves previews still until keyboard interaction and preserves detail navigation', async ({ page }) => {

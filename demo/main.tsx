@@ -321,6 +321,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--gallery-calendar-scale': docsShellTokens.galleryCalendarScale,
       '--gallery-loop-duration': docsShellTokens.galleryLoopDuration,
       '--gallery-settle-duration': docsShellTokens.gallerySettleDuration,
+      '--gallery-press-scale': docsShellTokens.galleryPressScale,
       '--gallery-header-layer': docsShellTokens.galleryHeaderLayer,
       '--gallery-interactive-layer': docsShellTokens.galleryInteractiveLayer,
       '--gallery-intro-top-min': docsShellTokens.galleryIntroTopMin,

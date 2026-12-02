@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, Input, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
+import { GalleryPlayback } from './gallery-playback';
 import { GalleryLiveExample } from './gallery-live-examples';
 import {
   GalleryMobileExample,
@@ -65,21 +66,20 @@ const GalleryStage = ({
   id,
   paused,
   touched,
+  caption,
   children,
 }: {
   id: string;
   paused: boolean;
   touched: boolean;
+  caption: ReactNode;
   children: ReactNode;
 }) => {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const mode = hovered || focused || touched ? 'interactive' : paused ? 'paused' : 'loop';
   return (
-    <div
-      className="gallery-sample"
-      data-preview={id}
-      data-mode={mode}
+    <li
       onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -87,8 +87,14 @@ const GalleryStage = ({
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
-      <div className="gallery-sample-content" data-gallery-stage>{children}</div>
-    </div>
+      <div className="gallery-sample" data-preview={id} data-mode={mode}>
+        <div className="gallery-sample-content" data-gallery-stage>{children}</div>
+        <div className="gallery-playback" aria-hidden="true">
+          {mode === 'loop' && <GalleryPlayback id={id} />}
+        </div>
+      </div>
+      {caption}
+    </li>
   );
 };
 
@@ -209,26 +215,27 @@ export const ComponentGallery = ({
       </p>
       <ul ref={grid} className="gallery-grid" role="list" aria-label={t('Components')}>
         {visible.map((item) => (
-          <li key={item.id}>
-            <GalleryStage
-              id={item.id}
-              touched={touchTarget === item.id}
-              paused={paused || prefersReducedMotion || !documentVisible}
-            >
-              {item.mobile ? <GalleryMobileExample id={item.id} /> : (
-                <GalleryLiveExample id={item.id}>
-                  {previews[item.id as keyof typeof previews]}
-                </GalleryLiveExample>
-              )}
-            </GalleryStage>
-            <div className="gallery-caption">
-              <h2>
-                <a className="gallery-link" href={item.href}>
-                  {item.label} <span aria-hidden="true">→</span>
-                </a>
-              </h2>
-            </div>
-          </li>
+          <GalleryStage
+            key={item.id}
+            id={item.id}
+            touched={touchTarget === item.id}
+            paused={paused || prefersReducedMotion || !documentVisible}
+            caption={
+              <div className="gallery-caption">
+                <h2>
+                  <a className="gallery-link" href={item.href}>
+                    {item.label} <span aria-hidden="true">→</span>
+                  </a>
+                </h2>
+              </div>
+            }
+          >
+            {item.mobile ? <GalleryMobileExample id={item.id} /> : (
+              <GalleryLiveExample id={item.id}>
+                {previews[item.id as keyof typeof previews]}
+              </GalleryLiveExample>
+            )}
+          </GalleryStage>
         ))}
       </ul>
     </>
