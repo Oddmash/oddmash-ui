@@ -36,6 +36,22 @@ test.describe('mobile browser emulation', () => {
         const fill = await slider.evaluate(element => parseFloat(getComputedStyle(element).getPropertyValue('--om-slider-progress')));
         return Math.abs(fill - (value - 100) / 5);
       }).toBeLessThan(0.01);
+      const screenshot = await slider.screenshot({ animations: 'disabled', scale: 'css' });
+      const [left, middle, right] = await page.evaluate(async png => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        return [0.12, 0.5, 0.88].map(fraction => Array.from(context.getImageData(
+          Math.floor(canvas.width * fraction), Math.floor(canvas.height / 2), 1, 1,
+        ).data));
+      }, screenshot.toString('base64'));
+      expect(left).not.toEqual(right);
+      expect(middle).toEqual(fraction < 0.5 ? right : left);
     }
   });
 
@@ -47,7 +63,7 @@ test.describe('mobile browser emulation', () => {
     const box = await slider.boundingBox();
     if (!box) throw new Error('Slider has no rendered target');
     const start = { x: box.x + box.width * 0.44, y: box.y + box.height / 2 };
-    const scrollY = await page.evaluate(() => window.scrollY);
+    const scroll = await page.evaluate(() => [window.scrollX, window.scrollY]);
     const cdp = await page.context().newCDPSession(page);
     try {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
@@ -60,7 +76,7 @@ test.describe('mobile browser emulation', () => {
       await cdp.detach();
     }
     expect(Number(await slider.inputValue())).toBeGreaterThan(400);
-    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+    expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual(scroll);
   });
 
   test('touch-opened profile stays usable after portrait and landscape changes', async ({ page }) => {
