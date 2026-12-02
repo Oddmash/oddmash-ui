@@ -284,16 +284,16 @@ const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' | 'skeleton' })
 
   return (
     <div className="gallery-example-controls gallery-loading-example" data-running={running || undefined}>
-      <div className="gallery-loading-mark" aria-hidden="true">
+      {(!complete || kind === 'progress') && <div className="gallery-loading-mark" aria-hidden="true">
         {kind === 'progress' && <Progress value={complete ? 100 : visible ? 65 : 40} max={100} data-om-progress-motion />}
         {kind === 'spinner' && <Spinner />}
         {kind === 'skeleton' && <><Skeleton /><Skeleton style={{ width: '65%' }} /></>}
-      </div>
+      </div>}
+      <div className={complete ? undefined : 'gallery-visually-hidden'} role="status">{status}</div>
       <Button variant="secondary" size="sm" onClick={() => {
         setVisible(!visible);
         setComplete(false);
       }}>{t(visible ? 'Reset demo' : 'Show loading state')}</Button>
-      <div className="gallery-visually-hidden" role="status">{status}</div>
     </div>
   );
 };

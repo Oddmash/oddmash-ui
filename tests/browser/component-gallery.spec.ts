@@ -423,3 +423,20 @@ test.describe('touch gallery', () => {
     await expect(page).toHaveURL(/#\/switch$/);
   });
 });
+
+test('loading cards show and announce completion with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/overview');
+  for (const id of ['spinner', 'skeleton']) {
+    const preview = page.locator(`.gallery-sample[data-preview="${id}"]`);
+    await preview.getByRole('button', { name: 'Show loading state' }).click();
+    const status = preview.getByRole('status');
+    await expect(status).toHaveCount(1);
+    await expect(status).toHaveText('Done');
+    await expect(status).toBeVisible();
+    expect(await status.evaluate(element => getComputedStyle(element).clipPath)).toBe('none');
+    await expect(preview.locator('.gallery-loading-mark')).toBeHidden();
+    await preview.getByRole('button', { name: 'Reset demo' }).click();
+    await expect(preview.locator('.gallery-loading-mark')).toBeVisible();
+  }
+});

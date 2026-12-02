@@ -94,7 +94,7 @@
 }
 
 .docs-app .docs-top .site-header {
-  max-inline-size: var(--docs-content-max, 1260px);
+  max-inline-size: var(--docs-header-measure);
   margin-inline: auto;
 }
 

@@ -6,6 +6,7 @@
   "galleryColumnWidth": "15.75rem",
   "galleryPreviewMeasure": "15.5rem",
   "docsArticleMeasure": "64rem",
+  "docsHeaderMeasure": "1260px",
   "docsDirectoryMeasure": "32rem",
   "docsMenuLayer": 3,
   "gallerySampleHeight": "13rem",

@@ -108,3 +108,35 @@ test('section landings prioritize destinations and keep additional material avai
   await expect(page.getByRole('heading', { name: 'Build from GitHub' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('compact controls and native setup links preserve locale and theme', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const locale of ['en', 'ko', 'ja', 'zh-CN']) {
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(`/?lang=${locale}#/overview`);
+      await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
+      const filter = page.locator('.gallery-compact-filter').getByRole('combobox');
+      await expect(filter).toHaveAccessibleName(/.+/);
+      await filter.press('Enter');
+      await expect(page.locator('.gallery-compact-filter').getByRole('listbox')).toBeVisible();
+      await filter.press('Escape');
+      await expect(filter).toBeFocused();
+
+      const toggle = page.locator('button[aria-controls="docs-sidebar"]');
+      await toggle.press('Enter');
+      const directory = page.locator('#docs-sidebar');
+      await expect(directory.locator('[aria-current="page"]')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(directory).toBeHidden();
+      await expect(toggle).toBeFocused();
+
+      await page.locator('.docs-section-nav a[href="#/installation"]').click();
+      await page.locator('.docs-disclosure summary').click();
+      await expect(page.locator('.docs-disclosure a[href*="/native-frontends"]')).toHaveAttribute('href',
+        `https://github.com/Oddmash/oddmash-ui/blob/main/docs/native-frontends${locale === 'en' ? '' : `.${locale}`}.md`);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('.site-header')).toHaveCSS('max-inline-size', '1260px');
+});
