@@ -135,8 +135,9 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   const copy = page.locator('.playground .om-clipboard-button');
   await expect(copy).toHaveAccessibleName('Copy code');
   const copySize = await copy.boundingBox();
-  expect(copySize?.width).toBeGreaterThanOrEqual(44);
-  expect(copySize?.height).toBeGreaterThanOrEqual(44);
+  // Native viewport gutters can introduce subpixel rounding in Firefox.
+  expect(copySize?.width).toBeGreaterThanOrEqual(44 - 0.001);
+  expect(copySize?.height).toBeGreaterThanOrEqual(44 - 0.001);
   await copy.press('Enter');
   await expect(copy).toBeFocused();
   await expect(page.locator('.playground [role="status"]')).toHaveText(
@@ -483,7 +484,8 @@ test('wide layouts center both the gallery and the article without a permanent s
       const breadcrumb = await page.locator(path === 'overview' ? '.gallery-heading' : '.breadcrumb').boundingBox();
       expect(breadcrumb).not.toBeNull();
       const leftSpace = breadcrumb!.x;
-      const rightSpace = width - breadcrumb!.x - breadcrumb!.width;
+      const layoutRight = await page.locator('body').evaluate(element => element.getBoundingClientRect().right);
+      const rightSpace = layoutRight - breadcrumb!.x - breadcrumb!.width;
       expect(Math.abs(leftSpace - rightSpace)).toBeLessThanOrEqual(1);
     }
   }

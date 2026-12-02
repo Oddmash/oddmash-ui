@@ -6,6 +6,7 @@ import { previewTranslations } from './preview-translations';
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  'Component guide sections': ["컴포넌트 문서 섹션", "コンポーネントガイドのセクション", "组件指南章节"],
   'Try a component here, then open its guide for the details.': ['카드에서 바로 조작하고, 자세한 사용법은 가이드에서 확인하세요.', 'カードで試して、詳しい使い方はガイドで確認できます。', '直接在卡片中试用，打开指南查看详细用法。'],
   'Native setup for SwiftUI, Compose, and Flutter': ['SwiftUI·Compose·Flutter 설치 가이드', 'SwiftUI・Compose・Flutter のセットアップ', 'SwiftUI、Compose 和 Flutter 安装指南'],
   'Live examples': ['라이브 예제', 'ライブ例', '交互示例'],

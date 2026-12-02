@@ -142,3 +142,45 @@ test('compact controls and native setup links preserve locale and theme', async 
   await expect(page.locator('.page-heading p')).toHaveCSS('max-inline-size', /^[0-9.]+px$/);
   expect(await page.locator('.page-heading p').evaluate(element => getComputedStyle(element).getPropertyValue('--docs-heading-copy-measure').trim())).toBe('64ch');
 });
+
+test('documentation edges stay aligned through overflow and modal scroll lock', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/?lang=en#/patterns');
+  if (browserName === 'chromium') {
+    await page.addStyleTag({ content: '::-webkit-scrollbar { width: 16px; }' });
+  }
+  await expect(page.locator('html')).toHaveCSS('scrollbar-gutter', 'stable');
+  const edges = () => page.evaluate(() => {
+    const header = document.querySelector('.site-header .wordmark')!.getBoundingClientRect();
+    const nav = document.querySelector('.docs-section-nav')!;
+    const heading = document.querySelector('#page-title')!.getBoundingClientRect();
+    return [header.left, nav.getBoundingClientRect().left + parseFloat(getComputedStyle(nav).paddingLeft), heading.left];
+  });
+  const shortEdges = await edges();
+  expect(shortEdges.every(edge => Math.abs(edge - shortEdges[0]) <= 1)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+
+  await page.locator('.docs-section-nav a[href="#/overview"]').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
+  expect(await edges()).toEqual(shortEdges);
+
+  await page.getByRole('button', { name: 'Search documentation' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect.poll(edges).toEqual(shortEdges);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await edges()).toEqual(shortEdges);
+});
+
+test('component section navigation exposes the selected heading above the fold', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/?lang=en#/button');
+  const sections = page.getByRole('navigation', { name: 'Component guide sections' });
+  await sections.getByRole('button', { name: 'API reference' }).press('Enter');
+  const heading = page.getByRole('heading', { name: 'API reference' });
+  await expect(heading).toBeFocused();
+  await expect(page).toHaveURL(/#\/button$/);
+  expect(await heading.evaluate(element => element.getBoundingClientRect().top >=
+    document.querySelector('.docs-top')!.getBoundingClientRect().bottom - 1)).toBe(true);
+});
