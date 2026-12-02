@@ -54,13 +54,25 @@ const projectName = 'Interaction Inspector';
 
 const CreateProject = () => {
   const { t } = useLocale();
-  const [created, setCreated] = useState(false);
+  const [state, setState] = useState<'idle' | 'creating' | 'created'>('idle');
+
+  useEffect(() => {
+    if (state === 'idle') return;
+    const duration = primitiveTokens.primitive.duration[state === 'creating' ? 'ms-750' : 'ms-1600'].$value.value;
+    const timeout = window.setTimeout(() => setState(state === 'creating' ? 'created' : 'idle'), duration);
+    return () => window.clearTimeout(timeout);
+  }, [state]);
 
   return (
-    <div className="gallery-example-controls">
-      <Button onClick={() => setCreated(true)}>{t('Create project')}</Button>
-      <span role="status">{created ? t('Project created') : ''}</span>
-    </div>
+    <Button
+      aria-busy={state === 'creating'}
+      aria-disabled={state === 'creating' || undefined}
+      onClick={() => { if (state !== 'creating') setState('creating'); }}
+    >
+      {state === 'creating' && <Spinner />}
+      {state === 'created' && <span aria-hidden="true">✓ </span>}
+      <span aria-live="polite">{t(state === 'created' ? 'Project created' : 'Create project')}</span>
+    </Button>
   );
 };
 
@@ -367,7 +379,10 @@ const LocalLinkSample = ({ type }: { type: 'link-controls' | 'link-card' | 'site
           </SiteHeader>
         </>
       )}
-      <span role="status">{t(selection)}</span>
+      {selection && <Card className="gallery-example-controls" role="status">
+        <strong>{t(selection)}</strong>
+        <span>{t('Learn how to use the library.')}</span>
+      </Card>}
     </div>
   );
 };

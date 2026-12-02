@@ -5,6 +5,7 @@ import light from '../tokens/semantic/light.json';
 import dark from '../tokens/semantic/dark.json';
 import { tokens, type TokenName } from '@oddmash/ui/tokens';
 import { Code } from './examples';
+import themeSelectSource from './theme-select.example.tsx?raw';
 import { npmPackageUrl, repositoryUrl, packageVersion } from './package-links';
 
 type Token = { $type: string; $value: unknown };
@@ -309,7 +310,7 @@ export const Installation = () => {
         </section></li>
         <li><section className="doc-section">
           <h2>{t('Choose a theme')}</h2>
-          <Code label="index.html">{`<html data-om-theme="dark">\n  <!-- Your application -->\n</html>`}</Code>
+          <Code label="ThemeSelect.tsx">{themeSelectSource.trimEnd()}</Code>
           <p className="body-copy">
             {t(
               'Set light or dark on the document or a subtree. Your application owns persistence. Dialog portals inherit the document theme; for a local override, provide a themed container or the theme prop.',

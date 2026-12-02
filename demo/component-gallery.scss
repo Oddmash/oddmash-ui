@@ -142,36 +142,84 @@
   min-inline-size: 0;
 }
 
+// The replay is paint only. The real controls retain their state and focus.
+.gallery-playback {
+  position: absolute;
+  inset: var(--om-semantic-space-lg);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gallery-playback > * { max-inline-size: 100%; }
+
+.gallery-playback :is(.om-spinner, .om-skeleton),
+.gallery-playback .om-skeleton::after { animation-play-state: paused; }
+
+.gallery-grid > :nth-child(3n + 2) { --gallery-replay-delay: calc(var(--gallery-loop-duration) / -3); }
+.gallery-grid > :nth-child(3n) { --gallery-replay-delay: calc(var(--gallery-loop-duration) / -1.5); }
+
+.gallery-playback-panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--om-semantic-space-sm);
+  padding: var(--om-semantic-space-sm);
+}
+
+.gallery-playback-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.gallery-playback-progress { inline-size: min(100%, var(--gallery-sample-width)); }
+
 @media (prefers-reduced-motion: no-preference) {
-  .gallery-sample::after {
-    position: absolute;
-    inset: auto 0 0;
-    block-size: var(--om-semantic-dimension-px-2);
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--om-semantic-color-muted) 50%,
-      transparent 100%
-    ) no-repeat 100% 0 / 45% 100%;
-    content: '';
-    opacity: 0;
-    transition: opacity var(--gallery-settle-duration) ease-out;
+  .gallery-sample[data-mode='interactive'] > .gallery-sample-content {
+    animation: gallery-handoff var(--gallery-settle-duration) ease-out;
   }
 
-  .gallery-sample[data-in-view]::after {
-    animation: gallery-idle-preview var(--gallery-loop-duration) linear infinite paused;
-  }
+  .gallery-sample[data-mode='loop'][data-in-view]:not(:focus-within) {
+    .gallery-playback :is(.om-spinner, .om-skeleton),
+    .gallery-playback .om-skeleton::after { animation-play-state: running; }
+    .gallery-playback:not(:empty) {
+      visibility: visible;
+      animation: gallery-playback var(--gallery-loop-duration) ease-in-out var(--gallery-replay-delay, 0s) infinite;
+    }
 
-  .gallery-sample[data-mode='loop'][data-in-view]::after {
-    animation-play-state: running;
-    opacity: 1;
+    &:has(.gallery-playback:not(:empty)) .gallery-sample-content {
+      animation: gallery-playback-base var(--gallery-loop-duration) ease-in-out var(--gallery-replay-delay, 0s) infinite;
+    }
+
+    &:has(.gallery-playback:empty) .gallery-sample-content {
+      animation: gallery-preview-emphasis var(--gallery-loop-duration) ease-in-out var(--gallery-replay-delay, 0s) infinite;
+    }
   }
 }
 
-@keyframes gallery-idle-preview {
-  from { background-position: -85% 0; }
-  to { background-position: 185% 0; }
+@keyframes gallery-handoff {
+  from { opacity: .8; }
+  to { opacity: 1; }
+}
+
+@keyframes gallery-playback {
+  0%, 24%, 90%, 100% { opacity: 0; transform: translateY(var(--om-semantic-space-xs)); }
+  36%, 74% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gallery-playback-base {
+  0%, 24%, 90%, 100% { opacity: 1; transform: none; }
+  30% { transform: scale(.96); }
+  36%, 74% { opacity: 0; transform: scale(.96); }
+}
+
+@keyframes gallery-preview-emphasis {
+  0%, 24%, 90%, 100% { transform: none; }
+  45%, 65% { transform: translateY(calc(-1 * var(--om-semantic-space-xs))); }
 }
 
 @media (prefers-reduced-motion: reduce) {
