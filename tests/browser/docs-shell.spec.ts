@@ -25,7 +25,7 @@ test('system theme tracks the operating system while explicit choices persist', 
   await expect(theme).toHaveText('System');
 });
 
-test('global search opens a modal from shortcut or trigger, navigates and retains sidebar position', async ({ page }) => {
+test('global search opens a modal from shortcut or trigger, navigates and opens the directory at the current page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 560 });
   await page.goto('/#/command-palette');
   const trigger = page.getByRole('button', { name: 'Search documentation' });
@@ -40,6 +40,8 @@ test('global search opens a modal from shortcut or trigger, navigates and retain
   await expect(searchDialog).toBeHidden();
   await expect(page.locator('#page-title')).toHaveText('Timeline filters');
   const sidebar = page.locator('#docs-sidebar');
+  await expect(sidebar).toBeHidden();
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
   const active = sidebar.getByRole('link', { name: 'Timeline filters', exact: true });
   await expect(active).toHaveAttribute('aria-current', 'page');
   const position = await sidebar.evaluate((element) => element.scrollTop);
@@ -51,7 +53,7 @@ test('global search opens a modal from shortcut or trigger, navigates and retain
   })).toBe(true);
   await sidebar.getByRole('link', { name: 'Interaction monitor', exact: true }).click();
   await expect(page.locator('#page-title')).toHaveText('Interaction monitor');
-  expect(await sidebar.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect(sidebar).toBeHidden();
   await trigger.click();
   await search.fill('does-not-exist-at-all');
   await expect(searchDialog.getByRole('status')).toHaveText('No pages found.');
@@ -80,4 +82,61 @@ test('named package icon links use shared motion controls and fit compact transl
     await expect(npm).toBeVisible();
     expect(await page.locator('.site-header').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   }
+});
+
+test('section landings prioritize destinations and keep additional material available', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/#/patterns');
+  await expect(page.getByRole('list', { name: 'Patterns' }).getByRole('link')).toHaveCount(4);
+  await page.locator('.pattern-directory a[href="#/mobile-interactions"]').click();
+  await expect(page.locator('.mobile-showcase-examples [data-mobile-example]')).toHaveCount(6);
+  await page.locator('.breadcrumb a').click();
+  await expect(page).toHaveURL(/#\/patterns$/);
+
+  const nav = page.getByRole('navigation', { name: 'Documentation sections' });
+  await nav.getByRole('link', { name: 'Design tokens' }).click();
+  const foundations = page.getByRole('list', { name: 'Foundations' });
+  await expect(foundations.getByRole('link')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'Space to breathe' })).toBeHidden();
+  await page.getByText('How tokens are built', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Space to breathe' })).toBeVisible();
+
+  await nav.getByRole('link', { name: 'Installation' }).click();
+  await expect(page.locator('.docs-steps > li')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'Build from GitHub' })).toBeHidden();
+  await page.getByText('More setup options', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Build from GitHub' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('compact controls and native setup links preserve locale and theme', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const locale of ['en', 'ko', 'ja', 'zh-CN']) {
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(`/?lang=${locale}#/overview`);
+      await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
+      const filter = page.locator('.gallery-compact-filter').getByRole('combobox');
+      await expect(filter).toHaveAccessibleName(/.+/);
+      await filter.press('Enter');
+      await expect(page.locator('.gallery-compact-filter').getByRole('listbox')).toBeVisible();
+      await filter.press('Escape');
+      await expect(filter).toBeFocused();
+
+      const toggle = page.locator('button[aria-controls="docs-sidebar"]');
+      await toggle.press('Enter');
+      const directory = page.locator('#docs-sidebar');
+      await expect(directory.locator('[aria-current="page"]')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(directory).toBeHidden();
+      await expect(toggle).toBeFocused();
+
+      await page.locator('.docs-section-nav a[href="#/installation"]').click();
+      await page.locator('.docs-disclosure summary').click();
+      await expect(page.locator('.docs-disclosure a[href*="/native-frontends"]')).toHaveAttribute('href',
+        `https://github.com/Oddmash/oddmash-ui/blob/main/docs/native-frontends${locale === 'en' ? '' : `.${locale}`}.md`);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('.site-header')).toHaveCSS('max-inline-size', '1260px');
 });

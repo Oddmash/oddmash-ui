@@ -42,14 +42,18 @@ const sections = [
   { id: 'installation', label: 'Installation' },
 ] as const;
 
-const Patterns = () => {
+const SectionDirectory = ({ section, omit }: { section: 'Patterns' | 'Foundations'; omit: PageId }) => {
   const { t } = useLocale();
   return (
-    <ul className="pattern-directory" role="list">
-      {pages.filter((entry) => entry.group === 'Patterns' && entry.id !== 'patterns').map((entry) => (
+    <ul className="pattern-directory" role="list" aria-label={t(section)}>
+      {pages.filter((entry) => entry.group === section && entry.id !== omit).map((entry, index) => (
         <li key={entry.id}>
-          <a className="gallery-link" href={`#/${entry.id}`}>{t(entry.title)}<span aria-hidden="true">→</span></a>
-          <p>{t(entry.description)}</p>
+          <a href={`#/${entry.id}`}>
+            <span className="directory-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span className="directory-title">{t(entry.title)}</span>
+            <span className="directory-arrow" aria-hidden="true">↗</span>
+            <span className="directory-description">{t(entry.description)}</span>
+          </a>
         </li>
       ))}
     </ul>
@@ -161,7 +165,8 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   useLayoutEffect(() => {
     const container = sidebar.current;
     const active = container?.querySelector<HTMLElement>('a[aria-current="page"]');
-    if (!container || !active || !container.clientHeight) return;
+    if (!menu || !container || !active || !container.clientHeight) return;
+    active.focus({ preventScroll: true });
     const viewport = container.getBoundingClientRect();
     const item = active.getBoundingClientRect();
     if (item.top < viewport.top) container.scrollTop -= viewport.top - item.top;
@@ -227,6 +232,21 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     return () => media.removeEventListener('change', sync);
   }, []);
   useEffect(() => {
+    if (!menu) return;
+    const closeOutside = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Node && !sidebar.current?.contains(target) && !menuToggle.current?.contains(target)) {
+        setMenu(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, [menu]);
+  useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (
         !event.defaultPrevented &&
@@ -248,6 +268,8 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     : current.group === 'Patterns' ? 'patterns'
     : current.group === 'Foundations' ? 'tokens'
     : 'installation';
+  const section = sections.find((item) => item.id === activeSection)!;
+  const sectionLanding = page === section.id;
   useEffect(() => {
     document.title = `${t(current.title)} | Oddmash UI`;
   }, [current.title, t]);
@@ -282,6 +304,11 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--docs-search-max-width': docsShellTokens.searchMaxWidth,
       '--docs-search-preferred-width': docsShellTokens.searchPreferredWidth,
       '--docs-search-compact-width': docsShellTokens.searchCompactWidth,
+      '--gallery-preview-measure': docsShellTokens.galleryPreviewMeasure,
+      '--docs-article-measure': docsShellTokens.docsArticleMeasure,
+      '--docs-header-measure': docsShellTokens.docsHeaderMeasure,
+      '--docs-directory-measure': docsShellTokens.docsDirectoryMeasure,
+      '--docs-menu-layer': docsShellTokens.docsMenuLayer,
       '--gallery-column-width': docsShellTokens.galleryColumnWidth,
       '--gallery-sample-height': docsShellTokens.gallerySampleHeight,
       '--gallery-sample-width': docsShellTokens.gallerySampleWidth,
@@ -397,34 +424,35 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             >{t(label)}</a>
           ))}
         </nav>
+        <aside
+          ref={sidebar}
+          id="docs-sidebar"
+          className="sidebar docs-directory-popover"
+          hidden={!menu}
+        >
+          <nav aria-label={t('Documentation')}>
+            {navigationGroups.map((group) => (
+              <div className="nav-group" key={group}>
+                <h2>{t(group)}</h2>
+                {pages.filter((item) => item.group === group).map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#/${item.id}`}
+                    aria-current={page === item.id ? 'page' : undefined}
+                    onClick={() => {
+                      if (page !== item.id) return;
+                      setMenu(false);
+                      main.current?.querySelector('h1')?.focus({ preventScroll: true });
+                    }}
+                  >
+                    <span>{t(item.title)}</span>
+                  </a>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </aside>
       </div>
-      <aside
-        ref={sidebar}
-        id="docs-sidebar"
-        className={`sidebar ${menu ? 'is-open' : ''}`}
-      >
-        <nav aria-label={t('Documentation')}>
-          {navigationGroups.map((group) => (
-            <div className="nav-group" key={group}>
-              <h2>{t(group)}</h2>
-              {pages.filter((item) => item.group === group).map((item) => (
-                <a
-                  key={item.id}
-                  href={`#/${item.id}`}
-                  aria-current={page === item.id ? 'page' : undefined}
-                  onClick={() => {
-                    if (page !== item.id) return;
-                    setMenu(false);
-                    main.current?.querySelector('h1')?.focus({ preventScroll: true });
-                  }}
-                >
-                  <span>{t(item.title)}</span>
-                </a>
-              ))}
-            </div>
-          ))}
-        </nav>
-      </aside>
       <main
         id="main-content"
         tabIndex={-1}
@@ -435,11 +463,11 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
           if (link) rememberGallery(link.getAttribute('href') ?? '');
         }}
         className={
-          page === 'overview' ? 'docs-main overview' : 'docs-main detail'
+          page === 'overview' ? 'docs-main overview' : `docs-main detail ${sectionLanding ? 'section-landing' : 'section-article'}`
         }
       >
-        {page !== 'overview' && <div className="breadcrumb">
-          <span>{t(current.group)}</span>
+        {page !== 'overview' && !sectionLanding && <div className="breadcrumb">
+          <a href={`#/${section.id}`}><span aria-hidden="true">← </span>{t(section.label)}</a>
           <span aria-hidden="true">/</span>
           <strong>{t(current.title)}</strong>
         </div>}
@@ -455,20 +483,23 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             <>
               <header className="page-heading">
                 <h1 id="page-title" tabIndex={-1}>
-                  {t(current.title)}
+                  {t(page === 'tokens' ? 'Design tokens' : current.title)}
                 </h1>
                 <p>{t(current.description)}</p>
               </header>
               {component ? (
                 <ComponentPage key={page} id={page as ComponentId} />
               ) : page === 'patterns' ? (
-                <Patterns />
+                <SectionDirectory section="Patterns" omit="patterns" />
               ) : page === 'colors' ? (
                 <Colors theme={theme} />
               ) : page === 'typography' ? (
                 <Typography />
               ) : page === 'tokens' ? (
-                <TokenExplorer />
+                <>
+                  <SectionDirectory section="Foundations" omit="tokens" />
+                  <TokenExplorer />
+                </>
               ) : page === 'mobile-interactions' ? (
                 <MobileWorkspace />
               ) : page === 'motion-gallery' ? (

@@ -102,3 +102,40 @@
   inset-block: calc(var(--om-select-anchor-top) + var(--om-semantic-space-xs)) auto;
   max-block-size: var(--om-select-menu-height);
 }
+
+.gallery-sample .gallery-example-controls {
+  justify-items: center;
+  text-align: center;
+}
+
+.gallery-sample .gallery-example-controls > [role='status']:empty {
+  position: absolute;
+}
+
+.gallery-sample .gallery-overlay-host .gallery-example-controls {
+  justify-items: start;
+  text-align: start;
+}
+
+.gallery-compact-tabs {
+  max-inline-size: 100%;
+  text-align: center;
+}
+
+.gallery-compact-tabs [role='tablist'] { justify-content: center; }
+
+.gallery-loading-example { inline-size: min(100%, var(--gallery-sample-width)); }
+
+.gallery-loading-mark {
+  display: grid;
+  justify-items: center;
+  gap: var(--om-semantic-space-xs);
+  inline-size: 100%;
+}
+
+.gallery-loading-mark .om-progress { inline-size: 100%; }
+
+.gallery-loading-example:not([data-running]) :is(.om-spinner, .om-skeleton),
+.gallery-loading-example:not([data-running]) .om-skeleton::after {
+  animation: none;
+}

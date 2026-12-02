@@ -69,7 +69,8 @@ function RecipeStage({ recipe }: { recipe: Recipe }) {
   return (
     <section className="gallery-stage" aria-labelledby="recipe-title">
       <h2 ref={title} tabIndex={-1} id="recipe-title">{t(recipe.title)}</h2>
-      <p>{t('Experimental')} · {t(recipe.accessibility)}</p>
+      <p>{t(recipe.description)}</p>
+      <p className="muted">{t('Experimental')} · {t(recipe.accessibility)}</p>
       <div className="gallery-controls">
         <label>
           {t(recipe.parameter.label)} ({unit})
@@ -206,9 +207,8 @@ export function MotionGallery() {
         {filtered.map(recipe => (
           <li key={recipe.id} onFocusCapture={() => setFocusedRecipe(recipe.id)}>
             <a href={`#/motion-gallery/${recipe.id}`} aria-current={selected?.id === recipe.id ? 'location' : undefined}>
-              {t(recipe.title)}
+              {t(recipe.title)} <span aria-hidden="true">↗</span>
             </a>
-            <p>{t(recipe.description)}</p>
             {!selected && <GalleryIndexPreview recipe={recipe} activated={focusedRecipe === recipe.id} />}
           </li>
         ))}

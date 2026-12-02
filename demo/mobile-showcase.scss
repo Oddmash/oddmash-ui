@@ -14,13 +14,14 @@
   --om-nav-selected-text: var(--om-semantic-color-text);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--mobile-showcase-column-min)), 1fr));
-  border-block-start: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
-  gap: 0 var(--om-semantic-space-lg);
+  gap: var(--om-semantic-space-md);
 }
 .mobile-showcase-example {
   min-inline-size: 0;
-  padding-block: var(--om-semantic-space-lg);
-  border-block-end: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
+  padding: var(--om-semantic-space-md);
+  border: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
+  border-radius: var(--om-semantic-radius-lg);
+  background: var(--docs-panel);
 }
 .mobile-showcase-example h3 { margin: 0; }
 .mobile-showcase-stage {
@@ -47,3 +48,16 @@
   border-radius: var(--om-semantic-radius-md);
   padding-inline: var(--om-semantic-space-sm);
 }
+
+.mobile-showcase-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--om-semantic-space-sm);
+  margin-block-end: var(--om-semantic-space-md);
+}
+
+.mobile-showcase-meta p { margin: 0; }
+.mobile-showcase-meta a, .mobile-showcase-index a { text-decoration: underline; }
+.mobile-showcase #mobile-guides { margin-block-start: var(--om-semantic-space-xl); }

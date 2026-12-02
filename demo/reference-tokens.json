@@ -1,5 +1,6 @@
 {
-  "measure": "70ch",
+  "measure": "82ch",
+  "cardMeasure": "15rem",
   "space": "1rem",
   "spaceLarge": "2rem",
   "spaceSmall": ".5rem",
