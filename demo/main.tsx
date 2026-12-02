@@ -307,6 +307,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--gallery-preview-measure': docsShellTokens.galleryPreviewMeasure,
       '--docs-article-measure': docsShellTokens.docsArticleMeasure,
       '--docs-header-measure': docsShellTokens.docsHeaderMeasure,
+      '--docs-heading-copy-measure': docsShellTokens.docsHeadingCopyMeasure,
       '--docs-directory-measure': docsShellTokens.docsDirectoryMeasure,
       '--docs-menu-layer': docsShellTokens.docsMenuLayer,
       '--gallery-column-width': docsShellTokens.galleryColumnWidth,

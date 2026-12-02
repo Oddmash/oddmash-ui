@@ -281,11 +281,12 @@ const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' | 'skeleton' })
   const running = visible && !complete;
   const label = kind === 'progress' ? 'Exporting events (65%)' : kind === 'spinner' ? 'Connecting to inspector' : 'Loading event details';
   const status = visible ? t(complete ? 'Done' : label) : '';
+  const glyph = kind === 'progress' ? '▰' : kind === 'spinner' ? '◔' : '▤';
 
   return (
     <div className="gallery-example-controls gallery-loading-example" data-running={running || undefined}>
-      {(!complete || kind === 'progress') && <div className="gallery-loading-mark" aria-hidden="true">
-        {kind === 'progress' && <Progress value={complete ? 100 : visible ? 65 : 40} max={100} data-om-progress-motion />}
+      {visible && (!complete || kind === 'progress') && <div className="gallery-loading-mark" aria-hidden="true">
+        {kind === 'progress' && <Progress value={complete ? 100 : 65} max={100} data-om-progress-motion />}
         {kind === 'spinner' && <Spinner />}
         {kind === 'skeleton' && <><Skeleton /><Skeleton style={{ width: '65%' }} /></>}
       </div>}
@@ -293,7 +294,7 @@ const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' | 'skeleton' })
       <Button variant="secondary" size="sm" onClick={() => {
         setVisible(!visible);
         setComplete(false);
-      }}>{t(visible ? 'Reset demo' : 'Show loading state')}</Button>
+      }}>{!visible && <span aria-hidden="true">{glyph} </span>}{t(visible ? 'Reset demo' : 'Show loading state')}</Button>
     </div>
   );
 };
@@ -391,7 +392,10 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
       return <CreateProject />;
     case 'input':
       return (
-        <Input className="gallery-sample-stack" aria-label={t('Project name')} placeholder={t('Your next idea')} />
+        <label className="gallery-sample-stack">
+          {t('Project name')}
+          <Input placeholder={t('Your next idea')} />
+        </label>
       );
     case 'card':
       return <Card className="gallery-sample-card"><strong>{projectName}</strong><Badge>{t('Active')}</Badge></Card>;

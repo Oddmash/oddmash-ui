@@ -8,6 +8,7 @@ type Translation = [ko: string, ja: string, simplifiedChinese: string];
 export const translations: Record<string, Translation> = {
   'Try a component here, then open its guide for the details.': ['카드에서 바로 조작하고, 자세한 사용법은 가이드에서 확인하세요.', 'カードで試して、詳しい使い方はガイドで確認できます。', '直接在卡片中试用，打开指南查看详细用法。'],
   'Native setup for SwiftUI, Compose, and Flutter': ['SwiftUI·Compose·Flutter 설치 가이드', 'SwiftUI・Compose・Flutter のセットアップ', 'SwiftUI、Compose 和 Flutter 安装指南'],
+  'Live examples': ['라이브 예제', 'ライブ例', '交互示例'],
   'More setup options': ['추가 설치 옵션', 'その他のセットアップ方法', '更多安装选项'],
   'How tokens are built': ['토큰 빌드 방식', 'トークンのビルド方法', '令牌构建方式'],
   'Enter a project name.': ['프로젝트 이름을 입력하세요.', 'プロジェクト名を入力してください。', '请输入项目名称。'],

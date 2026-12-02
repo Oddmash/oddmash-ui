@@ -139,4 +139,6 @@ test('compact controls and native setup links preserve locale and theme', async 
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator('.site-header')).toHaveCSS('max-inline-size', '1260px');
+  await expect(page.locator('.page-heading p')).toHaveCSS('max-inline-size', /^[0-9.]+px$/);
+  expect(await page.locator('.page-heading p').evaluate(element => getComputedStyle(element).getPropertyValue('--docs-heading-copy-measure').trim())).toBe('64ch');
 });

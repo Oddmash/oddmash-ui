@@ -147,7 +147,7 @@
 
 .docs-app .page-heading p {
   margin-block: var(--om-semantic-space-sm) 0;
-  max-inline-size: 64ch;
+  max-inline-size: var(--docs-heading-copy-measure);
 }
 
 .pattern-directory {
