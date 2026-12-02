@@ -7,6 +7,7 @@
   "galleryPreviewMeasure": "15.5rem",
   "docsArticleMeasure": "64rem",
   "docsHeaderMeasure": "1260px",
+  "docsHeadingCopyMeasure": "64ch",
   "docsDirectoryMeasure": "32rem",
   "docsMenuLayer": 3,
   "gallerySampleHeight": "13rem",

@@ -46,12 +46,12 @@ export const MobileWorkspace = () => {
   }));
 
   return (
-    <section aria-labelledby="mobile-guides" className="mobile-showcase" style={{ '--showcase-min': galleryTokens.previewMinimum, '--mobile-showcase-column-min': galleryTokens.mobileColumnMinimum } as CSSProperties}>
+    <section aria-labelledby="mobile-examples" className="mobile-showcase" style={{ '--showcase-min': galleryTokens.previewMinimum, '--mobile-showcase-column-min': galleryTokens.mobileColumnMinimum } as CSSProperties}>
       <div className="mobile-showcase-meta">
         <p><code>@oddmash/ui</code> · {t('Experimental alpha')}</p>
         <a href="./mobile/#components">{t('Try all six Mobile examples')} <span aria-hidden="true">↗</span></a>
       </div>
-      <h2 className="sr-only">{t('Try all six Mobile examples')}</h2>
+      <h2 id="mobile-examples" className="sr-only">{t('Live examples')}</h2>
       <div className="mobile-showcase-examples">
         {example(0, <>
           <Button ref={sheetTrigger} onClick={() => setSheet(true)}>{t('Open filters')}</Button>

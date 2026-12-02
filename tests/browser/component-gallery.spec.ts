@@ -424,19 +424,33 @@ test.describe('touch gallery', () => {
   });
 });
 
-test('loading cards show and announce completion with reduced motion', async ({ page }) => {
+test('loading cards require activation and show completion with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/overview');
-  for (const id of ['spinner', 'skeleton']) {
+  for (const id of ['progress', 'spinner', 'skeleton']) {
     const preview = page.locator(`.gallery-sample[data-preview="${id}"]`);
+    const mark = preview.locator('.gallery-loading-mark');
+    await expect(mark).toBeHidden();
     await preview.getByRole('button', { name: 'Show loading state' }).click();
+    await expect(mark).toBeVisible();
     const status = preview.getByRole('status');
     await expect(status).toHaveCount(1);
     await expect(status).toHaveText('Done');
     await expect(status).toBeVisible();
     expect(await status.evaluate(element => getComputedStyle(element).clipPath)).toBe('none');
-    await expect(preview.locator('.gallery-loading-mark')).toBeHidden();
+    if (id !== 'progress') await expect(mark).toBeHidden();
     await preview.getByRole('button', { name: 'Reset demo' }).click();
-    await expect(preview.locator('.gallery-loading-mark')).toBeVisible();
+    await expect(mark).toBeHidden();
   }
+});
+
+
+test('gallery Input keeps its associated label visible after typing', async ({ page }) => {
+  await page.goto('/?lang=en#/overview');
+  const sample = page.locator('.gallery-sample[data-preview="input"]');
+  const field = sample.getByRole('textbox', { name: 'Project name' });
+  await field.fill('A new project');
+  await expect(sample.getByText('Project name', { exact: true })).toBeVisible();
+  await expect(field).toHaveAccessibleName('Project name');
+  await expect(field).toHaveValue('A new project');
 });
