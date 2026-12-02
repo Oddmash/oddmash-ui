@@ -57,7 +57,10 @@ test('toast controls stay above the embedded viewport and local notifications su
   await expect(page.getByRole('dialog', { name: 'Fullscreen preview' })).toBeVisible();
   await expect(card).toContainText('Save failed');
   await expect.poll(isContained).toBe(true);
-  await page.getByRole('button', { name: 'Exit fullscreen preview' }).click();
+  // Let the toast handle dismissal before the fullscreen focus callback runs.
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+  await page.getByRole('button', { name: 'Exit fullscreen preview' }).press('Enter');
   await expect(card).toContainText('Save failed');
   await expect.poll(isContained).toBe(true);
   await page.setViewportSize({ width: 320, height: 640 });
@@ -65,5 +68,7 @@ test('toast controls stay above the embedded viewport and local notifications su
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
   const dismiss = card.getByRole('button', { name: 'Dismiss notification' });
   await dismiss.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Fullscreen preview' })).toHaveCount(0);
+  await page.clock.runFor(100);
   await expect(trigger).toBeFocused();
 });
