@@ -248,9 +248,19 @@
   outline-offset: var(--om-semantic-focus-offset);
 }
 
-@supports not (scrollbar-gutter: stable) {
-  :root.om-stable-scrollbar { overflow-y: scroll; }
-  :root.om-stable-scrollbar > body[data-scroll-locked] { margin-right: 0 !important; }
+:root.docs-scrollbar-fallback {
+  scrollbar-gutter: auto;
+  overflow-y: scroll;
+}
+
+// Keep the space from the classic scrollbar while locking root scrolling.
+:root.docs-scrollbar-fallback[data-docs-scroll-locked] {
+  padding-inline-end: var(--docs-fallback-gutter);
+  overflow-y: hidden;
+}
+
+:root.docs-scrollbar-fallback > body[data-scroll-locked] {
+  margin-right: 0 !important;
 }
 
 .docs-main .body-copy {

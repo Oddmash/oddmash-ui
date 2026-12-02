@@ -581,4 +581,17 @@ const Root = () => {
   );
 };
 
+if (!CSS.supports('scrollbar-gutter', 'stable')) {
+  const { body, documentElement } = document;
+  documentElement.classList.add('docs-scrollbar-fallback');
+  new MutationObserver(() => {
+    const locked = body.hasAttribute('data-scroll-locked');
+    if (locked && !documentElement.hasAttribute('data-docs-scroll-locked')) {
+      const gutter = window.innerWidth - documentElement.clientWidth;
+      documentElement.style.setProperty('--docs-fallback-gutter', `${gutter}px`);
+    }
+    documentElement.toggleAttribute('data-docs-scroll-locked', locked);
+  }).observe(body, { attributeFilter: ['data-scroll-locked'] });
+}
+
 createRoot(document.getElementById('root')!).render(<Root />);

@@ -197,3 +197,41 @@ test('component section navigation exposes the selected heading below the sticky
   }
   await expect(page).toHaveURL(/#\/button$/);
 });
+
+
+test('the scrollbar fallback locks background scrolling without moving the documentation frame', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS);
+    CSS.supports = (condition: string, value?: string) => {
+      if (condition === 'scrollbar-gutter' && value === 'stable') return false;
+      return value === undefined ? supports(condition) : supports(condition, value);
+    };
+  });
+  await page.goto('/?lang=en#/overview');
+  if (browserName === 'chromium') {
+    await page.addStyleTag({ content: '::-webkit-scrollbar { width: 16px; }' });
+  }
+  const root = page.locator('html');
+  await expect(root).toHaveCSS('overflow-y', 'scroll');
+  await page.evaluate(() => scrollTo(0, 400));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(400);
+  const metrics = () => page.evaluate(() => [
+    scrollY,
+    document.body.clientWidth,
+    document.querySelector('.site-header .wordmark')!.getBoundingClientRect().left,
+    document.querySelector('#page-title')!.getBoundingClientRect().left,
+  ]);
+  const before = await metrics();
+  await page.getByRole('button', { name: 'Search documentation' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(root).toHaveCSS('overflow-y', 'hidden');
+  await page.keyboard.press('PageDown');
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  expect(await metrics()).toEqual(before);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(root).toHaveCSS('overflow-y', 'scroll');
+  expect(await metrics()).toEqual(before);
+});
