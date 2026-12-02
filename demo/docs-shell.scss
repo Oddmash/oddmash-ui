@@ -1,3 +1,5 @@
+@use '../src/generated/breakpoints' as *;
+
 .site-header .docs-search-trigger {
   display: flex;
   flex: 1 1 var(--docs-search-preferred-width);
@@ -88,7 +90,7 @@
   padding-inline: var(--docs-inline-padding);
 }
 
-@media (max-width: 760px) {
+@media (max-width: $compact) {
   .docs-app .docs-frame {
     padding-inline: var(--om-semantic-space-md);
   }
@@ -235,19 +237,6 @@
   align-items: baseline;
   gap: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
   color: var(--om-semantic-color-muted);
-}
-
-.docs-section-links > button {
-  min-block-size: var(--om-semantic-control-height);
-  padding-inline: var(--om-semantic-space-sm);
-  border: var(--om-semantic-border-width) solid var(--docs-stroke);
-  border-radius: var(--om-semantic-radius-sm);
-  color: var(--om-semantic-color-text);
-  background: var(--docs-panel);
-}
-
-.docs-section-links > button:hover {
-  border-color: var(--om-semantic-color-border);
 }
 
 .docs-main .doc-section h2[tabindex] {

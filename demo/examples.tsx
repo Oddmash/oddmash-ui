@@ -260,11 +260,11 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
           ['accessibility-heading', 'Accessibility'],
           ['api-heading', 'API reference'],
         ].map(([target, label]) => (
-          <button key={target} type="button" onClick={() => {
+          <Button key={target} variant="secondary" size="sm" onClick={() => {
             const heading = document.getElementById(target);
             heading?.focus({ preventScroll: true });
             heading?.scrollIntoView({ block: 'start' });
-          }}>{t(label)}</button>
+          }}>{t(label)}</Button>
         ))}
       </nav>
       <section className="doc-section" aria-labelledby="playground-heading">
