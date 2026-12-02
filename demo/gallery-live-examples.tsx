@@ -64,15 +64,20 @@ const CreateProject = () => {
   }, [state]);
 
   return (
-    <Button
-      aria-busy={state === 'creating'}
-      aria-disabled={state === 'creating' || undefined}
-      onClick={() => { if (state !== 'creating') setState('creating'); }}
-    >
-      {state === 'creating' && <Spinner />}
-      {state === 'created' && <span aria-hidden="true">✓ </span>}
-      <span aria-live="polite">{t(state === 'created' ? 'Project created' : 'Create project')}</span>
-    </Button>
+    <div className="gallery-example-controls">
+      <Button
+        aria-busy={state === 'creating'}
+        aria-disabled={state === 'creating' || undefined}
+        onClick={() => { if (state !== 'creating') setState('creating'); }}
+      >
+        {state === 'creating' && <Spinner />}
+        {state === 'created' && <span aria-hidden="true">✓ </span>}
+        <span>{t(state === 'created' ? 'Project created' : 'Create project')}</span>
+      </Button>
+      <span role="status" className="gallery-visually-hidden">
+        {state === 'created' ? t('Project created') : ''}
+      </span>
+    </div>
   );
 };
 
@@ -379,10 +384,12 @@ const LocalLinkSample = ({ type }: { type: 'link-controls' | 'link-card' | 'site
           </SiteHeader>
         </>
       )}
-      {selection && <Card className="gallery-example-controls" role="status">
-        <strong>{t(selection)}</strong>
-        <span>{t('Learn how to use the library.')}</span>
-      </Card>}
+      <div role="status">
+        {selection && <Card className="gallery-example-controls">
+          <strong>{t(selection)}</strong>
+          <span>{t('Learn how to use the library.')}</span>
+        </Card>}
+      </div>
     </div>
   );
 };
