@@ -111,11 +111,17 @@ test('section landings prioritize destinations and keep additional material avai
 
 test('compact controls and native setup links preserve locale and theme', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  for (const locale of ['en', 'ko', 'ja', 'zh-CN']) {
+  for (const [locale, galleryTitle, sectionLabel] of [
+    ['en', 'Components', 'On this page'],
+    ['ko', '컴포넌트', '이 페이지의 목차'],
+    ['ja', 'コンポーネント', 'このページの目次'],
+    ['zh-CN', '组件', '本页目录'],
+  ]) {
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme });
       await page.goto(`/?lang=${locale}#/overview`);
       await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
+      await expect(page.getByRole('heading', { name: galleryTitle, exact: true, level: 1 })).toBeVisible();
       const filter = page.locator('.gallery-compact-filter').getByRole('combobox');
       await expect(filter).toHaveAccessibleName(/.+/);
       await filter.press('Enter');
@@ -131,6 +137,10 @@ test('compact controls and native setup links preserve locale and theme', async 
       await expect(directory).toBeHidden();
       await expect(toggle).toBeFocused();
 
+      await page.goto(`/?lang=${locale}#/button`);
+      await expect(page.locator('.docs-section-links').getByText(sectionLabel, { exact: true })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
+
       await page.locator('.docs-section-nav a[href="#/installation"]').click();
       await page.locator('.docs-disclosure summary').click();
       await expect(page.locator('.docs-disclosure a[href*="/native-frontends"]')).toHaveAttribute('href',
@@ -141,4 +151,49 @@ test('compact controls and native setup links preserve locale and theme', async 
   await expect(page.locator('.site-header')).toHaveCSS('max-inline-size', '1260px');
   await expect(page.locator('.page-heading p')).toHaveCSS('max-inline-size', /^[0-9.]+px$/);
   expect(await page.locator('.page-heading p').evaluate(element => getComputedStyle(element).getPropertyValue('--docs-heading-copy-measure').trim())).toBe('64ch');
+});
+
+test('documentation edges stay aligned through overflow and modal scroll lock', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/?lang=en#/patterns');
+  if (browserName === 'chromium') {
+    await page.addStyleTag({ content: '::-webkit-scrollbar { width: 16px; }' });
+  }
+  await expect(page.locator('html')).toHaveCSS('scrollbar-gutter', 'stable');
+  const edges = () => page.evaluate(() => {
+    const header = document.querySelector('.site-header .wordmark')!.getBoundingClientRect();
+    const nav = document.querySelector('.docs-section-nav')!;
+    const heading = document.querySelector('#page-title')!.getBoundingClientRect();
+    return [header.left, nav.getBoundingClientRect().left + parseFloat(getComputedStyle(nav).paddingLeft), heading.left];
+  });
+  const shortEdges = await edges();
+  expect(shortEdges.every(edge => Math.abs(edge - shortEdges[0]) <= 1)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+
+  await page.locator('.docs-section-nav a[href="#/overview"]').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
+  expect(await edges()).toEqual(shortEdges);
+
+  await page.getByRole('button', { name: 'Search documentation' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect.poll(edges).toEqual(shortEdges);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await edges()).toEqual(shortEdges);
+});
+
+test('component section navigation exposes the selected heading below the sticky header', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/?lang=en#/button');
+  const sections = page.getByRole('navigation', { name: 'Component guide sections' });
+  for (const name of ['Playground', 'Usage', 'Accessibility', 'API reference']) {
+    await sections.getByRole('button', { name, exact: true }).press('Enter');
+    const heading = page.getByRole('heading', { name, exact: true });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    expect(await heading.evaluate(element => element.getBoundingClientRect().top >=
+      document.querySelector('.docs-top')!.getBoundingClientRect().bottom - 1)).toBe(true);
+  }
+  await expect(page).toHaveURL(/#\/button$/);
 });

@@ -17,7 +17,7 @@ test('density is scoped, reversible and independent of theme', async ({ page }) 
   await expect(page.locator('.docs-search-trigger')).toHaveCSS('min-height', '36px');
   await chooseDocsTheme(page, 'Dark');
   await expect(button).toHaveCSS('min-height', '44px');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
 });
 
 test('theme selection switches foreground and background without interpolating them', async ({ page }) => {
@@ -61,7 +61,7 @@ test('appearance examples fit narrow and wide layouts and retain focus in a scop
       await expect(workspace.getByRole('textbox')).toHaveCSS('min-height', '28px');
       await expect(settings.getByRole('textbox')).toHaveCSS('min-height', '36px');
       await expect(tasks.getByRole('textbox')).toHaveCSS('min-height', '44px');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
     }
   }
 

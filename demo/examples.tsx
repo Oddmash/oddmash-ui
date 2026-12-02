@@ -252,9 +252,24 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
     : '';
   return (
     <>
+      <nav className="docs-section-links" aria-label={t('Component guide sections')}>
+        <span aria-hidden="true">{t('On this page')}</span>
+        {[
+          ['playground-heading', 'Playground'],
+          ['usage-heading', 'Usage'],
+          ['accessibility-heading', 'Accessibility'],
+          ['api-heading', 'API reference'],
+        ].map(([target, label]) => (
+          <Button key={target} variant="secondary" size="sm" onClick={() => {
+            const heading = document.getElementById(target);
+            heading?.focus({ preventScroll: true });
+            heading?.scrollIntoView({ block: 'start' });
+          }}>{t(label)}</Button>
+        ))}
+      </nav>
       <section className="doc-section" aria-labelledby="playground-heading">
         <div className="section-title">
-          <h2 id="playground-heading">{t('Playground')}</h2>
+          <h2 id="playground-heading" tabIndex={-1}>{t('Playground')}</h2>
         </div>
         <PreviewFrame view={view} onViewChange={setView}>
           {view === 'preview' ? (
@@ -316,18 +331,18 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
         </PreviewFrame>
       </section>
       <section className="doc-section" id="usage">
-        <h2>{t('Usage')}</h2>
+        <h2 id="usage-heading" tabIndex={-1}>{t('Usage')}</h2>
         <p className="body-copy">{t(info.usage)}</p>
       </section>
+      <section className="doc-section" id="accessibility">
+        <h2 id="accessibility-heading" tabIndex={-1}>{t('Accessibility')}</h2>
+        <p className="body-copy">{t(info.accessibility)}</p>
+      </section>
       <section className="doc-section" id="api">
-        <h2>{t('API reference')}</h2>
-        <p className="body-copy">
-          {t(
-            id === 'dialog'
-              ? 'Dialog controls state. Put native attributes, className, style, and refs on DialogContent or the other rendered parts.'
-              : 'Native attributes, className, style, and refs pass through to the underlying element.',
-          )}
-        </p>
+        <h2 id="api-heading" tabIndex={-1}>{t('API reference')}</h2>
+        {id === 'dialog' && <p className="body-copy">
+          {t('Dialog controls state. Put native attributes, className, style, and refs on DialogContent or the other rendered parts.')}
+        </p>}
         <div
           className="table-scroll"
           tabIndex={0}
@@ -357,12 +372,11 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
             </tbody>
           </table>
         </div>
+        {id !== 'dialog' && <p className="body-copy docs-api-note">
+          {t('Native attributes, className, style, and refs pass through to the underlying element.')}
+        </p>}
       </section>
       {id === "tooltip" && <section className="doc-section" id="static-tooltip"><h2>{t(staticTooltipHeading)}</h2><p className="body-copy">{t(staticTooltipUsage)}</p><Code>{staticTooltipCode}</Code></section>}
-      <section className="doc-section" id="accessibility">
-        <h2>{t('Accessibility')}</h2>
-        <p className="body-copy">{t(info.accessibility)}</p>
-      </section>
     </>
   );
 };

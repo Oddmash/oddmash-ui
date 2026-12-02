@@ -27,6 +27,7 @@ for (const direction of ['ltr', 'rtl']) {
     });
 
     const root = page.locator('html');
+    await root.evaluate((element) => element.classList.remove('om-stable-scrollbar'));
     await expect(root).toHaveCSS('scrollbar-gutter', 'auto');
     await root.evaluate((element) => element.classList.add('om-stable-scrollbar'));
     await expect(root).toHaveCSS('scrollbar-gutter', 'stable');

@@ -31,6 +31,14 @@ Use this workflow for substantive work in `Oddmash/oddmash-ui`. Treat the packag
 - Treat English as source copy. Update `demo/translations.ts` with Korean, Japanese, and Simplified Chinese for changed headings, descriptions, controls, error messages, and accessible labels. Keep API names, props, event names, and copyable code stable. Check the language choice survives reload and all four layouts fit at 320 px.
 - Keep preview code and the live example synchronized. For larger recipes, use the same example source for the preview and copyable code. When the public UI changes materially, keep the four READMEs linked to current light and dark captures.
 
+## Documentation layout and reading order
+
+- Share the same width and inline padding between the site header, section navigation and route content. Start article headings on that edge and limit the width of prose and examples inside the frame as needed.
+- Apply the existing `om-stable-scrollbar` utility to the documentation root before the app mounts. Check a short route, a long route and a dialog scroll lock with classic scrollbars. Compare the header and heading positions in each state. Overlay scrollbars should consume no extra space.
+- Give each route a heading that names the task. Show one representative action per gallery card, group search and filters together, and keep code and API detail on the component page.
+- Put usage and accessibility near the live example. Add in-page navigation when setup or API sections would otherwise require hunting. Move keyboard focus to the selected heading and account for sticky navigation.
+- Verify the visual hierarchy on the built site. Compare desktop and 320 px views with the actual content, contrast and keyboard controls, and check both themes and all supported languages whenever the shared shell changes.
+
 ## Components and exports
 
 - Preserve native element props, refs, `className`, and `style` behavior for wrapper components.

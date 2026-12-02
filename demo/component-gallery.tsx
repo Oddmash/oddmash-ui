@@ -166,7 +166,7 @@ export const ComponentGallery = ({
   return (
     <>
       <header className="gallery-heading">
-        <h1 id="page-title" tabIndex={-1}>Oddmash UI</h1>
+        <h1 id="page-title" tabIndex={-1}>{t('Components')}</h1>
         <p>{t('Try a component here, then open its guide for the details.')}</p>
       </header>
       <div className="gallery-tools">
