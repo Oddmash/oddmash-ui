@@ -229,7 +229,6 @@
 .docs-disclosure summary { cursor: pointer; font-weight: var(--gallery-selected-weight); }
 .docs-disclosure[open] summary { margin-block-end: var(--om-semantic-space-md); }
 
-
 .docs-section-links {
   display: flex;
   flex-wrap: wrap;
@@ -251,18 +250,18 @@
   border-color: var(--om-semantic-color-border);
 }
 
-.docs-main .doc-section > h2[tabindex] {
+.docs-main .doc-section h2[tabindex] {
   scroll-margin-block-start: calc(var(--docs-header-height) + var(--om-semantic-control-height) + var(--om-semantic-space-lg));
 }
 
-.docs-main .doc-section > h2[tabindex]:focus {
+.docs-main .doc-section h2[tabindex]:focus {
   outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
   outline-offset: var(--om-semantic-focus-offset);
 }
 
-
 @supports not (scrollbar-gutter: stable) {
   :root.om-stable-scrollbar { overflow-y: scroll; }
+  :root.om-stable-scrollbar > body[data-scroll-locked] { margin-right: 0 !important; }
 }
 
 .docs-main .body-copy {
