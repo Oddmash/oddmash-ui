@@ -1,0 +1,11 @@
+name: oddmash_ui_example
+publish_to: none
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  oddmash_ui:
+    path: ..
+flutter:
+  uses-material-design: true
