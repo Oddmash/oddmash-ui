@@ -12,11 +12,30 @@ Oddmash UI has source packages for SwiftUI, Jetpack Compose, and Flutter. This f
 
 ## Try the examples
 
-- **macOS:** Run `swift run --package-path packages/native-apple OddmashUIDemo`. For iOS or iPadOS, create a SwiftUI app in Xcode, add the local package at `packages/native-apple`, then use the demo's [Gallery view](../packages/native-apple/Sources/OddmashUIDemo/main.swift) in the app's `WindowGroup`.
-- **Android:** Open `packages/native-android` in Android Studio and run the `sample` configuration on an emulator or device. Enable the Android 36 SDK. For another app in a Gradle workspace, include the module at `packages/native-android/ui` from the consumer settings and add an `implementation(project(...))` dependency. Use compatible AGP and Kotlin Compose plugin versions.
+- **macOS:** Run `swift run --package-path packages/native-apple OddmashUIDemo`. For iOS or iPadOS, add `packages/native-apple` as a local Swift package in Xcode and link the `OddmashUI` product to the app target. Import `OddmashUI` and use its public views, or copy the [sample's `Gallery` view](../packages/native-apple/Sources/OddmashUIDemo/main.swift) into your app's Swift file containing `WindowGroup`. Keep the app's existing `@main` and use `Gallery()` inside that group.
+- **Android:** Open `packages/native-android` in Android Studio, install SDK 36, and run `sample` on an emulator or device.
 - **Flutter:** Run `flutter run -d chrome` from `packages/native-flutter/example`. In a Flutter app, add a path dependency on `packages/native-flutter`, then import `package:oddmash_ui/oddmash_ui.dart`. Use the app's existing runner for Android, iOS, or desktop integration.
 
 The examples let you press an enabled button, inspect its disabled state, and switch between the Gallery and About destinations. Each app owns the selected destination, state, and labels. Use your platform localization resources for those labels. SwiftUI chooses the platform-appropriate tab placement. Compose and Flutter expose bottom navigation components.
+
+### ### Add the Compose module to an existing Android app
+
+Place the Oddmash UI checkout beside your Android Gradle project. In the consumer's `settings.gradle.kts`, add the module path below. Adjust the path if your checkout lives elsewhere.
+
+```kotlin
+include(":oddmash-ui")
+project(":oddmash-ui").projectDir = file("../oddmash-ui/packages/native-android/ui")
+```
+
+In the app's `build.gradle.kts`, add the project dependency.
+
+```kotlin
+dependencies {
+    implementation(project(":oddmash-ui"))
+}
+```
+
+The sample uses JDK 17, compile SDK 36, AGP 8.13.2 and Kotlin plus the Compose compiler plugin 2.2.21. Make those plugins available in the consumer build and include Google's Maven repository and Maven Central.
 
 ## Theme and verification
 

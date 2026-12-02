@@ -12,11 +12,30 @@ Oddmash UI は SwiftUI、Jetpack Compose、Flutter 向けにソースパッケ�
 
 ## サンプルを実行する
 
-- **macOS** では `swift run --package-path packages/native-apple OddmashUIDemo` を実行します。iOS/iPadOS では Xcode で SwiftUI アプリを作成し、`packages/native-apple` をローカルパッケージとして追加して、アプリの `WindowGroup` で[サンプルの Gallery ビュー](../packages/native-apple/Sources/OddmashUIDemo/main.swift)を使用します。
-- **Android** では Android Studio で `packages/native-android` を開き、SDK 36 をインストールして、エミュレーターまたは実機で `sample` を実行します。別の Gradle アプリに組み込む場合は設定に `packages/native-android/ui` モジュールを追加し、`implementation(project(...))` で参照します。互換性のある AGP と Kotlin Compose プラグインを使用してください。
+- **macOS** では `swift run --package-path packages/native-apple OddmashUIDemo` を実行します。iOS/iPadOS では Xcode で `packages/native-apple` をローカル Swift パッケージとして追加し、アプリのターゲットに `OddmashUI` をリンクします。`OddmashUI` をインポートして公開ビューを使うか、[サンプルの `Gallery` ビュー](../packages/native-apple/Sources/OddmashUIDemo/main.swift)をアプリの `WindowGroup` がある Swift ファイルにコピーします。アプリの既存の `@main` を残して、`WindowGroup` 内に `Gallery()` を置きます。
+- **Android** では Android Studio で `packages/native-android` を開き、SDK 36 をインストールして、エミュレーターまたは実機で `sample` を実行します。
 - **Flutter** では `packages/native-flutter/example` 内で `flutter run -d chrome` を実行します。既存のアプリには `packages/native-flutter` をパス依存関係として追加し、`package:oddmash_ui/oddmash_ui.dart` をインポートします。Android、iOS、デスクトップではアプリ既存のランナーを使用します。
 
 サンプルでは有効・無効のボタンを確認し、Gallery と About を切り替えられます。選択状態と翻訳するラベルはアプリ側で管理します。SwiftUI はプラットフォームに合わせてタブ位置を決め、Compose と Flutter は下部ナビゲーションを提供します。
+
+### ### 既存の Android アプリに Compose モジュールを追加する
+
+Oddmash UI のチェックアウトを Android Gradle プロジェクトと同じ親ディレクトリに置きます。利用側の `settings.gradle.kts` に次を追加し、配置が異なる場合はパスを調整します。
+
+```kotlin
+include(":oddmash-ui")
+project(":oddmash-ui").projectDir = file("../oddmash-ui/packages/native-android/ui")
+```
+
+アプリの `build.gradle.kts` にプロジェクト依存関係を追加します。
+
+```kotlin
+dependencies {
+    implementation(project(":oddmash-ui"))
+}
+```
+
+サンプルは JDK 17、compile SDK 36、AGP 8.13.2、Kotlin と Compose コンパイラープラグイン 2.2.21 を使用します。利用側のビルドでこれらのプラグインを解決できるようにし、Google Maven リポジトリと Maven Central を含めてください。
 
 ## テーマと検証
 

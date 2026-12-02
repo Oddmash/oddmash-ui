@@ -12,11 +12,30 @@ Oddmash UI는 SwiftUI, Jetpack Compose, Flutter에서 가져다 쓸 수 있는 �
 
 ## 예제 실행
 
-- **macOS**에서는 `swift run --package-path packages/native-apple OddmashUIDemo`를 실행합니다. iOS/iPadOS에서는 Xcode에서 SwiftUI 앱을 만들고 `packages/native-apple`을 로컬 패키지로 추가한 뒤, [예제의 Gallery 뷰](../packages/native-apple/Sources/OddmashUIDemo/main.swift)를 앱의 `WindowGroup`에서 사용합니다.
-- **Android**에서는 Android Studio로 `packages/native-android`를 열고 SDK 36을 설치한 뒤 에뮬레이터나 기기에서 `sample` 구성을 실행합니다. 다른 Gradle 앱에서 사용하려면 설정에 `packages/native-android/ui` 모듈을 포함하고 `implementation(project(...))` 의존성을 추가합니다. 호환되는 AGP와 Kotlin Compose 플러그인이 필요합니다.
+- **macOS**에서는 `swift run --package-path packages/native-apple OddmashUIDemo`를 실행합니다. iOS/iPadOS에서는 Xcode에 `packages/native-apple`을 로컬 Swift 패키지로 추가하고 앱 타깃에 `OddmashUI` 제품을 연결합니다. `OddmashUI`를 임포트하고 공개 뷰를 사용하거나, [예제의 `Gallery` 뷰](../packages/native-apple/Sources/OddmashUIDemo/main.swift)를 앱의 `WindowGroup`이 있는 Swift 파일에 복사합니다. 기존 `@main`은 유지하고 `WindowGroup` 안에서 `Gallery()`를 호출합니다.
+- **Android**에서는 Android Studio로 `packages/native-android`를 열고 SDK 36을 설치한 뒤 에뮬레이터나 기기에서 `sample`을 실행합니다.
 - **Flutter**에서는 `packages/native-flutter/example`에서 `flutter run -d chrome`을 실행합니다. 기존 Flutter 앱에는 `packages/native-flutter`를 경로 의존성으로 추가하고 `package:oddmash_ui/oddmash_ui.dart`를 가져옵니다. Android, iOS, 데스크톱에서는 앱에 있는 플랫폼 러너를 사용합니다.
 
 예제에서 버튼의 활성·비활성 상태를 비교하고 Gallery와 About 탭을 전환할 수 있습니다. 탭 선택, 상태, 번역 문자열은 앱이 관리합니다. SwiftUI는 플랫폼에 맞게 탭 위치를 정하고, Compose와 Flutter는 하단 탐색을 제공합니다.
+
+### ### 기존 Android 앱에 Compose 모듈 연결
+
+Oddmash UI 저장소와 Android Gradle 프로젝트를 같은 상위 디렉터리에 둡니다. 앱의 `settings.gradle.kts`에 모듈을 추가합니다. 저장소 위치가 다르면 경로를 변경합니다.
+
+```kotlin
+include(":oddmash-ui")
+project(":oddmash-ui").projectDir = file("../oddmash-ui/packages/native-android/ui")
+```
+
+앱의 `build.gradle.kts`에 프로젝트 의존성을 추가합니다.
+
+```kotlin
+dependencies {
+    implementation(project(":oddmash-ui"))
+}
+```
+
+예제는 JDK 17, 컴파일 SDK 36, AGP 8.13.2, Kotlin 및 Compose 컴파일러 플러그인 2.2.21을 사용합니다. 앱의 빌드에서도 해당 플러그인을 사용할 수 있게 구성하고 Google Maven 저장소와 Maven Central을 포함합니다.
 
 ## 테마와 검증
 
