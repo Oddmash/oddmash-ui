@@ -14,6 +14,14 @@ test.describe('mobile browser emulation', () => {
 
   test('Slider trusted track taps keep the accessible value and fill in sync', async ({ page }) => {
     await page.goto('/?lang=en#/slider');
+    // Give the two parts distinct known colors without changing the fill rule under test.
+    await page.addStyleTag({ content: `.om-slider {
+      --om-semantic-color-action: rgb(215 35 70);
+      --om-semantic-color-muted: rgb(32 44 160);
+      --om-semantic-color-surface: rgb(32 44 160);
+    }` });
+    const filled = [215, 35, 70, 255];
+    const unfilled = [32, 44, 160, 255];
     const slider = page.getByRole('slider', { name: 'Width' });
     await expect(slider).toHaveValue('320');
     await slider.evaluate(element => {
@@ -37,7 +45,8 @@ test.describe('mobile browser emulation', () => {
         return Math.abs(fill - (value - 100) / 5);
       }).toBeLessThan(0.01);
       const screenshot = await slider.screenshot({ animations: 'disabled', scale: 'css' });
-      const [left, middle, right] = await page.evaluate(async png => {
+      const fractions = [0.12, 0.5, 0.88];
+      const pixels = await page.evaluate(async ({ png, fractions }) => {
         const image = new Image();
         image.src = `data:image/png;base64,${png}`;
         await image.decode();
@@ -46,12 +55,12 @@ test.describe('mobile browser emulation', () => {
         canvas.height = image.height;
         const context = canvas.getContext('2d')!;
         context.drawImage(image, 0, 0);
-        return [0.12, 0.5, 0.88].map(fraction => Array.from(context.getImageData(
+        return fractions.map(fraction => Array.from(context.getImageData(
           Math.floor(canvas.width * fraction), Math.floor(canvas.height / 2), 1, 1,
         ).data));
-      }, screenshot.toString('base64'));
-      expect(left).not.toEqual(right);
-      expect(middle).toEqual(fraction < 0.5 ? right : left);
+      }, { png: screenshot.toString('base64'), fractions });
+      const progress = (value - 100) / 500;
+      expect(pixels).toEqual(fractions.map(position => position < progress ? filled : unfilled));
     }
   });
 
