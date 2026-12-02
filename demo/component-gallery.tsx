@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Button, Input } from '@oddmash/ui';
+import { Button, Input, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
 import { GalleryLiveExample } from './gallery-live-examples';
@@ -110,6 +110,7 @@ export const ComponentGallery = ({
   const [touchTarget, setTouchTarget] = useState('');
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => reducedMotion().matches);
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
+  const motionLabel = t(prefersReducedMotion ? 'Previews paused' : paused ? 'Resume previews' : 'Pause previews');
 
   useEffect(() => {
     const media = reducedMotion();
@@ -166,7 +167,7 @@ export const ComponentGallery = ({
     <>
       <header className="gallery-heading">
         <h1 id="page-title" tabIndex={-1}>Oddmash UI</h1>
-        <p>{t('React components and design tokens for Oddmash developer tools.')}</p>
+        <p>{t('Try a component here, then open its guide for the details.')}</p>
       </header>
       <div className="gallery-tools">
         <Input
@@ -176,9 +177,18 @@ export const ComponentGallery = ({
           value={filters.query}
           onChange={(event) => onFilters({ ...filters, query: event.target.value })}
         />
-        <Button variant="secondary" onClick={onPause} disabled={prefersReducedMotion}>
-          {t(prefersReducedMotion ? 'Previews paused' : paused ? 'Resume previews' : 'Pause previews')}
+        <Button className="gallery-motion-toggle" variant="secondary" onClick={onPause} disabled={prefersReducedMotion} aria-label={motionLabel} title={motionLabel}>
+          <span className="gallery-motion-icon" aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
+          <span className="gallery-motion-label">{motionLabel}</span>
         </Button>
+        <div className="gallery-compact-filter">
+          <Select
+            aria-label={t('Component categories')}
+            value={filters.category}
+            options={Object.entries(categories).map(([value, label]) => ({ value, label: t(label) }))}
+            onValueChange={(category) => onFilters({ ...filters, category: category as Category })}
+          />
+        </div>
         <div className="gallery-filters" role="group" aria-label={t('Component categories')}>
           {Object.entries(categories).map(([category, label]) => (
             <Button
@@ -217,7 +227,6 @@ export const ComponentGallery = ({
                   {item.label} <span aria-hidden="true">→</span>
                 </a>
               </h2>
-              <p>{t(item.description)}</p>
             </div>
           </li>
         ))}

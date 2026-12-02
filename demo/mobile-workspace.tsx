@@ -47,14 +47,11 @@ export const MobileWorkspace = () => {
 
   return (
     <section aria-labelledby="mobile-guides" className="mobile-showcase" style={{ '--showcase-min': galleryTokens.previewMinimum, '--mobile-showcase-column-min': galleryTokens.mobileColumnMinimum } as CSSProperties}>
-      <p><code>@oddmash/ui</code> · {t('Experimental alpha')}</p>
-      <p><a href="./mobile/#components">{t('Try all six Mobile examples')}</a></p>
-      <h2 id="mobile-guides">{t('Component guides')}</h2>
-      <ul className="mobile-showcase-index">
-        {components.map(([name, slug]) => (
-          <li key={slug}><a href={guideUrl(slug)}>{localized?.titles[slug] ?? name}</a></li>
-        ))}
-      </ul>
+      <div className="mobile-showcase-meta">
+        <p><code>@oddmash/ui</code> · {t('Experimental alpha')}</p>
+        <a href="./mobile/#components">{t('Try all six Mobile examples')} <span aria-hidden="true">↗</span></a>
+      </div>
+      <h2 className="sr-only">{t('Try all six Mobile examples')}</h2>
       <div className="mobile-showcase-examples">
         {example(0, <>
           <Button ref={sheetTrigger} onClick={() => setSheet(true)}>{t('Open filters')}</Button>
@@ -89,6 +86,12 @@ export const MobileWorkspace = () => {
           <BottomNavigation label={title(5)} items={items} activeId={destination} />
         </>)}
       </div>
+      <h2 id="mobile-guides">{t('Component guides')}</h2>
+      <ul className="mobile-showcase-index">
+        {components.map(([name, slug]) => (
+          <li key={slug}><a href={guideUrl(slug)}>{localized?.titles[slug] ?? name}</a></li>
+        ))}
+      </ul>
       <p>
         <a href={guideUrl('support')}>{t('Support and limitations')}</a>{' · '}
         <a href={guideUrl('device-tests')}>{t('Device verification')}</a>{' · '}

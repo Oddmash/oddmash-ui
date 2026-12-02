@@ -5,6 +5,9 @@ import {
   Button,
   ButtonLink,
   Card,
+  Avatar,
+  CodeBlock,
+  CodeBlockContent,
   CommandPalette,
   DatePicker,
   DateRangePicker,
@@ -16,18 +19,11 @@ import {
   DialogTitle,
   DialogTrigger,
   EmptyState,
-  IconButton,
-  IconLink,
   Input,
-  Kbd,
   LinkCard,
-  PlatformLink,
-  PlatformLinks,
   Progress,
   Prose,
   ScrollHeader,
-  SiteFooter,
-  SiteFooterInner,
   SiteHeader,
   SiteHeaderInner,
   SiteNav,
@@ -35,6 +31,12 @@ import {
   Spinner,
   Switch,
   TableOfContents,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  ToggleGroup,
+  ToggleGroupItem,
   Toast,
   ToastProvider,
   Tooltip,
@@ -95,7 +97,7 @@ const ProjectDialog = ({ container }: { container: HTMLElement }) => {
         <DialogTrigger asChild>
           <Button variant="secondary">{t('Edit project')}</Button>
         </DialogTrigger>
-        <span role="status">{name}</span>
+        <span role="status">{name === projectName ? '' : name}</span>
       </div>
       <DialogContent container={container}>
         <DialogTitle>{t('Project settings')}</DialogTitle>
@@ -267,7 +269,6 @@ const GalleryToast = ({ managed }: { managed: boolean }) => {
 
 const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' | 'skeleton' }) => {
   const { t } = useLocale();
-  const controlId = useId();
   const [visible, setVisible] = useState(false);
   const [complete, setComplete] = useState(false);
 
@@ -277,32 +278,22 @@ const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' | 'skeleton' })
     return () => window.clearTimeout(timer);
   }, [complete, visible]);
 
+  const running = visible && !complete;
+  const label = kind === 'progress' ? 'Exporting events (65%)' : kind === 'spinner' ? 'Connecting to inspector' : 'Loading event details';
+  const status = visible ? t(complete ? 'Done' : label) : '';
+
   return (
-    <div className="gallery-example-controls">
-      <Button
-        variant="secondary"
-        aria-controls={controlId}
-        aria-expanded={visible}
-        onClick={() => {
-          setVisible(!visible);
-          setComplete(false);
-        }}
-      >
-        {t(visible ? 'Reset demo' : 'Show loading state')}
-      </Button>
-      <div id={controlId} hidden={!visible}>
-        {visible && kind === 'progress' && (
-          <Progress aria-label={t(complete ? 'Done' : 'Exporting events (65%)')} value={complete ? 100 : 65} max={100} data-om-progress-motion />
-        )}
-        <div role="status">
-          {visible && (complete ? t('Done') : (
-            <>
-              {kind === 'spinner' && <><Spinner /><span className="gallery-visually-hidden">{t('Connecting to inspector')}</span></>}
-              {kind === 'skeleton' && <><Skeleton /><Skeleton style={{ width: '65%' }} /><span className="gallery-visually-hidden">{t('Loading event details')}</span></>}
-            </>
-          ))}
-        </div>
+    <div className="gallery-example-controls gallery-loading-example" data-running={running || undefined}>
+      <div className="gallery-loading-mark" aria-hidden="true">
+        {kind === 'progress' && <Progress value={complete ? 100 : visible ? 65 : 40} max={100} data-om-progress-motion />}
+        {kind === 'spinner' && <Spinner />}
+        {kind === 'skeleton' && <><Skeleton /><Skeleton style={{ width: '65%' }} /></>}
       </div>
+      <Button variant="secondary" size="sm" onClick={() => {
+        setVisible(!visible);
+        setComplete(false);
+      }}>{t(visible ? 'Reset demo' : 'Show loading state')}</Button>
+      <div className="gallery-visually-hidden" role="status">{status}</div>
     </div>
   );
 };
@@ -354,17 +345,6 @@ const LocalLinkSample = ({ type }: { type: 'link-controls' | 'link-card' | 'site
       {type === 'link-controls' && (
         <div className="gallery-example-actions">
           <ButtonLink href="#/link-controls" onClick={event => choose(event, 'Usage guide')}>{t('Read guide')}</ButtonLink>
-          <IconButton aria-label={t('Open search example')} onClick={() => setSelection('Search documentation')}>
-            <span aria-hidden="true">⌕</span>
-          </IconButton>
-          <IconLink href="#/link-controls" aria-label={t('Open reference example')} onClick={event => choose(event, 'API reference')}>
-            <span aria-hidden="true">↗</span>
-          </IconLink>
-          <PlatformLinks role="group" aria-label={t('Platform links')}>
-            <PlatformLink platform="github" href="#/link-controls" aria-label="GitHub" onClick={event => choose(event, 'GitHub')} />
-            <PlatformLink platform="npm" href="#/link-controls" aria-label="npm" onClick={event => choose(event, 'npm')} />
-          </PlatformLinks>
-          <Kbd>Ctrl K</Kbd>
         </div>
       )}
       {type === 'link-card' && (
@@ -384,7 +364,6 @@ const LocalLinkSample = ({ type }: { type: 'link-controls' | 'link-card' | 'site
               </SiteNav>
             </SiteHeaderInner>
           </SiteHeader>
-          <SiteFooter><SiteFooterInner>{t('Open source')}</SiteFooterInner></SiteFooter>
         </>
       )}
       <span role="status">{t(selection)}</span>
@@ -412,10 +391,7 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
       return <CreateProject />;
     case 'input':
       return (
-        <label className="gallery-sample-stack">
-          {t('Project name')}
-          <Input placeholder={t('Your next idea')} />
-        </label>
+        <Input className="gallery-sample-stack" aria-label={t('Project name')} placeholder={t('Your next idea')} />
       );
     case 'card':
       return <Card className="gallery-sample-card"><strong>{projectName}</strong><Badge>{t('Active')}</Badge></Card>;
@@ -423,6 +399,28 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
       return <Badge tone="accent">{t('Active')}</Badge>;
     case 'switch':
       return <label className="example-choice"><Switch defaultChecked /> {t('Capture interactions')}</label>;
+    case 'tabs':
+      return (
+        <Tabs defaultValue="activity" className="gallery-compact-tabs">
+          <TabsList aria-label={t('Project views')} indicatorMotion="slide">
+            <TabsTrigger value="activity">{t('Activity')}</TabsTrigger>
+            <TabsTrigger value="settings">{t('Settings')}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="activity">{t('Project created')}</TabsContent>
+          <TabsContent value="settings">{t('Project settings')}</TabsContent>
+        </Tabs>
+      );
+    case 'toggle-group':
+      return (
+        <ToggleGroup aria-label={t('View mode')} type="single" defaultValue="grid">
+          <ToggleGroupItem value="grid">{t('Grid view')}</ToggleGroupItem>
+          <ToggleGroupItem value="list">{t('List view')}</ToggleGroupItem>
+        </ToggleGroup>
+      );
+    case 'avatar':
+      return <Avatar label={t('Design team')}>DT</Avatar>;
+    case 'code-block':
+      return <CodeBlock><CodeBlockContent tabIndex={0} role="region" aria-label={t('Terminal code')}><code>npm install @oddmash/ui</code></CodeBlockContent></CodeBlock>;
     case 'dialog':
       return <GalleryOverlay>{container => <ProjectDialog container={container} />}</GalleryOverlay>;
     case 'tooltip':
