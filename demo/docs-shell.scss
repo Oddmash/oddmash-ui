@@ -79,3 +79,140 @@
 :root[data-om-theme-switching] .docs-app *::after {
   transition-duration: 0s !important;
 }
+
+// A shared canvas for the gallery, section indexes, and reading pages.
+.docs-app {
+  --docs-sidebar-width: 0px;
+}
+
+.docs-app .docs-main {
+  margin-inline: auto;
+}
+
+.docs-app .docs-main.section-article {
+  max-inline-size: var(--docs-article-measure);
+}
+
+.docs-app .docs-top .site-header {
+  max-inline-size: var(--docs-header-measure);
+  margin-inline: auto;
+}
+
+.docs-app .menu-toggle {
+  display: grid;
+  place-items: center;
+}
+
+.docs-app .docs-directory-popover {
+  position: absolute;
+  inset: 100% var(--om-semantic-space-md) auto auto;
+  z-index: var(--docs-menu-layer);
+  display: block;
+  width: min(var(--docs-directory-measure), calc(100% - 2 * var(--om-semantic-space-md)));
+  max-block-size: calc(100dvh - var(--docs-header-height) - var(--om-semantic-control-height) - var(--om-semantic-space-lg));
+  box-sizing: border-box;
+  padding: var(--om-semantic-space-md);
+  border: var(--om-semantic-border-width) solid var(--docs-stroke);
+  border-radius: var(--om-semantic-radius-lg);
+  background: var(--docs-panel);
+  box-shadow: var(--om-semantic-shadow);
+}
+
+.docs-app .docs-directory-popover[hidden] { display: none; }
+.docs-directory-popover nav { display: block; }
+
+.docs-app .breadcrumb {
+  border: 0;
+  padding-block: var(--om-semantic-space-lg) 0;
+}
+
+.docs-app .breadcrumb a:hover { text-decoration: underline; }
+
+.docs-app .page-heading {
+  padding-block: var(--gallery-intro-top-min) var(--gallery-intro-bottom-min);
+  margin-block-end: var(--om-semantic-space-lg);
+  border-block-end: var(--om-semantic-border-width) solid var(--docs-stroke);
+}
+
+.docs-app .page-heading h1 {
+  font-size: clamp(var(--gallery-title-min), 5vw, var(--gallery-title-max));
+  font-weight: var(--gallery-title-weight);
+  line-height: var(--gallery-title-line);
+  overflow-wrap: anywhere;
+}
+
+.docs-app .section-article .page-heading {
+  padding-block-start: var(--om-semantic-space-lg);
+}
+
+.docs-app .page-heading p {
+  margin-block: var(--om-semantic-space-sm) 0;
+  max-inline-size: var(--docs-heading-copy-measure);
+}
+
+.pattern-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--gallery-column-width)), 1fr));
+  gap: var(--om-semantic-space-md);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pattern-directory > li { display: grid; min-inline-size: 0; }
+
+.pattern-directory a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr;
+  align-items: baseline;
+  gap: var(--om-semantic-space-sm);
+  min-inline-size: 0;
+  padding: var(--om-semantic-space-lg);
+  border: var(--om-semantic-border-width) solid var(--docs-stroke);
+  border-radius: var(--om-semantic-radius-lg);
+  background: var(--docs-panel);
+  overflow-wrap: anywhere;
+}
+
+.pattern-directory a:hover { background: var(--om-semantic-color-bg); }
+.directory-index, .directory-arrow { color: var(--om-semantic-color-muted); }
+.directory-index { font-family: var(--om-semantic-font-mono-family); }
+.directory-title { font-weight: var(--gallery-title-weight); }
+.directory-description { grid-column: 2 / -1; color: var(--om-semantic-color-muted); }
+
+.docs-steps {
+  display: grid;
+  gap: var(--om-semantic-space-md);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.docs-steps > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--om-semantic-space-md);
+  counter-increment: step;
+}
+
+.docs-steps > li::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--om-semantic-font-mono-family);
+  color: var(--om-semantic-color-muted);
+  padding-block-start: var(--om-semantic-space-lg);
+}
+
+.docs-steps > li > section,
+.docs-disclosure {
+  min-inline-size: 0;
+  padding: var(--om-semantic-space-md) var(--om-semantic-space-lg);
+  margin-block: 0;
+  border: var(--om-semantic-border-width) solid var(--docs-stroke);
+  border-radius: var(--om-semantic-radius-lg);
+  background: var(--docs-panel);
+}
+
+.docs-disclosure { margin-block: var(--om-semantic-space-lg); }
+.docs-disclosure summary { cursor: pointer; font-weight: var(--gallery-selected-weight); }
+.docs-disclosure[open] summary { margin-block-end: var(--om-semantic-space-md); }

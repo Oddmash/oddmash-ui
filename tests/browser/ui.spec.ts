@@ -145,6 +145,7 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   expect(await page.locator('html').getAttribute('data-copied')).toContain(
     'variant="secondary"',
   );
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await navigation.getByRole('link', { name: 'Tabs', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity' }).focus();
   await page.keyboard.press('ArrowRight');
@@ -154,6 +155,7 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   );
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Activity' })).toBeFocused();
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await navigation.getByRole('link', { name: 'Tokens', exact: true }).click();
   const tokenTable = page.getByRole('table');
   await expect(
@@ -186,7 +188,7 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
     await expect(tokenTable.getByText(token.slice(4, -1), { exact: true })).toBeVisible();
   }
   await page.reload();
-  await expect(page.locator('#page-title')).toHaveText('Tokens');
+  await expect(page.locator('#page-title')).toHaveText('Design tokens');
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(navigation).toBeHidden();
   await searchTrigger.click();
@@ -286,6 +288,7 @@ test('installation links distinguish the published package from source', async (
   await expect(
     content.getByRole('link', { name: 'npm', exact: true }),
   ).toHaveAttribute('href', 'https://www.npmjs.com/package/@oddmash/ui');
+  await content.getByText('More setup options', { exact: true }).click();
   await expect(
     content.getByRole('link', { name: 'GitHub repository' }),
   ).toHaveAttribute('href', 'https://github.com/Oddmash/oddmash-ui');
@@ -468,7 +471,7 @@ test('language switch translates docs and persists across reloads', async ({
   await expect(language).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('wide layouts center docs within the space beyond the sidebar', async ({
+test('wide layouts center both the gallery and the article without a permanent sidebar', async ({
   page,
 }) => {
   for (const width of [1440, 1920, 2560]) {
@@ -476,11 +479,10 @@ test('wide layouts center docs within the space beyond the sidebar', async ({
     for (const path of ['overview', 'button']) {
       await page.goto(`/#/${path}`);
       await expect(page.locator('#page-title')).toBeVisible();
-      const sidebar = await page.locator('#docs-sidebar').boundingBox();
+      await expect(page.locator('#docs-sidebar')).toBeHidden();
       const breadcrumb = await page.locator(path === 'overview' ? '.gallery-heading' : '.breadcrumb').boundingBox();
       expect(breadcrumb).not.toBeNull();
-      const laneStart = sidebar ? sidebar.x + sidebar.width : 0;
-      const leftSpace = breadcrumb!.x - laneStart;
+      const leftSpace = breadcrumb!.x;
       const rightSpace = width - breadcrumb!.x - breadcrumb!.width;
       expect(Math.abs(leftSpace - rightSpace)).toBeLessThanOrEqual(1);
     }
@@ -492,6 +494,7 @@ test('route navigation is static while components keep their motion', async ({ p
   await page.goto('/#/button');
   const content = page.locator('.route-content');
   await expect(content).toHaveCSS('animation-name', 'none');
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await page.locator('#docs-sidebar').getByRole('link', { name: 'Select', exact: true }).click();
   await expect(page).toHaveURL(/#\/select$/);
   await expect(content).toHaveCSS('animation-name', 'none');

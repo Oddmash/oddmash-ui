@@ -39,20 +39,6 @@
   font-weight: var(--gallery-selected-weight);
 }
 
-.docs-app .sidebar {
-  inset-block-start: calc(var(--docs-header-height) + var(--om-semantic-control-height) + var(--om-semantic-border-width));
-  max-block-size: calc(100dvh - var(--docs-header-height) - var(--om-semantic-control-height) - var(--om-semantic-border-width));
-}
-
-.docs-app[data-gallery] .sidebar,
-.docs-app[data-gallery] .menu-toggle {
-  display: none;
-}
-
-.docs-app .docs-main.overview {
-  margin-inline: auto;
-}
-
 .gallery-heading {
   padding-block: clamp(var(--gallery-intro-top-min), 5vw, var(--gallery-intro-top-max))
     clamp(var(--gallery-intro-bottom-min), 4vw, var(--gallery-intro-bottom-max));
@@ -123,22 +109,15 @@
   background: var(--docs-panel);
 }
 
-@supports (grid-template-rows: subgrid) {
-  .gallery-grid > li {
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-  }
-}
-
 .gallery-sample {
   position: relative;
   display: grid;
   place-items: center;
-  min-block-size: var(--gallery-sample-height);
+  block-size: var(--gallery-sample-height);
+  box-sizing: border-box;
   min-inline-size: 0;
   padding: var(--om-semantic-space-lg);
-  background: var(--om-semantic-color-bg);
+  background: color-mix(in srgb, var(--docs-panel) 85%, var(--om-semantic-color-bg));
   border-start-start-radius: inherit;
   border-start-end-radius: inherit;
   transition: box-shadow var(--gallery-settle-duration) ease-out;
@@ -152,7 +131,7 @@
 .gallery-sample-content {
   display: grid;
   place-items: center;
-  inline-size: 100%;
+  inline-size: min(100%, var(--gallery-preview-measure));
   min-inline-size: 0;
 }
 
@@ -217,6 +196,13 @@
   }
 }
 
+.gallery-sample[data-preview='date-calendar'] { padding-block: var(--om-semantic-space-xs); }
+
+.gallery-sample[data-preview='date-calendar'] .om-date-calendar {
+  gap: var(--om-semantic-space-xs);
+  padding-block: var(--om-semantic-space-xs);
+}
+
 .gallery-sample[data-preview='date-calendar'] .gallery-sample-content > * {
   zoom: var(--gallery-calendar-scale);
 }
@@ -229,12 +215,15 @@
 
 .gallery-sample-card {
   display: grid;
-  justify-items: start;
-  gap: var(--om-semantic-space-sm);
+  justify-items: center;
+  text-align: center;
+  gap: var(--om-semantic-space-xs);
 }
 
 .gallery-caption {
-  padding: var(--om-semantic-space-md);
+  display: grid;
+  align-items: center;
+  padding: var(--om-semantic-space-sm) var(--om-semantic-space-md);
   border-block-start: var(--om-semantic-border-width) solid var(--docs-stroke);
 }
 
@@ -245,7 +234,7 @@
 
 .gallery-link {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--om-semantic-space-sm);
   font-size: var(--gallery-card-title);
@@ -259,30 +248,7 @@
   text-underline-offset: var(--gallery-link-underline-offset);
 }
 
-.gallery-caption p {
-  margin-block: var(--om-semantic-space-xs) 0;
-  color: var(--om-semantic-color-muted);
-  overflow-wrap: anywhere;
-}
-
-.pattern-directory {
-  display: grid;
-  gap: var(--om-semantic-space-md);
-  padding: 0;
-  list-style: none;
-}
-
-.pattern-directory > li {
-  padding: var(--om-semantic-space-lg);
-  background: var(--docs-panel);
-  border: var(--om-semantic-border-width) solid var(--docs-stroke);
-  border-radius: var(--om-semantic-radius-lg);
-}
-
-.pattern-directory p {
-  margin-block: var(--om-semantic-space-xs) 0;
-  color: var(--om-semantic-color-muted);
-}
+.gallery-motion-icon, .gallery-tools > .gallery-compact-filter { display: none; }
 
 @media (max-width: $compact) {
   .docs-section-nav {
@@ -294,5 +260,22 @@
   }
 
   .docs-section-nav a { padding-inline: 0; }
-  .gallery-tools > input { flex-basis: 100%; }
+  .gallery-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--om-semantic-space-sm);
+    min-inline-size: 0;
+  }
+
+  .gallery-motion-toggle { min-inline-size: var(--om-semantic-control-height); }
+  .gallery-motion-label { display: none; }
+  .gallery-motion-icon { display: inline; }
+  .gallery-filters { display: none; }
+  .gallery-tools > .gallery-compact-filter {
+    display: block;
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .gallery-compact-filter :is(.om-select-dropdown, .om-select) { inline-size: 100%; }
 }

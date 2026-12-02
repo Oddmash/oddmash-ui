@@ -18,6 +18,7 @@ test('gallery covers the catalog and preserves the results, position and card fo
   await page.goto('/#/overview');
   const main = page.getByRole('main');
   const cards = main.locator('.gallery-grid .gallery-link');
+  await expect(main.getByRole('combobox', { name: 'Component categories' })).toBeHidden();
   const hrefs = await cards.evaluateAll((links) => links.map((link) => {
     const destination = new URL((link as HTMLAnchorElement).href);
     return destination.hash || destination.pathname;
@@ -116,13 +117,18 @@ test('a gallery visit remembers scrolling before using browser history', async (
   await page.reload();
   await page.goForward();
   await expect(page).toHaveURL(/#\/overview$/);
-  await expect.poll(scrollY).toBe(position);
+  // WebKit can round the restored offset by one CSS pixel at Desktop Safari DPR.
+  await expect.poll(async () => Math.abs(await scrollY() - position)).toBeLessThanOrEqual(1);
 });
 
 test('compact localized gallery opens details, and section navigation reaches the moved examples', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto('/?lang=ko#/overview');
   const search = page.getByRole('searchbox', { name: '컴포넌트 검색' });
+  const category = page.getByRole('combobox', { name: '컴포넌트 분류' });
+  await category.click();
+  await page.getByRole('option', { name: '입력', exact: true }).click();
+  await expect(category).toHaveText('입력');
   await search.fill('날짜 범위');
   const card = page.getByRole('main').getByRole('link', { name: '기간 선택기', exact: true });
   await expect(card).toBeVisible();
@@ -148,12 +154,16 @@ const overflowingSamples = (samples: Locator) =>
       const box = sample.getBoundingClientRect();
       const content = sample.querySelector('[data-gallery-stage]')?.getBoundingClientRect();
       const tolerance = 1;
+      const centered = content &&
+        Math.abs(content.left + content.width / 2 - (box.left + box.width / 2)) <= tolerance &&
+        Math.abs(content.top + content.height / 2 - (box.top + box.height / 2)) <= tolerance;
       if (
         sample.scrollWidth <= sample.clientWidth + tolerance &&
         sample.scrollHeight <= sample.clientHeight + tolerance &&
         content &&
         content.width > 0 &&
         content.height > 0 &&
+        centered &&
         content.left >= box.left - tolerance &&
         content.top >= box.top - tolerance &&
         content.right <= box.right + tolerance &&
@@ -172,14 +182,16 @@ test('every catalog preview fits its card on desktop and mobile in both themes',
   await page.evaluate(() => document.fonts.ready);
   const samples = page.locator('.gallery-grid .gallery-sample');
   await expect(samples).toHaveCount(componentIds.length + mobileIds.length);
+  await expect(page.locator('.gallery-caption p')).toHaveCount(0);
 
   for (const width of [1440, 1024, 768, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const theme of ['Light', 'Dark'] as const) {
       await chooseDocsTheme(page, theme);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await samples.evaluateAll(elements => new Set(elements.map(element => Math.round(element.getBoundingClientRect().height))).size)).toBe(1);
       await expect.poll(() => overflowingSamples(samples), {
-        message: `Previews must fit their card at ${width}px in ${theme} theme`,
+        message: `Previews must fit and center in their card at ${width}px in ${theme} theme`,
       }).toEqual([]);
       if (width === 1440 || width === 320) {
         await page.screenshot({
@@ -410,4 +422,35 @@ test.describe('touch gallery', () => {
     await page.getByRole('link', { name: 'Switch', exact: true }).tap();
     await expect(page).toHaveURL(/#\/switch$/);
   });
+});
+
+test('loading cards require activation and show completion with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/overview');
+  for (const id of ['progress', 'spinner', 'skeleton']) {
+    const preview = page.locator(`.gallery-sample[data-preview="${id}"]`);
+    const mark = preview.locator('.gallery-loading-mark');
+    await expect(mark).toBeHidden();
+    await preview.getByRole('button', { name: 'Show loading state' }).click();
+    await expect(mark).toBeVisible();
+    const status = preview.getByRole('status');
+    await expect(status).toHaveCount(1);
+    await expect(status).toHaveText('Done');
+    await expect(status).toBeVisible();
+    expect(await status.evaluate(element => getComputedStyle(element).clipPath)).toBe('none');
+    if (id !== 'progress') await expect(mark).toBeHidden();
+    await preview.getByRole('button', { name: 'Reset demo' }).click();
+    await expect(mark).toBeHidden();
+  }
+});
+
+
+test('gallery Input keeps its associated label visible after typing', async ({ page }) => {
+  await page.goto('/?lang=en#/overview');
+  const sample = page.locator('.gallery-sample[data-preview="input"]');
+  const field = sample.getByRole('textbox', { name: 'Project name' });
+  await field.fill('A new project');
+  await expect(sample.getByText('Project name', { exact: true })).toBeVisible();
+  await expect(field).toHaveAccessibleName('Project name');
+  await expect(field).toHaveValue('A new project');
 });

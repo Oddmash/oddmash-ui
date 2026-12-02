@@ -75,7 +75,9 @@ test('all six Mobile examples run in the integrated documentation', async ({ pag
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('/#/mobile-interactions');
-  await expect(page.locator('[data-mobile-example]')).toHaveCount(6);
+  const showcase = page.getByRole('region', { name: 'Live examples' });
+  await expect(showcase.locator('[data-mobile-example]')).toHaveCount(6);
+  await expect(showcase.getByRole('heading', { name: 'Component guides' })).toBeVisible();
   const sheet = page.getByRole('button', { name: 'Open filters' });
   await sheet.click();
   await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
