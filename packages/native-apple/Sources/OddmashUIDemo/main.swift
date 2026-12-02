@@ -14,6 +14,7 @@ private struct Gallery: View {
     @Environment(\.colorScheme) private var scheme
     @State private var selection = Destination.gallery
     @State private var presses = 0
+    @State private var projectName = ""
     @State private var useDarkAppearance = false
 
     var body: some View {
@@ -29,12 +30,13 @@ private struct Gallery: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Button presses: \(presses)").font(.headline)
                                 OddmashButton(action: { presses += 1 }) { Text("Press") }
+                                OddmashTextField("Project name", text: $projectName, placeholder: "Your next idea")
                                 OddmashButton(action: {}) { Text("Disabled") }.disabled(true)
                             }
                         }
                     } else {
                         Text("About").font(.largeTitle)
-                        Toggle("Always use dark appearance", isOn: $useDarkAppearance)
+                        OddmashSwitch("Always use dark appearance", isOn: $useDarkAppearance)
                     }
                 }
                 .frame(maxWidth: 500, alignment: .leading)

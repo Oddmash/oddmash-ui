@@ -2,7 +2,7 @@
 
 [English](native-frontends.md) · **한국어** · [日本語](native-frontends.ja.md) · [简体中文](native-frontends.zh-CN.md)
 
-Oddmash UI는 SwiftUI, Jetpack Compose, Flutter에서 가져다 쓸 수 있는 소스 패키지를 제공합니다. 첫 구현 범위는 Button, Card, 앱이 선택 상태를 관리하는 탐색 컴포넌트와 라이트·다크 테마입니다. React의 모바일 인터랙션 6종은 [별도 API 가이드](mobile-ui-api.ko.md)에서 확인할 수 있습니다.
+Oddmash UI는 SwiftUI, Jetpack Compose, Flutter에서 가져다 쓸 수 있는 소스 패키지를 제공합니다. Button, Card, TextField, Switch, 앱이 상태를 관리하는 탐색, 라이트·다크 테마를 제공합니다. React의 모바일 인터랙션 6종은 [별도 API 가이드](mobile-ui-api.ko.md)에서 확인할 수 있습니다.
 
 | 패키지 | 대상 | 로컬 검증 |
 | --- | --- | --- |
@@ -17,6 +17,10 @@ Oddmash UI는 SwiftUI, Jetpack Compose, Flutter에서 가져다 쓸 수 있는 �
 - **Flutter**에서는 `packages/native-flutter/example`에서 `flutter run -d chrome`을 실행합니다. 기존 Flutter 앱에는 `packages/native-flutter`를 경로 의존성으로 추가하고 `package:oddmash_ui/oddmash_ui.dart`를 가져옵니다. Android, iOS, 데스크톱에서는 앱에 있는 플랫폼 러너를 사용합니다.
 
 예제에서 버튼의 활성·비활성 상태를 비교하고 Gallery와 About 탭을 전환할 수 있습니다. 탭 선택, 상태, 번역 문자열은 앱이 관리합니다. SwiftUI는 플랫폼에 맞게 탭 위치를 정하고, Compose와 Flutter는 하단 탐색을 제공합니다.
+
+### 텍스트 입력과 스위치
+
+`OddmashTextField`는 라벨이 있는 한 줄 입력, `OddmashSwitch`는 켜고 끄는 설정입니다. Gallery에서 프로젝트 이름을 편집하고 About에서 테마를 전환할 수 있습니다. 값과 번역 라벨은 앱이 관리합니다. SwiftUI는 바인딩과 `.disabled(true)`를, Compose는 값·콜백과 `enabled`를 사용합니다. Flutter는 앱이 `TextEditingController`를 생성하고 해제하며, 입력은 `enabled: false`, 스위치는 null 콜백으로 비활성화합니다.
 
 ### 기존 Android 앱에 Compose 모듈 연결
 

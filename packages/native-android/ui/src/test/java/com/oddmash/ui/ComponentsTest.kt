@@ -6,7 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -52,4 +59,49 @@ class ComponentsTest {
         rule.onNodeWithText("Profile").assertIsSelected()
         rule.onNodeWithText("Save").assertIsNotEnabled()
     }
+
+    @Test
+    fun nativeFormKeepsAppOwnedValuesAndSingleSwitchSemantics() {
+        var edited = ""
+        var switches = 0
+        rule.setContent {
+            var name by remember { mutableStateOf("") }
+            var checked by remember { mutableStateOf(false) }
+            OddmashTheme {
+                Column {
+                    OddmashTextField(
+                        label = "Project name",
+                        value = name,
+                        onValueChange = {
+                            name = it
+                            edited = it
+                        },
+                        enabled = !checked,
+                    )
+                    OddmashSwitch(
+                        label = "Pause updates",
+                        checked = checked,
+                        onCheckedChange = {
+                            checked = it
+                            switches++
+                        },
+                        enabled = !checked,
+                    )
+                }
+            }
+        }
+        rule.onNode(hasSetTextAction()).performTextInput("Orbit")
+        rule.onNodeWithText("Orbit").assertExists()
+        val toggle = rule.onNodeWithText("Pause updates")
+        toggle.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+        toggle.performClick()
+        toggle.assertIsOn().assertIsNotEnabled()
+        rule.onNodeWithText("Orbit").assertIsNotEnabled()
+        rule.onNodeWithText("Project name").assertExists()
+        rule.runOnIdle {
+            assertEquals("Orbit", edited)
+            assertEquals(1, switches)
+        }
+    }
+
 }

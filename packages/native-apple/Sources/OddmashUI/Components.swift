@@ -54,6 +54,51 @@ public struct OddmashCard<Content: View>: View {
     }
 }
 
+/// A labeled native single-line field. The caller owns the text binding.
+public struct OddmashTextField: View {
+    @Environment(\.colorScheme) private var scheme
+    @Binding private var text: String
+    private let label: String
+    private let placeholder: String
+
+    public init(_ label: String, text: Binding<String>, placeholder: String = "") {
+        self.label = label
+        self._text = text
+        self.placeholder = placeholder
+    }
+
+    public var body: some View {
+        let palette = OddmashTheme.palette(for: scheme)
+        VStack(alignment: .leading, spacing: GeneratedTokens.spacing / 2) {
+            Text(label)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(OddmashPalette.color(palette.text))
+                .accessibilityHidden(true)
+            TextField(text: $text, prompt: Text(placeholder)) { Text(label) }
+                .textFieldStyle(.roundedBorder)
+        }
+    }
+}
+
+/// A native switch that reads and writes the caller's binding.
+public struct OddmashSwitch: View {
+    @Environment(\.colorScheme) private var scheme
+    @Binding private var isOn: Bool
+    private let label: String
+
+    public init(_ label: String, isOn: Binding<Bool>) {
+        self.label = label
+        self._isOn = isOn
+    }
+
+    public var body: some View {
+        let palette = OddmashTheme.palette(for: scheme)
+        Toggle(isOn: $isOn) { Text(label) }
+            .toggleStyle(.switch)
+            .tint(OddmashPalette.color(palette.action))
+    }
+}
+
 public struct OddmashDestination<ID: Hashable>: Identifiable {
     public let id: ID
     public let label: String

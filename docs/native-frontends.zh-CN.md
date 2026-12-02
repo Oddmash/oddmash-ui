@@ -2,7 +2,7 @@
 
 [English](native-frontends.md) · [한국어](native-frontends.ko.md) · [日本語](native-frontends.ja.md) · **简体中文**
 
-Oddmash UI 提供 SwiftUI、Jetpack Compose 和 Flutter 源码包。首批功能包括 Button、Card、由应用管理选中状态的导航组件，以及浅色与深色主题。React 的六个移动交互组件另有 [API 指南](mobile-ui-api.zh-CN.md)。
+Oddmash UI 提供 SwiftUI、Jetpack Compose 和 Flutter 源码包。这些包包含 Button、Card、TextField、Switch、由应用管理选中状态的导航组件，以及浅色与深色主题。React 的六个移动交互组件另有 [API 指南](mobile-ui-api.zh-CN.md)。
 
 | 软件包 | 目标 | 本地验证 |
 | --- | --- | --- |
@@ -17,6 +17,10 @@ Oddmash UI 提供 SwiftUI、Jetpack Compose 和 Flutter 源码包。首批功能
 - **Flutter** 在 `packages/native-flutter/example` 内运行 `flutter run -d chrome`。在已有 Flutter 应用中，将 `packages/native-flutter` 添加为路径依赖，然后导入 `package:oddmash_ui/oddmash_ui.dart`。在 Android、iOS 或桌面端使用应用现有的运行器。
 
 示例可以检查按钮的启用和禁用状态，并在 Gallery 与 About 之间切换。选中状态及需要翻译的标签由应用维护。SwiftUI 根据平台决定标签栏位置，Compose 和 Flutter 提供底部导航。
+
+### 文本输入与开关
+
+`OddmashTextField` 提供带标签的单行输入，`OddmashSwitch` 用于布尔设置。可在 Gallery 编辑项目名称，并在 About 切换主题。值和本地化标签由应用管理。SwiftUI 使用绑定和 `.disabled(true)`，Compose 使用值、回调和 `enabled`。Flutter 应用负责管理并释放 `TextEditingController`，通过 `enabled: false` 禁用输入，通过 null 回调禁用开关。
 
 ### 将 Compose 模块添加到现有 Android 应用
 
