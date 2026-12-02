@@ -46,10 +46,9 @@ const SectionDirectory = ({ section, omit }: { section: 'Patterns' | 'Foundation
   const { t } = useLocale();
   return (
     <ul className="pattern-directory" role="list" aria-label={t(section)}>
-      {pages.filter((entry) => entry.group === section && entry.id !== omit).map((entry, index) => (
+      {pages.filter((entry) => entry.group === section && entry.id !== omit).map((entry) => (
         <li key={entry.id}>
           <a href={`#/${entry.id}`}>
-            <span className="directory-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             <span className="directory-title">{t(entry.title)}</span>
             <span className="directory-arrow" aria-hidden="true">↗</span>
             <span className="directory-description">{t(entry.description)}</span>
@@ -307,6 +306,9 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--gallery-preview-measure': docsShellTokens.galleryPreviewMeasure,
       '--docs-article-measure': docsShellTokens.docsArticleMeasure,
       '--docs-header-measure': docsShellTokens.docsHeaderMeasure,
+      '--docs-inline-padding': docsShellTokens.docsInlinePadding,
+      '--docs-body-size': docsShellTokens.docsBodySize,
+      '--gallery-toolbar-search-measure': docsShellTokens.galleryToolbarSearchMeasure,
       '--docs-heading-copy-measure': docsShellTokens.docsHeadingCopyMeasure,
       '--docs-directory-measure': docsShellTokens.docsDirectoryMeasure,
       '--docs-menu-layer': docsShellTokens.docsMenuLayer,
@@ -349,7 +351,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
         const link = (event.target as Element).closest('a[href^="#/"]');
         if (link) rememberGallery();
       }}>
-        <header className="site-header">
+        <header className="site-header docs-frame">
           <a
             className="wordmark"
             href="#/overview"
@@ -416,7 +418,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             <PlatformLink platform="npm" href={npmPackageUrl} aria-label="npm" title="npm" />
           </PlatformLinks>
         </header>
-        <nav className="docs-section-nav" aria-label={t('Documentation sections')}>
+        <nav className="docs-section-nav docs-frame" aria-label={t('Documentation sections')}>
           {sections.map(({ id, label }) => (
             <a
               key={id}
@@ -464,7 +466,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
           if (link) rememberGallery(link.getAttribute('href') ?? '');
         }}
         className={
-          page === 'overview' ? 'docs-main overview' : `docs-main detail ${sectionLanding ? 'section-landing' : 'section-article'}`
+          page === 'overview' ? 'docs-main docs-frame overview' : `docs-main docs-frame detail ${sectionLanding ? 'section-landing' : 'section-article'}`
         }
       >
         {page !== 'overview' && !sectionLanding && <div className="breadcrumb">
@@ -578,5 +580,18 @@ const Root = () => {
     </LocaleProvider>
   );
 };
+
+if (!CSS.supports('scrollbar-gutter', 'stable')) {
+  const { body, documentElement } = document;
+  documentElement.classList.add('docs-scrollbar-fallback');
+  new MutationObserver(() => {
+    const locked = body.hasAttribute('data-scroll-locked');
+    if (locked && !documentElement.hasAttribute('data-docs-scroll-locked')) {
+      const gutter = window.innerWidth - documentElement.clientWidth;
+      documentElement.style.setProperty('--docs-fallback-gutter', `${gutter}px`);
+    }
+    documentElement.toggleAttribute('data-docs-scroll-locked', locked);
+  }).observe(body, { attributeFilter: ['data-scroll-locked'] });
+}
 
 createRoot(document.getElementById('root')!).render(<Root />);

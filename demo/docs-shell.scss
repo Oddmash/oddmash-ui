@@ -1,3 +1,5 @@
+@use '../src/generated/breakpoints' as *;
+
 .site-header .docs-search-trigger {
   display: flex;
   flex: 1 1 var(--docs-search-preferred-width);
@@ -80,22 +82,35 @@
   transition-duration: 0s !important;
 }
 
-// A shared canvas for the gallery, section indexes, and reading pages.
-.docs-app {
-  --docs-sidebar-width: 0px;
-}
-
-.docs-app .docs-main {
+// Header, section navigation and every route use the same content edges.
+.docs-app .docs-frame {
+  inline-size: 100%;
+  max-inline-size: var(--docs-header-measure);
   margin-inline: auto;
+  padding-inline: var(--docs-inline-padding);
 }
 
-.docs-app .docs-main.section-article {
+@media (max-width: $compact) {
+  .docs-app .docs-frame {
+    padding-inline: var(--om-semantic-space-md);
+  }
+}
+
+.docs-app .section-article .route-content {
   max-inline-size: var(--docs-article-measure);
 }
 
-.docs-app .docs-top .site-header {
-  max-inline-size: var(--docs-header-measure);
-  margin-inline: auto;
+.docs-top {
+  border-block-end: var(--om-semantic-border-width) solid var(--docs-stroke);
+}
+
+.docs-app .docs-section-nav {
+  justify-content: start;
+  border-block-end: 0;
+}
+
+.docs-app .docs-directory-popover {
+  overflow-y: auto;
 }
 
 .docs-app .menu-toggle {
@@ -163,7 +178,7 @@
 
 .pattern-directory a {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto 1fr;
   align-items: baseline;
   gap: var(--om-semantic-space-sm);
@@ -176,10 +191,9 @@
 }
 
 .pattern-directory a:hover { background: var(--om-semantic-color-bg); }
-.directory-index, .directory-arrow { color: var(--om-semantic-color-muted); }
-.directory-index { font-family: var(--om-semantic-font-mono-family); }
+.directory-arrow { color: var(--om-semantic-color-muted); }
 .directory-title { font-weight: var(--gallery-title-weight); }
-.directory-description { grid-column: 2 / -1; color: var(--om-semantic-color-muted); }
+.directory-description { grid-column: 1 / -1; color: var(--om-semantic-color-muted); }
 
 .docs-steps {
   display: grid;
@@ -216,3 +230,48 @@
 .docs-disclosure { margin-block: var(--om-semantic-space-lg); }
 .docs-disclosure summary { cursor: pointer; font-weight: var(--gallery-selected-weight); }
 .docs-disclosure[open] summary { margin-block-end: var(--om-semantic-space-md); }
+
+.docs-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
+  color: var(--om-semantic-color-muted);
+}
+
+.docs-main .doc-section h2[tabindex] {
+  scroll-margin-block-start: calc(var(--docs-header-height) + var(--om-semantic-control-height) + var(--om-semantic-space-lg));
+}
+
+.docs-main .doc-section h2[tabindex]:focus {
+  outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
+  outline-offset: var(--om-semantic-focus-offset);
+}
+
+:root.docs-scrollbar-fallback {
+  scrollbar-gutter: auto;
+  overflow-y: scroll;
+}
+
+// Keep the space from the classic scrollbar while locking root scrolling.
+:root.docs-scrollbar-fallback[data-docs-scroll-locked] {
+  padding-inline-end: var(--docs-fallback-gutter);
+  overflow-y: hidden;
+}
+
+:root.docs-scrollbar-fallback > body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
+.docs-main .body-copy {
+  max-inline-size: var(--docs-heading-copy-measure);
+  font-size: var(--docs-body-size);
+}
+
+.docs-section-links + .doc-section {
+  margin-block-start: var(--om-semantic-space-xl);
+}
+
+.docs-api-note {
+  margin-block-start: var(--om-semantic-space-md);
+}
