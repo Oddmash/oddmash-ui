@@ -235,3 +235,29 @@ test('the scrollbar fallback locks background scrolling without moving the docum
   await expect(root).toHaveCSS('overflow-y', 'scroll');
   expect(await metrics()).toEqual(before);
 });
+
+
+test('header Select menus stay anchored and the theme guide shows runnable React code', async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/?lang=en#/installation');
+
+    for (const name of ['Language', 'Theme']) {
+      const select = page.getByRole('combobox', { name, exact: true });
+      await select.press('Enter');
+      const list = page.getByRole('listbox', { name, exact: true });
+      await expect(list).toBeVisible();
+      const anchor = (await select.boundingBox())!;
+      const menu = (await list.boundingBox())!;
+      expect(menu.width).toBeLessThanOrEqual(anchor.width + 1);
+      expect(Math.abs(menu.x - anchor.x)).toBeLessThanOrEqual(1);
+      expect(menu.x + menu.width).toBeLessThanOrEqual(width);
+      await select.press('Escape');
+      await expect(list).toBeHidden();
+      await expect(select).toBeFocused();
+    }
+  }
+  const example = page.locator('.docs-steps li').filter({ has: page.getByRole('heading', { name: 'Choose a theme' }) });
+  await expect(example.locator('pre')).toContainText("import { Select } from '@oddmash/ui/select'");
+  await expect(example.locator('pre')).toContainText('root.dataset.omTheme = theme');
+});
