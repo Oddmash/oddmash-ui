@@ -29,6 +29,7 @@ jobs:
       browser: ${{ steps.classify.outputs.browser }}
       playwright: ${{ steps.playwright.outputs.version }}
       mobile: ${{ steps.classify.outputs.mobile }}
+      native: ${{ steps.classify.outputs.native }}
       mobile-playwright: ${{ steps.playwright.outputs.mobile-version }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -46,7 +47,7 @@ jobs:
         run: node scripts/ci-playwright-version.mjs
   quality:
     needs: [scope, browser-scope]
-    if: needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true'
+    if: needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true' || needs.browser-scope.outputs.native == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -208,8 +209,13 @@ jobs:
           trap 'chown "$home_owner" /github/home' EXIT
           pnpm --filter ./packages/mobile run test:browser
 
+  native:
+    needs: browser-scope
+    if: needs.browser-scope.outputs.native == 'true'
+    uses: ./.github/workflows/native.yml
+
   verify:
-    needs: [scope, browser-scope, quality, browser, mobile]
+    needs: [scope, browser-scope, quality, browser, mobile, native]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -218,12 +224,14 @@ jobs:
         env:
           SCOPE_RESULT: ${{ needs.scope.result }}
           BROWSER_SCOPE_RESULT: ${{ needs.browser-scope.result }}
-          RUN_QUALITY: ${{ needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true' }}
+          RUN_QUALITY: ${{ needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true' || needs.browser-scope.outputs.native == 'true' }}
           RUN_BROWSER: ${{ (needs.scope.outputs.runtime == 'true' || needs.browser-scope.outputs.full == 'true') && needs.browser-scope.outputs.browser == 'true' }}
           QUALITY_RESULT: ${{ needs.quality.result }}
           BROWSER_RESULT: ${{ needs.browser.result }}
           RUN_MOBILE: ${{ needs.browser-scope.outputs.mobile }}
           MOBILE_RESULT: ${{ needs.mobile.result }}
+          RUN_NATIVE: ${{ needs.browser-scope.outputs.native }}
+          NATIVE_RESULT: ${{ needs.native.result }}
         run: |
           set -e
           test "$SCOPE_RESULT" = success
@@ -232,3 +240,4 @@ jobs:
           verify "$RUN_QUALITY" "$QUALITY_RESULT"
           verify "$RUN_BROWSER" "$BROWSER_RESULT"
           verify "$RUN_MOBILE" "$MOBILE_RESULT"
+          verify "$RUN_NATIVE" "$NATIVE_RESULT"

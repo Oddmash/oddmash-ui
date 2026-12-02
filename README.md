@@ -18,6 +18,7 @@ Oddmash UI is the shared interface foundation for Oddmash products. It gives sma
 - An Interaction Lab that shows how the components work together in a developer-tool interface.
 - Documentation and landing primitives for linked cards, code examples, site navigation, rendered Markdown, platform/icon links, copy feedback, managed notifications, language selection, scroll-aware headers, and grouped search, with static HTML class contracts.
 - Experimental mobile interactions for bottom sheets, adaptive dialogs, swipe actions, pull to refresh, action sheets, and bottom navigation in the same UI package source.
+- [Native frontend foundations](docs/native-frontends.md) for SwiftUI, Jetpack Compose, and Flutter, with shared tokens and runnable examples.
 
 ## Who it is for
 

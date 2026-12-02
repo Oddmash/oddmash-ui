@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { classifyBrowserScope, readPullRequestPaths, requiresMobileChecks } from './ci-browser-scope.mjs';
+import { classifyBrowserScope, readPullRequestPaths, requiresMobileChecks, requiresNativeChecks } from './ci-browser-scope.mjs';
 
 const classify = (paths, event = 'pull_request', baseRef = 'develop') => classifyBrowserScope({ event, baseRef, paths });
 
@@ -60,4 +60,14 @@ test('explicit base retains earlier runtime changes across multiple commits', ()
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
+});
+
+test('native packages and token sources require native CI', () => {
+  for (const path of ['packages/native-apple/Package.swift', 'packages/native-android/settings.gradle.kts',
+    'packages/native-flutter/pubspec.yaml', 'tokens/primitive.json', 'scripts/native-tokens.ts',
+    '.github/workflows/native.yml']) {
+    assert.equal(requiresNativeChecks('pull_request', [path]), true, path);
+  }
+  assert.equal(requiresNativeChecks('pull_request', ['src/button.tsx']), false);
+  assert.equal(requiresNativeChecks('push', []), true);
 });

@@ -5,3 +5,14 @@ demo-dist/
 coverage/
 test-results/
 playwright-report/
+
+packages/native-apple/.build/
+packages/native-apple/.swiftpm/
+packages/native-android/.gradle/
+packages/native-android/.kotlin/
+packages/native-android/**/build/
+packages/native-android/local.properties
+packages/native-flutter/**/.dart_tool/
+packages/native-flutter/**/build/
+packages/native-flutter/.flutter-plugins-dependencies
+packages/native-flutter/example/.flutter-plugins-dependencies
