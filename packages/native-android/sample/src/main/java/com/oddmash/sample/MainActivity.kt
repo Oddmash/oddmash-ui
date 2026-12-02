@@ -10,6 +10,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,13 +30,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.oddmash.ui.OddmashButton
 import com.oddmash.ui.OddmashCard
 import com.oddmash.ui.OddmashDestination
 import com.oddmash.ui.OddmashNavigation
+import com.oddmash.ui.OddmashSwitch
+import com.oddmash.ui.OddmashTextField
 import com.oddmash.ui.OddmashTheme
 
 class MainActivity : ComponentActivity() {
@@ -64,6 +64,7 @@ private val destinations = listOf(
 private fun Gallery(onThemeChange: (Boolean, Int) -> Unit) {
     var selected by rememberSaveable { mutableStateOf("gallery") }
     var presses by rememberSaveable { mutableIntStateOf(0) }
+    var projectName by rememberSaveable { mutableStateOf("") }
     var forceDark by rememberSaveable { mutableStateOf(false) }
 
     val darkTheme = forceDark || isSystemInDarkTheme()
@@ -86,13 +87,19 @@ private fun Gallery(onThemeChange: (Boolean, Int) -> Unit) {
                         Text("Button presses: $presses")
                         OddmashButton(onClick = { presses++ }) { Text("Press") }
                         OddmashButton(onClick = {}, enabled = false) { Text("Disabled") }
+                        OddmashTextField(
+                            label = "Project name",
+                            value = projectName,
+                            onValueChange = { projectName = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = "Your next idea",
+                        )
                     }
                 } else {
-                    Text("Always use dark appearance")
-                    Switch(
+                    OddmashSwitch(
+                        label = "Always use dark appearance",
                         checked = forceDark,
                         onCheckedChange = { forceDark = it },
-                        modifier = Modifier.semantics { contentDescription = "Always use dark appearance" },
                     )
                 }
             }

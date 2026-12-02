@@ -14,12 +14,12 @@ class OddmashButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilledButton(
-    onPressed: onPressed,
-    style: OddmashTheme.buttonStyle(
-      OddmashTheme.palette(Theme.of(context).brightness),
-    ),
-    child: child,
-  );
+        onPressed: onPressed,
+        style: OddmashTheme.buttonStyle(
+          OddmashTheme.palette(Theme.of(context).brightness),
+        ),
+        child: child,
+      );
 }
 
 class OddmashCard extends StatelessWidget {
@@ -43,6 +43,66 @@ class OddmashCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A labeled single-line field. The caller owns and disposes [controller].
+class OddmashTextField extends StatelessWidget {
+  const OddmashTextField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.placeholder,
+    this.focusNode,
+    this.onChanged,
+    this.enabled = true,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? placeholder;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onChanged;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          onChanged: onChanged,
+          enabled: enabled,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: placeholder,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(OddmashTheme.cornerRadius),
+            ),
+          ),
+        ),
+      );
+}
+
+/// A single labeled toggle. Pass a null callback to disable it.
+class OddmashSwitch extends StatelessWidget {
+  const OddmashSwitch({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+        title: Text(label),
+        value: value,
+        onChanged: onChanged,
+        contentPadding: EdgeInsets.zero,
+      );
 }
 
 class OddmashNavigation extends StatelessWidget {
