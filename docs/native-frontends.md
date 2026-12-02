@@ -2,7 +2,7 @@
 
 **English** · [한국어](native-frontends.ko.md) · [日本語](native-frontends.ja.md) · [简体中文](native-frontends.zh-CN.md)
 
-Oddmash UI has source packages for SwiftUI, Jetpack Compose, and Flutter. This first slice includes Button, Card, controlled navigation, and light and dark themes. The React package and its six mobile interaction primitives have their own [API guide](mobile-ui-api.md).
+Oddmash UI has source packages for SwiftUI, Jetpack Compose, and Flutter. These include Button, Card, TextField, Switch, controlled navigation, and light and dark themes. The React package and its six mobile interaction primitives have their own [API guide](mobile-ui-api.md).
 
 | Package | Targets | Local validation |
 | --- | --- | --- |
@@ -17,6 +17,10 @@ Oddmash UI has source packages for SwiftUI, Jetpack Compose, and Flutter. This f
 - **Flutter:** Run `flutter run -d chrome` from `packages/native-flutter/example`. In a Flutter app, add a path dependency on `packages/native-flutter`, then import `package:oddmash_ui/oddmash_ui.dart`. Use the app's existing runner for Android, iOS, or desktop integration.
 
 The examples let you press an enabled button, inspect its disabled state, and switch between the Gallery and About destinations. Each app owns the selected destination, state, and labels. Use your platform localization resources for those labels. SwiftUI chooses the platform-appropriate tab placement. Compose and Flutter expose bottom navigation components.
+
+### Text fields and switches
+
+Use `OddmashTextField` for labeled single-line editing and `OddmashSwitch` for a Boolean setting. Edit the project name in Gallery and toggle the theme in About. Apps own the values and translated labels. SwiftUI uses bindings and `.disabled(true)`. Compose takes values, callbacks, and `enabled`. Flutter apps own and dispose their `TextEditingController`, disable input with `enabled: false`, and disable the switch with a null callback.
 
 ### Add the Compose module to an existing Android app
 

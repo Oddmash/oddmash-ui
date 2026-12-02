@@ -57,4 +57,60 @@ void main() {
     await tester.tap(find.text('Save'));
     expect(presses, 1);
   });
+
+  testWidgets('form controls keep app-owned values and disable native input', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    var changed = '';
+    var checked = false;
+    var toggles = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OddmashTheme.light,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                OddmashTextField(
+                  label: 'Project name',
+                  controller: controller,
+                  placeholder: 'Your next idea',
+                  onChanged: (value) => changed = value,
+                  enabled: !checked,
+                ),
+                OddmashSwitch(
+                  label: 'Pause updates',
+                  value: checked,
+                  onChanged: checked
+                      ? null
+                      : (value) => setState(() {
+                            checked = value;
+                            toggles++;
+                          }),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'Orbit');
+    await tester.pumpAndSettle();
+    expect(controller.text, 'Orbit');
+    expect(changed, 'Orbit');
+    expect(find.text('Project name'), findsOneWidget);
+    await tester.tap(find.text('Pause updates'));
+    await tester.pumpAndSettle();
+    final toggle = find.byType(SwitchListTile);
+    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+    expect(tester.widget<SwitchListTile>(toggle).onChanged, isNull);
+    expect(tester.widget<TextField>(field).enabled, isFalse);
+    await tester.tap(find.text('Pause updates'));
+    expect(toggles, 1);
+    expect(controller.text, 'Orbit');
+  });
 }
