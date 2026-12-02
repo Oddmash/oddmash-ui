@@ -13,7 +13,7 @@ test('all twelve recipe previews load and fit at a narrow viewport', async ({ pa
     await expect(page.getByRole('heading', { name: recipe.title, exact: true })).toBeVisible();
     const preview = page.locator('.gallery-preview');
     await expect(preview.locator('button, input').first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), recipe.id).toBe(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth), recipe.id).toBe(true);
   }
   expect(errors).toEqual([]);
 });

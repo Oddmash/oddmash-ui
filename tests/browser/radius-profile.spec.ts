@@ -22,7 +22,7 @@ for (const theme of ['Light', 'Dark'] as const) {
       // Firefox can round identical box heights differently at different page positions.
       expect(softBox?.height).toBeCloseTo(standardBox?.height ?? 0, 3);
       expect(softBox?.width).toBeCloseTo(standardBox?.width ?? 0, 0);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
 
       const invalid = soft.getByRole('textbox', { name: 'Invalid project name' });
       const disabled = soft.getByRole('button', { name: 'Unavailable' });
@@ -87,6 +87,6 @@ test('the narrow lab documents scoped setup in each supported language', async (
     for (const fragment of ['data-om-radius="soft"', 'data-om-radius="default"', 'container={portal}', 'ref={setPortal}']) {
       await expect(example).toContainText(fragment);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
   }
 });

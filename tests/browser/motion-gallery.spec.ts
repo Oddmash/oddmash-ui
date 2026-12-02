@@ -139,7 +139,7 @@ test('keyboard confirmation can be canceled and reset at 320px', async ({ page }
   await expect(page.getByText('Sample history cleared')).toBeVisible();
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await expect(hold).toHaveAttribute('aria-disabled', 'false');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
 });
 
 test('confirm clear requires a fresh Enter press from either keyboard entry point', async ({ page }) => {

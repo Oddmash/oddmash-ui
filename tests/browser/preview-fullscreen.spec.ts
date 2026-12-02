@@ -6,6 +6,7 @@ test('fullscreen keeps the current preview, supports nested controls and restore
   const expand = page.getByRole('button', { name: 'Expand preview' });
   const trigger = page.getByRole('combobox', { name: 'Environment' });
   await expect(trigger).toHaveText('Staging');
+  const usableWidth = await page.evaluate(() => document.body.clientWidth);
   await expand.click();
   const dialog = page.getByRole('dialog', { name: 'Fullscreen preview' });
   await expect(dialog).toBeVisible();
@@ -13,7 +14,7 @@ test('fullscreen keeps the current preview, supports nested controls and restore
   await expect(close).toBeFocused();
   await expect(dialog).toHaveCSS('animation-name', 'none');
   const box = await dialog.boundingBox();
-  expect(box).toMatchObject({ x: 0, y: 0, width: 320, height: 700 });
+  expect(box).toMatchObject({ x: 0, y: 0, width: usableWidth, height: 700 });
   await trigger.press('Enter');
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await trigger.press('Escape');
@@ -61,7 +62,7 @@ test('toast controls stay above the embedded viewport and local notifications su
   await expect.poll(isContained).toBe(true);
   await page.setViewportSize({ width: 320, height: 640 });
   await expect(card).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
   const dismiss = card.getByRole('button', { name: 'Dismiss notification' });
   await dismiss.press('Enter');
   await expect(trigger).toBeFocused();
