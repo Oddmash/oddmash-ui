@@ -18,7 +18,7 @@ Oddmash UI has source packages for SwiftUI, Jetpack Compose, and Flutter. This f
 
 The examples let you press an enabled button, inspect its disabled state, and switch between the Gallery and About destinations. Each app owns the selected destination, state, and labels. Use your platform localization resources for those labels. SwiftUI chooses the platform-appropriate tab placement. Compose and Flutter expose bottom navigation components.
 
-### ### Add the Compose module to an existing Android app
+### Add the Compose module to an existing Android app
 
 Place the Oddmash UI checkout beside your Android Gradle project. In the consumer's `settings.gradle.kts`, add the module path below. Adjust the path if your checkout lives elsewhere.
 

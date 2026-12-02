@@ -18,7 +18,7 @@ Oddmash UI は SwiftUI、Jetpack Compose、Flutter 向けにソースパッケ�
 
 サンプルでは有効・無効のボタンを確認し、Gallery と About を切り替えられます。選択状態と翻訳するラベルはアプリ側で管理します。SwiftUI はプラットフォームに合わせてタブ位置を決め、Compose と Flutter は下部ナビゲーションを提供します。
 
-### ### 既存の Android アプリに Compose モジュールを追加する
+### 既存の Android アプリに Compose モジュールを追加する
 
 Oddmash UI のチェックアウトを Android Gradle プロジェクトと同じ親ディレクトリに置きます。利用側の `settings.gradle.kts` に次を追加し、配置が異なる場合はパスを調整します。
 

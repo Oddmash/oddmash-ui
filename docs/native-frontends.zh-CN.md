@@ -18,7 +18,7 @@ Oddmash UI 提供 SwiftUI、Jetpack Compose 和 Flutter 源码包。首批功能
 
 示例可以检查按钮的启用和禁用状态，并在 Gallery 与 About 之间切换。选中状态及需要翻译的标签由应用维护。SwiftUI 根据平台决定标签栏位置，Compose 和 Flutter 提供底部导航。
 
-### ### 将 Compose 模块添加到现有 Android 应用
+### 将 Compose 模块添加到现有 Android 应用
 
 将 Oddmash UI 仓库和 Android Gradle 项目放在同一个父目录下。在应用的 `settings.gradle.kts` 中添加下列配置。若仓库放在其他位置，请调整路径。
 

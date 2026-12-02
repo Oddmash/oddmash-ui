@@ -18,7 +18,7 @@ Oddmash UI는 SwiftUI, Jetpack Compose, Flutter에서 가져다 쓸 수 있는 �
 
 예제에서 버튼의 활성·비활성 상태를 비교하고 Gallery와 About 탭을 전환할 수 있습니다. 탭 선택, 상태, 번역 문자열은 앱이 관리합니다. SwiftUI는 플랫폼에 맞게 탭 위치를 정하고, Compose와 Flutter는 하단 탐색을 제공합니다.
 
-### ### 기존 Android 앱에 Compose 모듈 연결
+### 기존 Android 앱에 Compose 모듈 연결
 
 Oddmash UI 저장소와 Android Gradle 프로젝트를 같은 상위 디렉터리에 둡니다. 앱의 `settings.gradle.kts`에 모듈을 추가합니다. 저장소 위치가 다르면 경로를 변경합니다.
 
