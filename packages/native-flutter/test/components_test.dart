@@ -73,6 +73,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => Column(
               children: [
+                const Text('Nearby standalone text'),
                 OddmashTextField(
                   label: 'Project name',
                   controller: controller,
@@ -98,6 +99,7 @@ void main() {
     );
 
     final field = find.byType(TextField);
+    expect(tester.getSemantics(field).label, 'Project name');
     await tester.enterText(field, 'Orbit');
     await tester.pumpAndSettle();
     expect(controller.text, 'Orbit');

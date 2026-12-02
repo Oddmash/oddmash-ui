@@ -65,16 +65,19 @@ class OddmashTextField extends StatelessWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context) => TextField(
-        controller: controller,
-        focusNode: focusNode,
-        onChanged: onChanged,
-        enabled: enabled,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: placeholder,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(OddmashTheme.cornerRadius),
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          onChanged: onChanged,
+          enabled: enabled,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: placeholder,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(OddmashTheme.cornerRadius),
+            ),
           ),
         ),
       );
