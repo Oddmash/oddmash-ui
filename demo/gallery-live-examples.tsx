@@ -9,9 +9,6 @@ import {
   CodeBlock,
   CodeBlockContent,
   CommandPalette,
-  DatePicker,
-  DateRangePicker,
-  DateSelect,
   Dialog,
   DialogClose,
   DialogContent,
@@ -43,7 +40,6 @@ import {
   useToast,
 } from '@oddmash/ui';
 import type { ComponentId } from './content';
-import { pickerLabels } from './component-previews';
 import { Example } from './examples';
 import { useLocale } from './locale';
 import previewTokens from './preview-tokens.json';
@@ -408,7 +404,7 @@ const GalleryEmptyState = () => {
 };
 
 export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children?: ReactNode }) => {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   switch (id) {
     case 'button':
       return <CreateProject />;
@@ -462,12 +458,6 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
     case 'spinner':
     case 'skeleton':
       return <GalleryLoading kind={id} />;
-    case 'date-select':
-      return <DateSelect label={t('Date and time')} labels={pickerLabels(t, true)} minYear={2025} maxYear={2027} defaultValue="2026-11-25T14:30:42" required />;
-    case 'date-picker':
-      return <DatePicker label={t('Date')} labels={pickerLabels(t)} locale={locale} minYear={2025} maxYear={2027} defaultValue="2026-11-25" required />;
-    case 'date-range-picker':
-      return <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} labels={pickerLabels(t)} locale={locale} minYear={2025} maxYear={2027} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} showCalendar={false} required />;
     case 'scroll-header':
       return <GalleryScrollHeader />;
     case 'empty-state':
