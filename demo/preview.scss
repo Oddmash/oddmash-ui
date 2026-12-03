@@ -57,6 +57,13 @@
   isolation: isolate;
 }
 
+.preview-toast--gallery {
+  gap: var(--om-semantic-space-sm);
+  min-block-size: 0;
+
+  .example-choice { flex-wrap: wrap; }
+}
+
 .preview-toast-controls {
   position: relative;
   z-index: var(--om-semantic-number-layer-2, var(--preview-control-layer));

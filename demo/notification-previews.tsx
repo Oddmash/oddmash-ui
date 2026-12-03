@@ -36,8 +36,8 @@ const ManagedToastControls = ({ t }: Translator) => {
   );
 };
 
-export const ToastProviderPreview = ({ t }: Translator) => (
-  <div className="preview-toast">
+export const ToastProviderPreview = ({ t, gallery = false }: Translator & { gallery?: boolean }) => (
+  <div className={gallery ? 'preview-toast preview-toast--gallery' : 'preview-toast'}>
     <ToastProvider className="preview-toast-viewport" maxVisible={2} dismissLabel={t('Dismiss notification')} data-testid="managed-toast-viewport">
       <ManagedToastControls t={t} />
     </ToastProvider>
