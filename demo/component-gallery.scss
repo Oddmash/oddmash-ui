@@ -255,6 +255,19 @@
   line-height: var(--om-semantic-font-line);
 }
 
+.gallery-date-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--om-semantic-space-xs) var(--om-semantic-space-md);
+  margin: var(--om-semantic-space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+
+  .gallery-link {
+    font-size: var(--om-semantic-font-small);
+  }
+}
+
 .gallery-link {
   display: flex;
   align-items: center;

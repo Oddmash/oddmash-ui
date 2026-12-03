@@ -30,6 +30,37 @@
     font-weight: var(--om-semantic-font-weight);
     gap: var(--om-semantic-space-xs);
   }
+  &-period {
+    min-inline-size: 0;
+  }
+  &-period > .om-select-dropdown {
+    display: inline-block;
+    inline-size: auto;
+
+    > [role='listbox'] {
+      min-inline-size: calc(var(--om-semantic-dimension-rem-4) + var(--om-semantic-dimension-rem-2-25));
+
+      > [role='option'] { white-space: nowrap; }
+    }
+  }
+  &-year.om-select {
+    min-block-size: var(--om-semantic-control-small);
+    gap: var(--om-semantic-space-xs);
+    padding: 0 var(--om-semantic-space-xs);
+    border-color: transparent;
+    background: transparent;
+    font-weight: inherit;
+    font-variant-numeric: tabular-nums;
+    &:hover:not(:disabled) { border-color: var(--om-semantic-color-border); }
+  }
+  &-announcement {
+    position: absolute;
+    inline-size: var(--om-semantic-dimension-px-1);
+    block-size: var(--om-semantic-dimension-px-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   &-grid {
     inline-size: 100%;
     table-layout: fixed;

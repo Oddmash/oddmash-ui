@@ -130,7 +130,9 @@ test('compact localized gallery opens details, and section navigation reaches th
   await page.getByRole('option', { name: '입력', exact: true }).click();
   await expect(category).toHaveText('입력');
   await search.fill('날짜 범위');
-  const card = page.getByRole('main').getByRole('link', { name: '기간 선택기', exact: true });
+  await expect(page.locator('.gallery-grid .gallery-sample')).toHaveCount(1);
+  await expect(page.locator('.gallery-grid .gallery-sample')).toHaveAttribute('data-preview', 'date-calendar');
+  const card = page.getByRole('main').getByRole('link', { name: '기간', exact: true });
   await expect(card).toBeVisible();
   await card.click();
   await expect(page).toHaveURL(/#\/date-range-picker$/);
@@ -181,7 +183,7 @@ test('every catalog preview fits its card on desktop and mobile in both themes',
   await page.addStyleTag({ content: '.gallery-sample { content-visibility: visible !important; }' });
   await page.evaluate(() => document.fonts.ready);
   const samples = page.locator('.gallery-grid .gallery-sample');
-  await expect(samples).toHaveCount(componentIds.length + mobileIds.length);
+  await expect(samples).toHaveCount(componentIds.length + mobileIds.length - 3);
   await expect(page.locator('.gallery-caption p')).toHaveCount(0);
 
   for (const width of [1440, 1024, 768, 320]) {
@@ -190,7 +192,7 @@ test('every catalog preview fits its card on desktop and mobile in both themes',
       await chooseDocsTheme(page, theme);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const size = (id: string) => page.locator(`.gallery-grid > li:has([data-preview="${id}"])`).boundingBox();
-      const [base, wide, calendar] = await Promise.all([size('button'), size('date-range-picker'), size('date-calendar')]);
+      const [base, wide, calendar] = await Promise.all([size('button'), size('table'), size('date-calendar')]);
       expect(Math.abs(base!.width - base!.height)).toBeLessThan(2);
       expect(Math.abs(calendar!.width - base!.width)).toBeLessThan(2);
       expect(calendar!.height).toBeGreaterThanOrEqual(base!.height - 2);
@@ -222,7 +224,7 @@ test('gallery fits all supported languages at 320px and passes accessibility che
     await page.addStyleTag({ content: '.gallery-sample { content-visibility: visible !important; }' });
     await page.evaluate(() => document.fonts.ready);
     const samples = page.locator('.gallery-grid .gallery-sample');
-    await expect(samples).toHaveCount(componentIds.length + mobileIds.length);
+    await expect(samples).toHaveCount(componentIds.length + mobileIds.length - 3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect.poll(() => overflowingSamples(samples), {
       message: `Previews must fit their card in ${locale} at 320px`,

@@ -38,7 +38,6 @@ const coreCategories: Partial<Record<ComponentId, Category>> = {
 };
 
 const galleryShapes: Record<string, 'wide' | 'tall'> = {
-  'date-range-picker': 'wide',
   'toggle-group': 'wide',
   'bottom-navigation': 'wide',
   table: 'wide',
@@ -62,6 +61,13 @@ const components = pages
     ...entry,
     category: coreCategories[entry.id] ?? groupCategories.get(entry.group) ?? 'all',
   }));
+
+const dateGuideLabels = [['date-picker', 'Date'], ['date-range-picker', 'Date range'], ['date-select', 'Date and time']] as const;
+const dateGuides = dateGuideLabels.flatMap(([id, label]) => {
+  const entry = components.find(component => component.id === id);
+  return entry ? [{ ...entry, label }] : [];
+});
+const dateGuideIds = new Set(dateGuides.map(({ id }) => id));
 
 export const componentSearchKeywords = (id: string, t: (value: string) => string) =>
   (keywords[id as ComponentId] ?? []).flatMap((word) => [word, t(word)]);
@@ -151,7 +157,7 @@ export const ComponentGallery = ({
   }, []);
 
   const visible = [
-    ...components.map(({ id, title, description, category }) => ({
+    ...components.filter(({ id }) => !dateGuideIds.has(id)).map(({ id, title, description, category }) => ({
       id, title, label: t(title), description, category, href: `#/${id}`, mobile: false as const,
     })),
     ...mobileGalleryItems.map(({ id, title, description, category }) => ({
@@ -163,6 +169,9 @@ export const ComponentGallery = ({
     [
       id, title, label, description, t(description),
       ...(mobile ? ['Mobile interactions', t('Mobile interactions')] : componentSearchKeywords(id, t)),
+      ...(id === 'date-calendar' ? dateGuides.flatMap(guide =>
+        [guide.id, guide.title, t(guide.title), guide.label, t(guide.label), guide.description, t(guide.description), ...componentSearchKeywords(guide.id, t)],
+      ) : []),
     ]
       .some((term) => normalize(term).includes(query)),
   );
@@ -238,6 +247,13 @@ export const ComponentGallery = ({
                       {item.label} <span aria-hidden="true">→</span>
                     </a>
                   </h2>
+                  {item.id === 'date-calendar' && (
+                    <ul className="gallery-date-guides">
+                      {dateGuides.map(({ id, label }) => (
+                        <li key={id}><a className="gallery-link" href={`#/${id}`}>{t(label)}</a></li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               }
             >
