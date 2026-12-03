@@ -18,6 +18,9 @@ const previewChecks = {
   'docs-navigation': async (preview, page) => {
     const nav = preview.getByRole('navigation', { name: 'Documentation navigation example' });
     await expect(nav).toBeVisible();
+    const sidebar = await nav.boundingBox();
+    const article = await preview.locator('article').boundingBox();
+    expect(article!.x).toBeGreaterThanOrEqual(sidebar!.x + sidebar!.width);
     await expect(nav.getByRole('link', { name: 'Usage guide' })).toHaveAttribute('aria-current', 'page');
     await nav.getByRole('link', { name: 'API reference' }).press('Enter');
     await expect(preview.getByRole('heading', { name: 'API reference' })).toBeVisible();

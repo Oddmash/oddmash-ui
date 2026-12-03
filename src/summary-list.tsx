@@ -18,8 +18,8 @@ export const SummaryList = forwardRef<HTMLDListElement, SummaryListProps>(({ ite
       <div className="om-summary-list-row" key={item.id}>
         <dt>{item.label}</dt>
         <dd>
-          <span>{item.value}</span>
-          {item.action && <span className="om-summary-list-action">{item.action}</span>}
+          <div>{item.value}</div>
+          {item.action != null && <div className="om-summary-list-action">{item.action}</div>}
         </dd>
       </div>
     ))}

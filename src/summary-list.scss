@@ -4,7 +4,7 @@
 
 .om-summary-list-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--om-semantic-dimension-rem-12)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--om-semantic-dimension-rem-12) * 0.8)), 1fr));
   gap: var(--om-semantic-space-xs) var(--om-semantic-space-md);
   padding-block: var(--om-semantic-space-sm);
   border-block-end: var(--om-semantic-border-width) solid var(--om-semantic-color-border);
