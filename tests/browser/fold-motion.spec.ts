@@ -105,6 +105,28 @@ test.describe('Fold on a narrow touch viewport', () => {
   });
 });
 
+test('the pending clipboard state names the path in each locale', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => new Promise<void>(() => {}) },
+    });
+  });
+
+  for (const [locale, pendingLabel] of [
+    ['en', 'Copying path'],
+    ['ko', '경로 복사 중'],
+    ['ja', 'パスをコピー中'],
+    ['zh-CN', '正在复制路径'],
+  ]) {
+    await page.goto(`/?lang=${locale}#/motion-gallery`);
+    const button = page.locator('.gallery-fold-stages').getByRole('button');
+    await button.press('Enter');
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button).toHaveText(pendingLabel);
+    await expect(button).toHaveAccessibleName(pendingLabel);
+  }
+});
+
 test('the localized Fold guide reveals a package example at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   for (const [locale, summary] of [

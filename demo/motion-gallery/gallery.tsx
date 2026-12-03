@@ -204,7 +204,7 @@ const FoldShowcase = ({ t }: { t: (label: string) => string }) => (
         <div className="gallery-fold-control">
           <ClipboardButton text="project/interaction-log" labels={{
             idle: t('Copy path'),
-            pending: t('Copying code'),
+            pending: t('Copying path'),
             copied: t('Copied'),
             error: t('Could not copy. Try again.'),
           }} />
