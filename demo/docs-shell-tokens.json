@@ -17,8 +17,6 @@
   "gallerySampleWidth": "13rem",
   "galleryTitleMin": "2.5rem",
   "galleryTitleMax": "4rem",
-  "galleryRangeScale": 0.77,
-  "galleryCalendarScale": 0.72,
   "galleryLoopDuration": "3.6s",
   "gallerySettleDuration": "180ms",
   "galleryPressScale": 0.96,

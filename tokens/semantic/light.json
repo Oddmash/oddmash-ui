@@ -197,6 +197,20 @@
           "$value": "{primitive.duration.ms-0}"
         }
       },
+      "fold": {
+        "settle-duration": {
+          "$type": "duration",
+          "$value": "{primitive.duration.ms-240}"
+        },
+        "settle-ease": {
+          "$type": "cubicBezier",
+          "$value": "{primitive.easing.curve-fold}"
+        },
+        "press-scale": {
+          "$type": "number",
+          "$value": "{primitive.number.scale-0-82}"
+        }
+      },
       "press": {
         "duration": {
           "$type": "duration",

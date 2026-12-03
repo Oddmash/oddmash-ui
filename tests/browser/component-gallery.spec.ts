@@ -189,7 +189,17 @@ test('every catalog preview fits its card on desktop and mobile in both themes',
     for (const theme of ['Light', 'Dark'] as const) {
       await chooseDocsTheme(page, theme);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      expect(await samples.evaluateAll(elements => new Set(elements.map(element => Math.round(element.getBoundingClientRect().height))).size)).toBe(1);
+      const size = (id: string) => page.locator(`.gallery-grid > li:has([data-preview="${id}"])`).boundingBox();
+      const [base, wide, tall] = await Promise.all([size('button'), size('date-range-picker'), size('date-calendar')]);
+      expect(Math.abs(base!.width - base!.height)).toBeLessThan(2);
+      if (width >= 768) {
+        expect(wide!.width).toBeGreaterThan(base!.width * 2);
+        expect(tall!.height).toBeGreaterThan(base!.height * 2);
+        expect(Math.abs(tall!.width - base!.width)).toBeLessThan(2);
+      } else {
+        expect(Math.abs(wide!.width - base!.width)).toBeLessThan(2);
+        expect(Math.abs(tall!.width - base!.width)).toBeLessThan(2);
+      }
       await expect.poll(() => overflowingSamples(samples), {
         message: `Previews must fit and center in their card at ${width}px in ${theme} theme`,
       }).toEqual([]);

@@ -86,6 +86,7 @@
   --om-primitive-duration-ms-1600: 1.6s;
   --om-primitive-duration-ms-950: 0.95s;
   --om-primitive-duration-ms-0: 0s;
+  --om-primitive-number-scale-0-82: 0.82;
   --om-primitive-number-opacity-0-5: 0.5;
   --om-primitive-number-layer-1000: 1000;
   --om-primitive-number-layer-1001: 1001;
@@ -94,6 +95,7 @@
   --om-primitive-number-layer-900: 900;
   --om-primitive-number-weight-600: 600;
   --om-primitive-number-opacity-0-65: 0.65;
+  --om-primitive-easing-curve-fold: cubic-bezier(0.24, 0.82, 0.36, 1.14);
   --om-primitive-easing-curve-0-22-0-8-0-3-1: cubic-bezier(0.22, 0.8, 0.3, 1);
   --om-primitive-easing-curve-0-4-0-0-2-1: cubic-bezier(0.4, 0, 0.2, 1);
   --om-primitive-easing-curve-0-2-0-8-0-2-1: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -154,6 +156,9 @@
   --om-semantic-motion-duration: var(--om-primitive-motion-fast);
   --om-semantic-motion-ease: var(--om-primitive-motion-ease);
   --om-semantic-motion-instant-duration: var(--om-primitive-duration-ms-0);
+  --om-semantic-motion-fold-settle-duration: var(--om-primitive-duration-ms-240);
+  --om-semantic-motion-fold-settle-ease: var(--om-primitive-easing-curve-fold);
+  --om-semantic-motion-fold-press-scale: var(--om-primitive-number-scale-0-82);
   --om-semantic-motion-press-ease: var(--om-primitive-easing-curve-0-4-0-0-2-1);
   --om-semantic-motion-reveal-duration: var(--om-primitive-duration-ms-160);
   --om-semantic-motion-reveal-ease: var(--om-primitive-easing-curve-0-22-0-8-0-3-1);
@@ -310,6 +315,7 @@
   --om-primitive-duration-ms-1600: 1.6s;
   --om-primitive-duration-ms-950: 0.95s;
   --om-primitive-duration-ms-0: 0s;
+  --om-primitive-number-scale-0-82: 0.82;
   --om-primitive-number-opacity-0-5: 0.5;
   --om-primitive-number-layer-1000: 1000;
   --om-primitive-number-layer-1001: 1001;
@@ -318,6 +324,7 @@
   --om-primitive-number-layer-900: 900;
   --om-primitive-number-weight-600: 600;
   --om-primitive-number-opacity-0-65: 0.65;
+  --om-primitive-easing-curve-fold: cubic-bezier(0.24, 0.82, 0.36, 1.14);
   --om-primitive-easing-curve-0-22-0-8-0-3-1: cubic-bezier(0.22, 0.8, 0.3, 1);
   --om-primitive-easing-curve-0-4-0-0-2-1: cubic-bezier(0.4, 0, 0.2, 1);
   --om-primitive-easing-curve-0-2-0-8-0-2-1: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -378,6 +385,9 @@
   --om-semantic-motion-duration: var(--om-primitive-motion-fast);
   --om-semantic-motion-ease: var(--om-primitive-motion-ease);
   --om-semantic-motion-instant-duration: var(--om-primitive-duration-ms-0);
+  --om-semantic-motion-fold-settle-duration: var(--om-primitive-duration-ms-240);
+  --om-semantic-motion-fold-settle-ease: var(--om-primitive-easing-curve-fold);
+  --om-semantic-motion-fold-press-scale: var(--om-primitive-number-scale-0-82);
   --om-semantic-motion-press-ease: var(--om-primitive-easing-curve-0-4-0-0-2-1);
   --om-semantic-motion-reveal-duration: var(--om-primitive-duration-ms-160);
   --om-semantic-motion-reveal-ease: var(--om-primitive-easing-curve-0-22-0-8-0-3-1);

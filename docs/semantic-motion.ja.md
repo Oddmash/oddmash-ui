@@ -25,3 +25,9 @@
 実際の DOM の祖先で上書きし、両テーマで確認します。より近い範囲で継承した値を上書きできます。レイアウトアニメーションを採用する前に、[基準の計測](https://github.com/Oddmash/oddmash-ui/issues/186)で繰り返し操作を比較します。
 
 Toast はスコープ内の従来の時間とイージングの上書きを引き続き適用します。Toast だけを調整するには、ビューポートまたは祖先要素に `--om-toast-reflow-duration`、`--om-toast-reflow-ease`、`--om-toast-exit-duration`、`--om-toast-exit-ease` を設定します。
+
+## Oddmash Fold
+
+パッケージのスタイルシートを読み込み、Switch、ClipboardButton、または共通の親要素に `data-om-motion="fold"` を付けます。スイッチのつまみは押すと縮まり、選択状態に向かって動きます。ClipboardButton の既定ラベルは書き込みが成功した後にだけチェックマークを表示します。子要素を独自に描画する場合はアイコンも用意します。動きを減らす設定や内側の `data-om-motion="none"` では、状態表示を保って動きだけを省きます。
+
+[モーションギャラリー](https://oddmash.github.io/oddmash-ui/?lang=ja#/motion-gallery)で両方の操作を試し、コードをコピーできます。バージョン 0.12.0 に Fold は含まれていません。

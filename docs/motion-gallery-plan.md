@@ -12,6 +12,10 @@ Extend the existing Interaction Lab into an interactive, searchable catalog of m
 - Copy JSX and styles from the same source compiled for the preview. Copy an optional implementation brief linking to the exact recipe revision.
 - Provide shareable recipe URLs and include the catalog in the public agent-readable documentation index.
 
+### Gallery card proportions
+
+Use a square as the default grid unit. Use two columns and one row for controls that need horizontal working room, such as a segmented control or a swipe stage. Use one column and two rows for a genuinely vertical example. These are starting dimensions, not clipping boundaries: let natural content increase the height when needed. Switch to a single column without forced spans in narrow containers. Keep source order and keyboard order aligned. Do not scale down text or controls to make a preview fit.
+
 ## Initial catalog
 
 | Category | Recipes |

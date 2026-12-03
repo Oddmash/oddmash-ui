@@ -12,6 +12,7 @@ import {
 } from './gallery-mobile-examples';
 import { useLocale } from './locale';
 import './component-gallery.scss';
+import './gallery-tiles.scss';
 
 const categories = {
   all: 'All',
@@ -35,6 +36,16 @@ const coreCategories: Partial<Record<ComponentId, Category>> = {
   button: 'forms', input: 'forms', card: 'data', badge: 'data',
   tabs: 'navigation', dialog: 'overlays', tooltip: 'overlays',
 };
+
+const galleryShapes: Record<string, 'wide' | 'tall'> = {
+  'date-select': 'wide',
+  'date-range-picker': 'wide',
+  'toggle-group': 'wide',
+  'bottom-navigation': 'wide',
+  table: 'wide',
+  'date-calendar': 'tall',
+};
+const foldSamples = new Set(['switch', 'clipboard-button']);
 
 const keywords: Partial<Record<ComponentId, string[]>> = {
   'date-calendar': ['Calendar'],
@@ -80,6 +91,7 @@ const GalleryStage = ({
   const mode = hovered || focused || touched ? 'interactive' : paused ? 'paused' : 'loop';
   return (
     <li
+      data-gallery-shape={galleryShapes[id]}
       onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -87,7 +99,7 @@ const GalleryStage = ({
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
-      <div className="gallery-sample" data-preview={id} data-mode={mode}>
+      <div className="gallery-sample" data-preview={id} data-mode={mode} data-om-motion={foldSamples.has(id) ? 'fold' : undefined}>
         <div className="gallery-sample-content" data-gallery-stage>{children}</div>
         <div className="gallery-playback" aria-hidden="true">
           {mode === 'loop' && <GalleryPlayback id={id} />}
@@ -213,31 +225,33 @@ export const ComponentGallery = ({
           ? t('{count} components').replace('{count}', String(visible.length))
           : t('No matching components.')}
       </p>
-      <ul ref={grid} className="gallery-grid" role="list" aria-label={t('Components')}>
-        {visible.map((item) => (
-          <GalleryStage
-            key={item.id}
-            id={item.id}
-            touched={touchTarget === item.id}
-            paused={paused || prefersReducedMotion || !documentVisible}
-            caption={
-              <div className="gallery-caption">
-                <h2>
-                  <a className="gallery-link" href={item.href}>
-                    {item.label} <span aria-hidden="true">→</span>
-                  </a>
-                </h2>
-              </div>
-            }
-          >
-            {item.mobile ? <GalleryMobileExample id={item.id} /> : (
-              <GalleryLiveExample id={item.id}>
-                {previews[item.id as keyof typeof previews]}
-              </GalleryLiveExample>
-            )}
-          </GalleryStage>
-        ))}
-      </ul>
+      <div className="gallery-tile-container">
+        <ul ref={grid} className="gallery-grid gallery-tiles" role="list" aria-label={t('Components')}>
+          {visible.map((item) => (
+            <GalleryStage
+              key={item.id}
+              id={item.id}
+              touched={touchTarget === item.id}
+              paused={paused || prefersReducedMotion || !documentVisible}
+              caption={
+                <div className="gallery-caption">
+                  <h2>
+                    <a className="gallery-link" href={item.href}>
+                      {item.label} <span aria-hidden="true">→</span>
+                    </a>
+                  </h2>
+                </div>
+              }
+            >
+              {item.mobile ? <GalleryMobileExample id={item.id} /> : (
+                <GalleryLiveExample id={item.id}>
+                  {previews[item.id as keyof typeof previews]}
+                </GalleryLiveExample>
+              )}
+            </GalleryStage>
+          ))}
+        </ul>
+      </div>
     </>
   );
 };

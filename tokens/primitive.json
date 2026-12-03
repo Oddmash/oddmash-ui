@@ -830,6 +830,10 @@
       }
     },
     "number": {
+      "scale-0-82": {
+        "$type": "number",
+        "$value": 0.82
+      },
       "opacity-0-5": {
         "$type": "number",
         "$value": 0.5
@@ -864,6 +868,10 @@
       }
     },
     "easing": {
+      "curve-fold": {
+        "$type": "cubicBezier",
+        "$value": [0.24, 0.82, 0.36, 1.14]
+      },
       "curve-0-22-0-8-0-3-1": {
         "$type": "cubicBezier",
         "$value": [
