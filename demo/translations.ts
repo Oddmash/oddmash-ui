@@ -951,10 +951,10 @@ export const translations: Record<string, Translation> = {
     '設定のオンとオフを切り替えます。',
     '开启或关闭设置。',
   ],
-  'Use a switch for settings that take effect immediately.': [
-    '즉시 반영되는 설정에 사용하세요.',
-    '即時反映される設定に使います。',
-    '用于立即生效的设置。',
+  'Use a switch for settings that take effect immediately. Set data-om-motion="fold" on the switch or an ancestor for the optional Fold thumb and press feedback.': [
+    '즉시 반영되는 설정에 사용하세요. Fold 손잡이와 누름 반응을 쓰려면 스위치나 상위 요소에 data-om-motion="fold"를 설정하세요.',
+    '即時反映される設定に使います。Fold のつまみと押下時の反応を使うには、スイッチまたは祖先要素に data-om-motion="fold" を設定します。',
+    '用于立即生效的设置。要使用 Fold 滑块和按压反馈，请在开关或其祖先元素上设置 data-om-motion="fold"。',
   ],
   'Keep the accessible name stable as the value changes. Space toggles the native control.':
     [

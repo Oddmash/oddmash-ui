@@ -1,3 +1,8 @@
+@use 'sass:math';
+@use '../src/generated/breakpoints' as *;
+
+$tile-column-threshold: math.div($compact, 3);
+
 .gallery-tile-container {
   container: gallery-tiles / inline-size;
 }
@@ -18,7 +23,7 @@
   min-block-size: var(--gallery-tile-unit);
 }
 
-@container gallery-tiles (min-width: 32rem) {
+@container gallery-tiles (min-width: #{$tile-column-threshold * 2}) {
   .gallery-tiles { --gallery-tile-columns: 2; }
   .gallery-tiles > [data-gallery-shape='wide'] { grid-column: span 2; }
   .gallery-tiles > [data-gallery-shape='tall'] {
@@ -27,10 +32,10 @@
   }
 }
 
-@container gallery-tiles (min-width: 48rem) {
+@container gallery-tiles (min-width: #{$tile-column-threshold * 3}) {
   .gallery-tiles { --gallery-tile-columns: 3; }
 }
 
-@container gallery-tiles (min-width: 64rem) {
+@container gallery-tiles (min-width: #{$tile-column-threshold * 4}) {
   .gallery-tiles { --gallery-tile-columns: 4; }
 }

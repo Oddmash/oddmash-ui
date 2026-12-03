@@ -292,7 +292,7 @@ export const extendedComponents = {
     title: 'Switch',
     group: 'Forms',
     description: 'Toggle a setting on or off.',
-    usage: 'Use a switch for settings that take effect immediately.',
+    usage: 'Use a switch for settings that take effect immediately. Set data-om-motion="fold" on the switch or an ancestor for the optional Fold thumb and press feedback.',
     accessibility:
       'Keep the accessible name stable as the value changes. Space toggles the native control.',
     props: [['checked', 'boolean', 'None']],
