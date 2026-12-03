@@ -3,7 +3,7 @@ export const notificationComponents = {
     title: 'Clipboard Button',
     group: 'Feedback',
     description: 'Copy real text and report the result.',
-    usage: 'Pass the exact text and localized labels to ClipboardButton. The copy action runs only from activation and keeps the native button focused. Use announce={false} with an external toast when the same result is announced there.',
+    usage: 'Pass the exact text and localized labels to ClipboardButton. The copy action runs only from activation and keeps the native button focused. Use announce={false} with an external toast when the same result is announced there. Set data-om-motion="fold" on the button or an ancestor for the built-in confirmation icon when using the default label.',
     accessibility: 'A pre-existing live region announces completed copies and failures. Preserve keyboard activation, provide a manual selection path, and use a text or icon state that does not rely on color alone.',
     props: [
       ['text', 'string', 'Required'],

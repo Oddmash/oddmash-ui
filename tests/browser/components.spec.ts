@@ -148,19 +148,29 @@ const previewChecks = {
     await expect(next).toBeFocused();
     await next.press('Enter');
     await expect(next).toHaveAttribute('data-selected', 'true');
+    const year = preview.getByRole('combobox', { name: 'Year' });
+    await year.press('Enter');
+    await year.press('ArrowDown');
+    await year.press('Enter');
+    await expect(year).toBeFocused();
+    const nextYear = preview.getByRole('grid', { name: 'November 2027' });
+    await expect(nextYear).toBeVisible();
+    await expect(nextYear.locator('[data-selected="true"]')).toHaveCount(0);
     await preview.getByRole('button', { name: 'Next month' }).click();
-    await expect(preview.getByRole('grid', { name: 'December 2026' })).toBeVisible();
+    await expect(preview.getByRole('grid', { name: 'December 2027' })).toBeVisible();
     await expect(preview.getByRole('button', { name: 'Next month' })).toBeDisabled();
-    await expect(preview.getByRole('button', { name: 'Monday, December 21, 2026' })).toBeDisabled();
-    const last = preview.getByRole('button', { name: 'Sunday, December 20, 2026' });
+    await expect(preview.getByRole('button', { name: 'Tuesday, December 21, 2027' })).toBeDisabled();
+    const last = preview.getByRole('button', { name: 'Monday, December 20, 2027' });
     await last.click();
     await last.press('ArrowRight');
     await expect(last).toBeFocused();
+    await year.press('Enter');
+    await preview.getByRole('option', { name: '2025', exact: true }).click();
     await preview.getByRole('button', { name: 'Previous month' }).click();
     await preview.getByRole('button', { name: 'Previous month' }).click();
-    await expect(preview.getByRole('grid', { name: 'October 2026' })).toBeVisible();
+    await expect(preview.getByRole('grid', { name: 'October 2025' })).toBeVisible();
     await expect(preview.getByRole('button', { name: 'Previous month' })).toBeDisabled();
-    await expect(preview.getByRole('button', { name: 'Wednesday, October 14, 2026' })).toBeDisabled();
+    await expect(preview.getByRole('button', { name: 'Tuesday, October 14, 2025' })).toBeDisabled();
   },
   'date-picker': async (preview) => {
     const trigger = preview.getByRole('button', { name: 'Calendar' });
@@ -169,7 +179,7 @@ const previewChecks = {
     await preview.getByRole('button', { name: 'Tuesday, November 24, 2026' }).click();
     await expect(trigger).toBeFocused();
     await expect(preview.getByRole('combobox', { name: 'Day' })).toHaveValue('24');
-    await expect(preview.getByRole('combobox', { name: 'Second' })).toHaveValue('42');
+    await expect(preview.getByRole('combobox')).toHaveCount(3);
     await trigger.click();
     await expect(preview.getByRole('grid')).toBeVisible();
   },
@@ -179,9 +189,9 @@ const previewChecks = {
     await start.getByRole('combobox', { name: 'Day' }).selectOption('30');
     await expect(preview.getByRole('status')).toHaveText('End date must not precede start date.');
     await expect(end.getByRole('combobox', { name: 'Day' })).toHaveValue('25');
-    await start.getByRole('button', { name: 'Clear date and time' }).click();
+    await start.getByRole('button', { name: 'Clear date' }).click();
     await expect(start.getByRole('combobox', { name: 'Year' })).toHaveValue('');
-    await expect(end.getByRole('combobox', { name: 'Second' })).toHaveValue('59');
+    await expect(end.getByRole('combobox', { name: 'Day' })).toHaveValue('25');
     await end.getByRole('button', { name: 'Calendar' }).click();
     await expect(end.getByRole('grid', { name: 'November 2026' })).toBeVisible();
   },
@@ -384,6 +394,18 @@ test('date range calendar fits narrow screens in each documentation language', a
     await expect(calendar.locator('th').first()).toHaveCSS('padding-inline-start', '0px');
     expect(await calendar.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     expect(await preview.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    const year = calendar.getByRole('combobox');
+    await year.press('Enter');
+    const option = calendar.getByRole('option').first();
+    await expect(option).toBeVisible();
+    expect(await option.evaluate(element => {
+      const line = document.createRange();
+      line.selectNodeContents(element);
+      return line.getClientRects().length;
+    })).toBe(1);
+    expect(await calendar.getByRole('listbox').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await year.press('Escape');
+    await expect(calendar).toBeVisible();
   }
 });
 

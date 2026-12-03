@@ -9,9 +9,6 @@ import {
   CodeBlock,
   CodeBlockContent,
   CommandPalette,
-  DatePicker,
-  DateRangePicker,
-  DateSelect,
   Dialog,
   DialogClose,
   DialogContent,
@@ -38,14 +35,12 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   Toast,
-  ToastProvider,
   Tooltip,
-  useToast,
 } from '@oddmash/ui';
 import type { ComponentId } from './content';
-import { pickerLabels } from './component-previews';
 import { Example } from './examples';
 import { useLocale } from './locale';
+import { ToastProviderPreview } from './notification-previews';
 import previewTokens from './preview-tokens.json';
 import primitiveTokens from '../tokens/primitive.json';
 import './gallery-live-examples.scss';
@@ -205,28 +200,7 @@ const GalleryCommands = ({ container }: { container: HTMLElement }) => {
   );
 };
 
-const ToastTrigger = () => {
-  const { t } = useLocale();
-  const { showToast, dismissToast } = useToast();
-  const trigger = useRef<HTMLButtonElement>(null);
-  const activeToast = useRef<string | undefined>(undefined);
-
-  return (
-    <Button ref={trigger} variant="secondary" onClick={() => {
-      if (activeToast.current) dismissToast(activeToast.current);
-      activeToast.current = showToast({
-        title: t('Project saved'),
-        tone: 'success',
-        duration: previewTokens.toastDuration,
-        restoreFocusTo: trigger.current,
-      });
-    }}>
-      {t('Show toast')}
-    </Button>
-  );
-};
-
-const GalleryToast = ({ managed }: { managed: boolean }) => {
+const GalleryToast = () => {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [showCount, setShowCount] = useState(0);
@@ -234,7 +208,7 @@ const GalleryToast = ({ managed }: { managed: boolean }) => {
   const closeAfterBlur = useRef(false);
 
   useEffect(() => {
-    if (!open || managed) return;
+    if (!open) return;
     const timer = window.setTimeout(() => {
       if (trigger.current?.parentElement?.contains(document.activeElement) && document.activeElement !== trigger.current) {
         closeAfterBlur.current = true;
@@ -243,15 +217,7 @@ const GalleryToast = ({ managed }: { managed: boolean }) => {
       }
     }, previewTokens.toastDuration);
     return () => window.clearTimeout(timer);
-  }, [managed, open, showCount]);
-
-  if (managed) {
-    return (
-      <ToastProvider className="gallery-toast-viewport" maxVisible={1} dismissLabel={t('Dismiss notification')}>
-        <ToastTrigger />
-      </ToastProvider>
-    );
-  }
+  }, [open, showCount]);
 
   return (
     <div
@@ -408,7 +374,7 @@ const GalleryEmptyState = () => {
 };
 
 export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children?: ReactNode }) => {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   switch (id) {
     case 'button':
       return <CreateProject />;
@@ -456,18 +422,13 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
     case 'alert':
       return <GalleryOverlay>{container => <GalleryAlert container={container} />}</GalleryOverlay>;
     case 'toast':
+      return <GalleryToast />;
     case 'toast-provider':
-      return <GalleryToast managed={id === 'toast-provider'} />;
+      return <ToastProviderPreview t={t} gallery />;
     case 'progress':
     case 'spinner':
     case 'skeleton':
       return <GalleryLoading kind={id} />;
-    case 'date-select':
-      return <DateSelect label={t('Date and time')} labels={pickerLabels(t, true)} minYear={2025} maxYear={2027} defaultValue="2026-11-25T14:30:42" required />;
-    case 'date-picker':
-      return <DatePicker label={t('Date')} labels={pickerLabels(t)} locale={locale} minYear={2025} maxYear={2027} defaultValue="2026-11-25" required />;
-    case 'date-range-picker':
-      return <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} labels={pickerLabels(t)} locale={locale} minYear={2025} maxYear={2027} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} showCalendar={false} required />;
     case 'scroll-header':
       return <GalleryScrollHeader />;
     case 'empty-state':

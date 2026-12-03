@@ -39,4 +39,4 @@ The Android WebView smoke test used an emulated Pixel 8, Android 16 API 36 (`BE2
 | Action sheet | Focus started on Cancel. Activating the unavailable Share report choice left the sheet open with no action result. |
 | Bottom navigation | Activated Projects and TalkBack identified it as the current page. |
 
-Android Chrome, physical Android and iOS devices, iOS VoiceOver, and the remaining variants in the task matrix still need evidence. Track these checks and npm readiness in [Oddmash UI #197](https://github.com/Oddmash/oddmash-ui/issues/197).
+Standalone Android Chrome with TalkBack and iOS Safari and Home Screen with VoiceOver remain optional coverage. For changed mobile flows, verify focus and announcements with an emulated or desktop screen reader. Report physical coverage as “not run” when skipped. [Oddmash UI #197](https://github.com/Oddmash/oddmash-ui/issues/197)

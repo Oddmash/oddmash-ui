@@ -93,9 +93,6 @@
 }
 
 .gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gallery-column-width)), 1fr));
-  gap: var(--om-semantic-space-md);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -104,7 +101,7 @@
 .gallery-grid > li {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: minmax(min-content, 1fr) auto;
   min-inline-size: 0;
   border: var(--om-semantic-border-width) solid var(--docs-stroke);
   border-radius: var(--om-semantic-radius-lg);
@@ -115,7 +112,6 @@
   position: relative;
   display: grid;
   place-items: center;
-  block-size: var(--gallery-sample-height);
   box-sizing: border-box;
   min-inline-size: 0;
   padding: var(--om-semantic-space-lg);
@@ -137,128 +133,30 @@
   min-inline-size: 0;
 }
 
+[data-gallery-shape='wide'] .gallery-sample-content {
+  inline-size: 100%;
+}
+
 .gallery-sample-content > * {
   max-inline-size: 100%;
   min-inline-size: 0;
 }
 
-// The replay is paint only. The real controls retain their state and focus.
+// The inert replay shares the stage with the controls, which retain focus and state.
 .gallery-playback {
   position: absolute;
-  inset: var(--om-semantic-space-lg);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  opacity: 0;
+  inset: 0;
   visibility: hidden;
   pointer-events: none;
 }
 
-.gallery-playback > * { max-inline-size: 100%; }
-
-.gallery-playback :is(.om-spinner, .om-skeleton),
-.gallery-playback .om-skeleton::after { animation-play-state: paused; }
-
-.gallery-grid > :nth-child(3n + 2) { --gallery-replay-delay: calc(var(--gallery-loop-duration) / -3); }
-.gallery-grid > :nth-child(3n) { --gallery-replay-delay: calc(var(--gallery-loop-duration) / -1.5); }
-
-.gallery-playback-panel {
-  display: grid;
-  justify-items: center;
-  gap: var(--om-semantic-space-sm);
-  padding: var(--om-semantic-space-sm);
-}
-
-.gallery-playback-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.gallery-playback-progress { inline-size: min(100%, var(--gallery-sample-width)); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .gallery-sample[data-mode='loop'][data-in-view]:not(:focus-within) {
-    .gallery-playback :is(.om-spinner, .om-skeleton),
-    .gallery-playback .om-skeleton::after { animation-play-state: running; }
-    .gallery-playback:not(:empty) {
-      visibility: visible;
-      animation:
-        gallery-playback var(--gallery-loop-duration) step-end var(--gallery-replay-delay, 0s) infinite,
-        gallery-playback-enter var(--gallery-loop-duration) ease-out var(--gallery-replay-delay, 0s) infinite;
-    }
-
-    &:has(.gallery-playback:not(:empty)) .gallery-sample-content {
-      animation:
-        gallery-playback-base var(--gallery-loop-duration) step-end var(--gallery-replay-delay, 0s) infinite,
-        gallery-playback-press var(--gallery-loop-duration) ease-in-out var(--gallery-replay-delay, 0s) infinite;
-    }
-
-    &:has(.gallery-playback:empty) .gallery-sample-content {
-      animation: gallery-preview-emphasis var(--gallery-loop-duration) ease-in-out var(--gallery-replay-delay, 0s) infinite;
-    }
-  }
-}
-
-@keyframes gallery-playback {
-  0%, 82%, 100% { opacity: 0; }
-  32% { opacity: 1; }
-}
-
-@keyframes gallery-playback-base {
-  0%, 82%, 100% { opacity: 1; }
-  32% { opacity: 0; }
-}
-
-@keyframes gallery-playback-enter {
-  0%, 32% { transform: translateY(var(--om-semantic-space-xs)); }
-  43%, 100% { transform: none; }
-}
-
-@keyframes gallery-playback-press {
-  0%, 22%, 40%, 100% { transform: none; }
-  31% { transform: scale(var(--gallery-press-scale)); }
-}
-
-@keyframes gallery-preview-emphasis {
-  0%, 24%, 90%, 100% { transform: none; }
-  45%, 65% { transform: translateY(calc(-1 * var(--om-semantic-space-xs))); }
+.gallery-sample[data-replaying]:not(:focus-within) {
+  .gallery-playback { visibility: visible; }
+  .gallery-sample-content { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .gallery-sample { transition: none; }
-}
-
-.gallery-sample:is([data-preview='date-select'], [data-preview='date-picker'], [data-preview='date-range-picker']) .om-date-select-parts {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.gallery-sample .om-date-picker-actions:empty {
-  display: none;
-}
-
-.gallery-sample[data-preview='date-range-picker'] fieldset.om-date-range-picker {
-  zoom: var(--gallery-range-scale);
-
-  legend {
-    margin-block-end: var(--om-semantic-space-xs);
-  }
-
-  .om-date-range-picker-bounds {
-    gap: var(--om-semantic-space-xs);
-  }
-}
-
-.gallery-sample[data-preview='date-calendar'] { padding-block: var(--om-semantic-space-xs); }
-
-.gallery-sample[data-preview='date-calendar'] .om-date-calendar {
-  gap: var(--om-semantic-space-xs);
-  padding-block: var(--om-semantic-space-xs);
-}
-
-.gallery-sample[data-preview='date-calendar'] .gallery-sample-content > * {
-  zoom: var(--gallery-calendar-scale);
 }
 
 .gallery-sample-stack {
@@ -284,6 +182,19 @@
 .gallery-caption h2 {
   margin: 0;
   line-height: var(--om-semantic-font-line);
+}
+
+.gallery-date-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--om-semantic-space-xs) var(--om-semantic-space-md);
+  margin: var(--om-semantic-space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+
+  .gallery-link {
+    font-size: var(--om-semantic-font-small);
+  }
 }
 
 .gallery-link {

@@ -22,13 +22,13 @@ const ManagedToastControls = ({ t }: Translator) => {
   return (
     <div className="example-choice">
       <Button
-        onClick={() => showToast({ title: t('Project saved'), description: t('Your changes are ready.'), tone: 'success' })}
+        onClick={event => showToast({ title: t('Project saved'), description: t('Your changes are ready.'), tone: 'success', restoreFocusTo: event.currentTarget })}
       >
         {t('Show saved notification')}
       </Button>
       <Button
         variant="secondary"
-        onClick={() => showToast({ title: t('Save failed'), description: t('Your changes could not be synchronized. Check your network connection and retry when you are ready.'), tone: 'error' })}
+        onClick={event => showToast({ title: t('Save failed'), description: t('Your changes could not be synchronized. Check your network connection and retry when you are ready.'), tone: 'error', restoreFocusTo: event.currentTarget })}
       >
         {t('Show error notification')}
       </Button>
@@ -36,8 +36,8 @@ const ManagedToastControls = ({ t }: Translator) => {
   );
 };
 
-export const ToastProviderPreview = ({ t }: Translator) => (
-  <div className="preview-toast">
+export const ToastProviderPreview = ({ t, gallery = false }: Translator & { gallery?: boolean }) => (
+  <div className={gallery ? 'preview-toast preview-toast--gallery' : 'preview-toast'}>
     <ToastProvider className="preview-toast-viewport" maxVisible={2} dismissLabel={t('Dismiss notification')} data-testid="managed-toast-viewport">
       <ManagedToastControls t={t} />
     </ToastProvider>

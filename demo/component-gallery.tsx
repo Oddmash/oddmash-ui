@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Button, Input, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
-import { GalleryPlayback } from './gallery-playback';
+import { GalleryPlayback, hasStaticReplay } from './gallery-playback';
 import { GalleryLiveExample } from './gallery-live-examples';
 import {
   GalleryMobileExample,
@@ -12,6 +12,7 @@ import {
 } from './gallery-mobile-examples';
 import { useLocale } from './locale';
 import './component-gallery.scss';
+import './gallery-tiles.scss';
 
 const categories = {
   all: 'All',
@@ -36,6 +37,13 @@ const coreCategories: Partial<Record<ComponentId, Category>> = {
   tabs: 'navigation', dialog: 'overlays', tooltip: 'overlays',
 };
 
+const galleryShapes: Record<string, 'wide' | 'tall'> = {
+  'toggle-group': 'wide',
+  'bottom-navigation': 'wide',
+  table: 'wide',
+};
+const foldSamples = new Set(['switch', 'clipboard-button']);
+
 const keywords: Partial<Record<ComponentId, string[]>> = {
   'date-calendar': ['Calendar'],
   'date-picker': ['Calendar', 'Date and time'],
@@ -54,6 +62,13 @@ const components = pages
     category: coreCategories[entry.id] ?? groupCategories.get(entry.group) ?? 'all',
   }));
 
+const dateGuideLabels = [['date-picker', 'Date'], ['date-range-picker', 'Date range'], ['date-select', 'Date and time']] as const;
+const dateGuides = dateGuideLabels.flatMap(([id, label]) => {
+  const entry = components.find(component => component.id === id);
+  return entry ? [{ ...entry, label }] : [];
+});
+const dateGuideIds = new Set(dateGuides.map(({ id }) => id));
+
 export const componentSearchKeywords = (id: string, t: (value: string) => string) =>
   (keywords[id as ComponentId] ?? []).flatMap((word) => [word, t(word)]);
 
@@ -61,16 +76,23 @@ const normalize = (value: string) =>
   value.normalize('NFKC').toLowerCase().replace(/[\s_-]+/g, '');
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
+const makeReplayInert = (element: HTMLDivElement | null) => {
+  if (element) element.inert = true;
+};
 
 const GalleryStage = ({
   id,
   paused,
+  inView,
+  documentVisible,
   touched,
   caption,
   children,
 }: {
-  id: string;
+  id: ComponentProps<typeof GalleryPlayback>['id'];
   paused: boolean;
+  inView: boolean;
+  documentVisible: boolean;
   touched: boolean;
   caption: ReactNode;
   children: ReactNode;
@@ -78,8 +100,11 @@ const GalleryStage = ({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const mode = hovered || focused || touched ? 'interactive' : paused ? 'paused' : 'loop';
+  const playing = mode === 'loop' && inView && documentVisible;
+  const showingReplay = playing || (mode === 'paused' && inView && documentVisible && hasStaticReplay(id));
   return (
     <li
+      data-gallery-shape={galleryShapes[id]}
       onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -87,10 +112,11 @@ const GalleryStage = ({
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
-      <div className="gallery-sample" data-preview={id} data-mode={mode}>
+      <div className="gallery-sample" data-preview={id} data-mode={mode} data-in-view={inView || undefined}
+        data-replaying={showingReplay || undefined} data-om-motion={foldSamples.has(id) ? 'fold' : undefined}>
         <div className="gallery-sample-content" data-gallery-stage>{children}</div>
-        <div className="gallery-playback" aria-hidden="true">
-          {mode === 'loop' && <GalleryPlayback id={id} />}
+        <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
+          {showingReplay && <GalleryPlayback id={id} running={playing} />}
         </div>
       </div>
       {caption}
@@ -114,6 +140,7 @@ export const ComponentGallery = ({
   const previews = useMemo(() => getComponentPreviews(t, locale), [t, locale]);
   const grid = useRef<HTMLUListElement>(null);
   const [touchTarget, setTouchTarget] = useState('');
+  const [inView, setInView] = useState<ReadonlySet<string>>(() => new Set());
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => reducedMotion().matches);
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
   const motionLabel = t(prefersReducedMotion ? 'Previews paused' : paused ? 'Resume previews' : 'Pause previews');
@@ -141,7 +168,9 @@ export const ComponentGallery = ({
   }, []);
 
   const visible = [
-    ...components.map(({ id, title, description, category }) => ({
+    ...components.filter((entry): entry is typeof entry & { id: Exclude<ComponentId, typeof dateGuideLabels[number][0]> } =>
+      !dateGuideIds.has(entry.id),
+    ).map(({ id, title, description, category }) => ({
       id, title, label: t(title), description, category, href: `#/${id}`, mobile: false as const,
     })),
     ...mobileGalleryItems.map(({ id, title, description, category }) => ({
@@ -153,6 +182,9 @@ export const ComponentGallery = ({
     [
       id, title, label, description, t(description),
       ...(mobile ? ['Mobile interactions', t('Mobile interactions')] : componentSearchKeywords(id, t)),
+      ...(id === 'date-calendar' ? dateGuides.flatMap(guide =>
+        [guide.id, guide.title, t(guide.title), guide.label, t(guide.label), guide.description, t(guide.description), ...componentSearchKeywords(guide.id, t)],
+      ) : []),
     ]
       .some((term) => normalize(term).includes(query)),
   );
@@ -161,9 +193,16 @@ export const ComponentGallery = ({
     const stages = grid.current?.querySelectorAll<HTMLElement>('.gallery-sample');
     if (!stages || typeof IntersectionObserver !== 'function') return;
     const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        target.toggleAttribute('data-in-view', isIntersecting);
-      }
+      setInView(current => {
+        const next = new Set(current);
+        for (const { target, isIntersecting } of entries) {
+          const id = (target as HTMLElement).dataset.preview;
+          if (!id) continue;
+          if (isIntersecting) next.add(id);
+          else next.delete(id);
+        }
+        return next;
+      });
     });
     stages.forEach((stage) => observer.observe(stage));
     return () => observer.disconnect();
@@ -173,7 +212,7 @@ export const ComponentGallery = ({
     <>
       <header className="gallery-heading">
         <h1 id="page-title" tabIndex={-1}>{t('Components')}</h1>
-        <p>{t('Try a component here, then open its guide for the details.')}</p>
+        <p>{t('Watch components change state, then try them in the cards. Open a component guide for its props and usage.')}</p>
       </header>
       <div className="gallery-tools">
         <Input
@@ -213,31 +252,42 @@ export const ComponentGallery = ({
           ? t('{count} components').replace('{count}', String(visible.length))
           : t('No matching components.')}
       </p>
-      <ul ref={grid} className="gallery-grid" role="list" aria-label={t('Components')}>
-        {visible.map((item) => (
-          <GalleryStage
-            key={item.id}
-            id={item.id}
-            touched={touchTarget === item.id}
-            paused={paused || prefersReducedMotion || !documentVisible}
-            caption={
-              <div className="gallery-caption">
-                <h2>
-                  <a className="gallery-link" href={item.href}>
-                    {item.label} <span aria-hidden="true">→</span>
-                  </a>
-                </h2>
-              </div>
-            }
-          >
-            {item.mobile ? <GalleryMobileExample id={item.id} /> : (
-              <GalleryLiveExample id={item.id}>
-                {previews[item.id as keyof typeof previews]}
-              </GalleryLiveExample>
-            )}
-          </GalleryStage>
-        ))}
-      </ul>
+      <div className="gallery-tile-container">
+        <ul ref={grid} className="gallery-grid gallery-tiles" role="list" aria-label={t('Components')}>
+          {visible.map((item) => (
+            <GalleryStage
+              key={item.id}
+              id={item.id}
+              inView={inView.has(item.id)}
+              documentVisible={documentVisible}
+              touched={touchTarget === item.id}
+              paused={paused || prefersReducedMotion || !documentVisible}
+              caption={
+                <div className="gallery-caption">
+                  <h2>
+                    <a className="gallery-link" href={item.href}>
+                      {item.label} <span aria-hidden="true">→</span>
+                    </a>
+                  </h2>
+                  {item.id === 'date-calendar' && (
+                    <ul className="gallery-date-guides">
+                      {dateGuides.map(({ id, label }) => (
+                        <li key={id}><a className="gallery-link" href={`#/${id}`}>{t(label)}</a></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              }
+            >
+              {item.mobile ? <GalleryMobileExample id={item.id} /> : (
+                <GalleryLiveExample id={item.id}>
+                  {previews[item.id as keyof typeof previews]}
+                </GalleryLiveExample>
+              )}
+            </GalleryStage>
+          ))}
+        </ul>
+      </div>
     </>
   );
 };

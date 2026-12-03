@@ -7,7 +7,7 @@ type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
   'Component guide sections': ["컴포넌트 문서 섹션", "コンポーネントガイドのセクション", "组件指南章节"],
-  'Try a component here, then open its guide for the details.': ['카드에서 바로 조작하고, 자세한 사용법은 가이드에서 확인하세요.', 'カードで試して、詳しい使い方はガイドで確認できます。', '直接在卡片中试用，打开指南查看详细用法。'],
+  'Watch components change state, then try them in the cards. Open a component guide for its props and usage.': ['컴포넌트의 상태 변화를 보고 카드에서 직접 조작해 보세요. Props와 사용법은 각 가이드에서 확인할 수 있습니다.', 'コンポーネントの状態変化を見て、カードで実際に操作できます。Props と使い方は各ガイドを確認してください。', '查看组件的状态变化，并在卡片中直接操作。打开组件指南查看 Props 和用法。'],
   'Native setup for SwiftUI, Compose, and Flutter': ['SwiftUI·Compose·Flutter 설치 가이드', 'SwiftUI・Compose・Flutter のセットアップ', 'SwiftUI、Compose 和 Flutter 安装指南'],
   'Live examples': ['라이브 예제', 'ライブ例', '交互示例'],
   'More setup options': ['추가 설치 옵션', 'その他のセットアップ方法', '更多安装选项'],
@@ -94,6 +94,7 @@ export const translations: Record<string, Translation> = {
   'Could not copy. Try again.': ['복사하지 못했습니다. 다시 시도해 주세요.', 'コピーできませんでした。もう一度お試しください。', '复制失败，请重试。'],
   'Path copied': ['경로를 복사했습니다', 'パスをコピーしました', '路径已复制'],
   'Copy path': ['경로 복사', 'パスをコピー', '复制路径'],
+  'Copying path': ['경로 복사 중', 'パスをコピー中', '正在复制路径'],
   'Confirmation duration': ['확인 메시지 표시 시간', '確認メッセージの表示時間', '确认提示时长'],
   'A persistent live region announces the result. The button keeps focus.': ['항상 존재하는 라이브 영역에서 결과를 읽어 줍니다. 포커스는 버튼에 유지됩니다.', '常設のライブ領域が結果を読み上げ、フォーカスはボタンに残ります。', '持续存在的实时区域会播报结果，焦点保留在按钮上。'],
   'Acknowledge a copied value, and let the user retry if clipboard access fails.': ['복사 결과를 알리고 클립보드 접근 실패 시 다시 시도할 수 있게 합니다.', 'コピー結果を伝え、クリップボードへのアクセスに失敗したときは再試行できます。', '显示复制结果，并允许用户在剪贴板访问失败时重试。'],
@@ -160,9 +161,9 @@ export const translations: Record<string, Translation> = {
   'Date Picker': ['날짜 선택기', '日付選択', '日期选择器'],
   'Date Range Picker': ['기간 선택기', '期間選択', '日期范围选择器'],
   'Choose a day in a monthly calendar.': ['월간 달력에서 날짜를 선택합니다.', '月間カレンダーから日を選択します。', '在月历中选择日期。'],
-  'Use a local YYYY-MM-DD value. Exact minDate and maxDate bounds intersect the optional year bounds and include both endpoints.': ['로컬 YYYY-MM-DD 값을 사용하세요. minDate와 maxDate의 정확한 날짜 범위는 선택적 연도 범위와 교차하며 양쪽 경계를 포함합니다.', 'ローカルの YYYY-MM-DD 値を使用します。minDate と maxDate による正確な日付範囲は任意の年範囲との共通範囲で、両端を含みます。', '使用本地 YYYY-MM-DD 值。minDate 和 maxDate 的精确日期范围与可选年份范围取交集，并包含两个端点。'],
+  'Choose the year in the calendar heading to jump directly to it. The selected date changes when you choose a day. Exact minDate and maxDate bounds intersect the optional year bounds and include both endpoints.': ['달력 헤더의 연도를 선택하면 해당 연도로 바로 이동합니다. 날짜는 일을 고를 때 확정됩니다. minDate와 maxDate는 선택적 연도 범위와 겹치는 구간에 적용되며 양쪽 경계를 포함합니다.', 'カレンダーの見出しで年を選ぶと、その年に直接移動できます。日付は日を選んだときに確定します。minDate と maxDate は任意の年範囲との共通範囲に適用され、両端を含みます。', '在日历标题中选择年份即可跳到该年。选择具体日期后才会更新选中值。minDate 和 maxDate 与可选年份范围取交集，并包含两个端点。'],
   'Arrow keys move by day or week. Home and End move within a week, Page Up and Down change month, and Enter selects.': ['화살표로 일·주 이동, Home과 End로 주 시작·끝 이동, Page Up과 Down으로 월 변경, Enter로 선택합니다.', '矢印キーで日・週を移動、Home と End で週の端へ移動、Page Up と Down で月を変更し、Enter で選択します。', '方向键按日或周移动，Home 和 End 移至周首尾，Page Up 和 Down 切换月份，Enter 选择。'],
-  'Select a date, month, or precise date and time.': ['날짜, 월 또는 정밀한 날짜와 시간을 선택합니다.', '日付、月、または正確な日時を選択します。', '选择日期、月份或精确的日期和时间。'],
+  'Pick a single date with an optional calendar.': ['날짜 하나를 선택합니다. 필요하면 달력을 열 수 있습니다.', '日付を1つ選びます。必要に応じてカレンダーを開けます。', '选择单个日期，需要时可打开日历。'],
   'Use date for YYYY-MM-DD, year-month for YYYY-MM, or date-time for YYYY-MM-DDTHH:mm:ss. The calendar is optional.': ['YYYY-MM-DD는 date, YYYY-MM은 year-month, YYYY-MM-DDTHH:mm:ss는 date-time을 사용하세요. 달력은 선택 사항입니다.', 'YYYY-MM-DD は date、YYYY-MM は year-month、YYYY-MM-DDTHH:mm:ss は date-time を使用します。カレンダーは任意です。', 'YYYY-MM-DD 使用 date，YYYY-MM 使用 year-month，YYYY-MM-DDTHH:mm:ss 使用 date-time。日历可选。'],
   'Native selects and a calendar disclosure provide keyboard and touch selection. Escape closes the calendar and restores focus.': ['기본 셀렉트와 펼쳐지는 달력으로 키보드 및 터치 선택을 지원합니다. Escape로 달력을 닫고 포커스를 복원합니다.', 'ネイティブ選択とカレンダーの展開でキーボードとタッチ操作に対応します。Escape でカレンダーを閉じ、フォーカスを戻します。', '原生选择框和可展开日历支持键盘及触屏操作。Escape 关闭日历并恢复焦点。'],
   'Choose independent start and end dates.': ['시작일과 종료일을 독립적으로 고릅니다.', '開始日と終了日を個別に選択します。', '独立选择开始和结束日期。'],
@@ -951,10 +952,10 @@ export const translations: Record<string, Translation> = {
     '設定のオンとオフを切り替えます。',
     '开启或关闭设置。',
   ],
-  'Use a switch for settings that take effect immediately.': [
-    '즉시 반영되는 설정에 사용하세요.',
-    '即時反映される設定に使います。',
-    '用于立即生效的设置。',
+  'Use a switch for settings that take effect immediately. Set data-om-motion="fold" on the switch or an ancestor for the optional Fold thumb and press feedback.': [
+    '즉시 반영되는 설정에 사용하세요. Fold 손잡이와 누름 반응을 쓰려면 스위치나 상위 요소에 data-om-motion="fold"를 설정하세요.',
+    '即時反映される設定に使います。Fold のつまみと押下時の反応を使うには、スイッチまたは祖先要素に data-om-motion="fold" を設定します。',
+    '用于立即生效的设置。要使用 Fold 滑块和按压反馈，请在开关或其祖先元素上设置 data-om-motion="fold"。',
   ],
   'Keep the accessible name stable as the value changes. Space toggles the native control.':
     [

@@ -21,7 +21,7 @@ Preserve every existing public import, default appearance, ESM output, React 18/
 | E | [#194](https://github.com/Oddmash/oddmash-ui/issues/194) | Visual, motion, performance and compatibility gates | Baseline; validate each completed batch |
 | M1 | [#195](https://github.com/Oddmash/oddmash-ui/issues/195) | Import Mobile history and package, installable workspace | Clean current source/destination |
 | M2 | [#196](https://github.com/Oddmash/oddmash-ui/issues/196) | Unified docs, CI and release configuration | M1 |
-| M3 | [#197](https://github.com/Oddmash/oddmash-ui/issues/197) | Retained Mobile device/alpha verification gates | M1, M2 |
+| M3 | [#197](https://github.com/Oddmash/oddmash-ui/issues/197) | Mobile browser and package verification, with optional hardware coverage | M1, M2 |
 | M4 | [#198](https://github.com/Oddmash/oddmash-ui/issues/198) | Historical records, redirects, backup, retirement | M1–M3 and verified destination |
 
 Parent migration [#183](https://github.com/Oddmash/oddmash-ui/issues/183); parent gallery [#184](https://github.com/Oddmash/oddmash-ui/issues/184). Earlier design PR [#185](https://github.com/Oddmash/oddmash-ui/pull/185) contains the gallery plan. Do not rewrite or duplicate active reviews.
@@ -46,6 +46,8 @@ Use CSS first, with transform and opacity when appropriate; use WAAPI or measure
 ### Gallery and documentation
 
 Build into existing Vite demo and static Pages flow. Use localized recipe metadata, stable IDs, source parity, bounded parameter controls, shared search/filters, explicit trigger, reset/replay, direct links and clean source exports. Preserve user-facing four-language documentation and public llms.txt. Use real exported components for established behavior; experimental recipes remain docs-only until separately reviewed. Avoid arbitrary visual effects that harm discoverability or performance.
+
+Component Gallery cards replay representative states while visible. Toasts enter, stack and leave; dialogs show their open and closed states; controls such as Slider, Tabs and Date Calendar show changes to their value or selection. The replay layer is inert, so pointer or keyboard interaction hands the card back to its working example without announcing demo notices or moving focus. Pausing or using reduced motion stops the cycle; feedback and overlay cards still show a still frame.
 
 ### Mobile
 

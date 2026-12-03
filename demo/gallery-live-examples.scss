@@ -76,14 +76,10 @@
   zoom: var(--gallery-calendar-scale);
 }
 
-.gallery-sample :is(.gallery-toast-viewport, .gallery-toast) {
+.gallery-sample .gallery-toast {
   position: absolute;
   inset: auto var(--om-semantic-space-xs) var(--om-semantic-space-xs);
   inline-size: auto;
-}
-
-.gallery-sample .gallery-toast-viewport:empty {
-  display: none;
 }
 
 .gallery-sample .om-progress {

@@ -25,3 +25,9 @@ Set `data-om-motion="none"` on a section to remove shared CSS animations and tra
 Define consumer overrides on the component's actual DOM ancestry and validate both themes. A closer scope can override an inherited token. Use [the baseline capture](https://github.com/Oddmash/oddmash-ui/issues/186) to compare repeated interactions before adopting layout animation.
 
 Toast preserves scoped legacy duration and easing overrides. To tune only Toast, set `--om-toast-reflow-duration`, `--om-toast-reflow-ease`, `--om-toast-exit-duration`, or `--om-toast-exit-ease` on its viewport or an ancestor.
+
+## Oddmash Fold
+
+With the package stylesheet loaded, set `data-om-motion="fold"` on a Switch, a ClipboardButton, or their shared parent. The switch thumb compresses on press and settles in the direction of the checked state. The default ClipboardButton label shows a check only after the clipboard write succeeds. If you render custom children, supply your own icon. Reduced motion and a nested `data-om-motion="none"` scope keep the states visible without movement.
+
+Try both controls and copy the example in the [Motion Gallery](https://oddmash.github.io/oddmash-ui/#/motion-gallery). Fold is not included in version 0.12.0.

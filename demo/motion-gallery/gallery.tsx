@@ -1,7 +1,8 @@
-import { Button, Input, Select } from '@oddmash/ui';
+import { Button, ClipboardButton, Input, Select, Switch } from '@oddmash/ui';
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { packageVersion } from '../package-links';
 import { useLocale } from '../locale';
+import { Code } from '../examples';
 import { recipeDocumentPath, recipes, recipeSourceFiles, type Recipe } from './catalog';
 import type { RecipeProps } from './recipe-props';
 import galleryTokens from './gallery-tokens.json';
@@ -14,6 +15,12 @@ const raw = import.meta.glob<string>(['./*.tsx', '!./gallery.tsx', './recipes.sc
 });
 const previews = Object.fromEntries(recipes.map(recipe => [recipe.id, lazy(views[`./${recipe.id}.tsx`])]));
 const categories = [...new Set(recipes.map(recipe => recipe.category))];
+const galleryShapes: Record<string, 'wide' | 'tall'> = {
+  'segmented-indicator': 'wide',
+  'step-progress': 'wide',
+  'swipe-action': 'wide',
+  'drag-reorder': 'tall',
+};
 
 class PreviewBoundary extends Component<{ children: ReactNode; message: string }> {
   state = { failed: false };
@@ -171,6 +178,49 @@ function readRecipe() {
   return recipes.find(recipe => location.hash === `#/motion-gallery/${recipe.id}`);
 }
 
+const foldExample = `import { Switch } from '@oddmash/ui/switch';
+import { ClipboardButton } from '@oddmash/ui/clipboard-button';
+import '@oddmash/ui/styles.css';
+
+export const ProjectControls = () => (
+  <section data-om-motion="fold">
+    <label><Switch /> Capture interactions</label>
+    <ClipboardButton text="project/interaction-log" />
+  </section>
+);`;
+
+const FoldShowcase = ({ t }: { t: (label: string) => string }) => (
+  <section className="gallery-fold" aria-labelledby="fold-title">
+    <h2 id="fold-title">Oddmash Fold</h2>
+    <p>{t('Feel a switch press and settle. Copy a path to see the confirmation only after the write succeeds.')}</p>
+    <div className="gallery-fold-stages" data-om-motion="fold">
+      <div className="gallery-fold-stage">
+        <div className="gallery-fold-control">
+          <label className="example-choice"><Switch /> {t('Capture interactions')}</label>
+        </div>
+        <a href="#/switch">Switch</a>
+      </div>
+      <div className="gallery-fold-stage">
+        <div className="gallery-fold-control">
+          <ClipboardButton text="project/interaction-log" labels={{
+            idle: t('Copy path'),
+            pending: t('Copying path'),
+            copied: t('Copied'),
+            error: t('Could not copy. Try again.'),
+          }} />
+        </div>
+        <a href="#/clipboard-button">ClipboardButton</a>
+      </div>
+    </div>
+    <details className="gallery-fold-guide">
+      <summary>{t('Use Fold in your project')}</summary>
+      <p>{t('Import the package stylesheet once and add data-om-motion="fold" to the controls or their shared parent. Version 0.12.0 does not include Fold.')}</p>
+      <p>{t('Reduced motion and a nested data-om-motion="none" scope keep the visual states and skip movement. A custom ClipboardButton child supplies its own icon.')}</p>
+      <Code label="ProjectControls.tsx">{foldExample}</Code>
+    </details>
+  </section>
+);
+
 export function MotionGallery() {
   const { t } = useLocale();
   const [selected, setSelected] = useState(readRecipe);
@@ -191,6 +241,7 @@ export function MotionGallery() {
 
   return (
     <div className="motion-gallery" style={{ '--gallery-column-min': galleryTokens.columnMinimum, '--showcase-min': galleryTokens.previewMinimum } as CSSProperties}>
+      {!selected && <FoldShowcase t={t} />}
       <div className="gallery-controls">
         <label>
           {t('Find a recipe')}
@@ -203,16 +254,18 @@ export function MotionGallery() {
           options={[{ value: '', label: t('All categories') }, ...categories.map(value => ({ value, label: t(value) }))]}
         />
       </div>
-      <ul className="gallery-list">
-        {filtered.map(recipe => (
-          <li key={recipe.id} onFocusCapture={() => setFocusedRecipe(recipe.id)}>
-            <a href={`#/motion-gallery/${recipe.id}`} aria-current={selected?.id === recipe.id ? 'location' : undefined}>
-              {t(recipe.title)} <span aria-hidden="true">↗</span>
-            </a>
-            {!selected && <GalleryIndexPreview recipe={recipe} activated={focusedRecipe === recipe.id} />}
-          </li>
-        ))}
-      </ul>
+      <div className={selected ? undefined : 'gallery-tile-container'}>
+        <ul className={selected ? 'gallery-list' : 'gallery-list gallery-tiles'}>
+          {filtered.map(recipe => (
+            <li key={recipe.id} data-gallery-shape={selected ? undefined : galleryShapes[recipe.id]} onFocusCapture={() => setFocusedRecipe(recipe.id)}>
+              <a href={`#/motion-gallery/${recipe.id}`} aria-current={selected?.id === recipe.id ? 'location' : undefined}>
+                {t(recipe.title)} <span aria-hidden="true">↗</span>
+              </a>
+              {!selected && <GalleryIndexPreview recipe={recipe} activated={focusedRecipe === recipe.id} />}
+            </li>
+          ))}
+        </ul>
+      </div>
       {!filtered.length && <p role="status">{t('No matching recipes')}</p>}
       {selected
         ? <RecipeStage key={selected.id} recipe={selected} />
