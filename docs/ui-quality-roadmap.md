@@ -47,6 +47,8 @@ Use CSS first, with transform and opacity when appropriate; use WAAPI or measure
 
 Build into existing Vite demo and static Pages flow. Use localized recipe metadata, stable IDs, source parity, bounded parameter controls, shared search/filters, explicit trigger, reset/replay, direct links and clean source exports. Preserve user-facing four-language documentation and public llms.txt. Use real exported components for established behavior; experimental recipes remain docs-only until separately reviewed. Avoid arbitrary visual effects that harm discoverability or performance.
 
+Component Gallery cards replay representative states while visible. Toasts enter, stack and leave; dialogs show their open and closed states; controls such as Slider, Tabs and Date Calendar show changes to their value or selection. The replay layer is inert, so pointer or keyboard interaction hands the card back to its working example without announcing demo notices or moving focus. Pausing or using reduced motion stops the cycle; feedback and overlay cards still show a still frame.
+
 ### Mobile
 
 The historical standalone identity is superseded by #229; retain the six existing exports within `@oddmash/ui`: Bottom Sheet, Adaptive Dialog, Swipe Action, Pull to Refresh, Action Sheet, Bottom Navigation. Keep experimental alpha status; preserve CSS/types, tests, native mobile fallbacks, React peers, gzip budget and prior device evidence. Make a history-preserving import into `packages/mobile` with a pnpm workspace; initially keep UI package root stable to reduce conflict, then evaluate optional root relocation separately. Never copy unpublished credentials or make registry publication implicit.

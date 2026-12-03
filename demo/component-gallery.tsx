@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Button, Input, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
-import { GalleryPlayback } from './gallery-playback';
+import { GalleryPlayback, hasStaticReplay } from './gallery-playback';
 import { GalleryLiveExample } from './gallery-live-examples';
 import {
   GalleryMobileExample,
@@ -76,16 +76,23 @@ const normalize = (value: string) =>
   value.normalize('NFKC').toLowerCase().replace(/[\s_-]+/g, '');
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
+const makeReplayInert = (element: HTMLDivElement | null) => {
+  if (element) element.inert = true;
+};
 
 const GalleryStage = ({
   id,
   paused,
+  inView,
+  documentVisible,
   touched,
   caption,
   children,
 }: {
-  id: string;
+  id: ComponentProps<typeof GalleryPlayback>['id'];
   paused: boolean;
+  inView: boolean;
+  documentVisible: boolean;
   touched: boolean;
   caption: ReactNode;
   children: ReactNode;
@@ -93,6 +100,8 @@ const GalleryStage = ({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const mode = hovered || focused || touched ? 'interactive' : paused ? 'paused' : 'loop';
+  const playing = mode === 'loop' && inView && documentVisible;
+  const showingReplay = playing || (mode === 'paused' && inView && documentVisible && hasStaticReplay(id));
   return (
     <li
       data-gallery-shape={galleryShapes[id]}
@@ -103,10 +112,11 @@ const GalleryStage = ({
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
-      <div className="gallery-sample" data-preview={id} data-mode={mode} data-om-motion={foldSamples.has(id) ? 'fold' : undefined}>
+      <div className="gallery-sample" data-preview={id} data-mode={mode} data-in-view={inView || undefined}
+        data-replaying={showingReplay || undefined} data-om-motion={foldSamples.has(id) ? 'fold' : undefined}>
         <div className="gallery-sample-content" data-gallery-stage>{children}</div>
-        <div className="gallery-playback" aria-hidden="true">
-          {mode === 'loop' && <GalleryPlayback id={id} />}
+        <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
+          {showingReplay && <GalleryPlayback id={id} running={playing} />}
         </div>
       </div>
       {caption}
@@ -130,6 +140,7 @@ export const ComponentGallery = ({
   const previews = useMemo(() => getComponentPreviews(t, locale), [t, locale]);
   const grid = useRef<HTMLUListElement>(null);
   const [touchTarget, setTouchTarget] = useState('');
+  const [inView, setInView] = useState<ReadonlySet<string>>(() => new Set());
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => reducedMotion().matches);
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
   const motionLabel = t(prefersReducedMotion ? 'Previews paused' : paused ? 'Resume previews' : 'Pause previews');
@@ -157,7 +168,9 @@ export const ComponentGallery = ({
   }, []);
 
   const visible = [
-    ...components.filter(({ id }) => !dateGuideIds.has(id)).map(({ id, title, description, category }) => ({
+    ...components.filter((entry): entry is typeof entry & { id: Exclude<ComponentId, typeof dateGuideLabels[number][0]> } =>
+      !dateGuideIds.has(entry.id),
+    ).map(({ id, title, description, category }) => ({
       id, title, label: t(title), description, category, href: `#/${id}`, mobile: false as const,
     })),
     ...mobileGalleryItems.map(({ id, title, description, category }) => ({
@@ -180,9 +193,16 @@ export const ComponentGallery = ({
     const stages = grid.current?.querySelectorAll<HTMLElement>('.gallery-sample');
     if (!stages || typeof IntersectionObserver !== 'function') return;
     const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        target.toggleAttribute('data-in-view', isIntersecting);
-      }
+      setInView(current => {
+        const next = new Set(current);
+        for (const { target, isIntersecting } of entries) {
+          const id = (target as HTMLElement).dataset.preview;
+          if (!id) continue;
+          if (isIntersecting) next.add(id);
+          else next.delete(id);
+        }
+        return next;
+      });
     });
     stages.forEach((stage) => observer.observe(stage));
     return () => observer.disconnect();
@@ -192,7 +212,7 @@ export const ComponentGallery = ({
     <>
       <header className="gallery-heading">
         <h1 id="page-title" tabIndex={-1}>{t('Components')}</h1>
-        <p>{t('Try a component here, then open its guide for the details.')}</p>
+        <p>{t('Watch components change state, then try them in the cards. Open a component guide for its props and usage.')}</p>
       </header>
       <div className="gallery-tools">
         <Input
@@ -238,6 +258,8 @@ export const ComponentGallery = ({
             <GalleryStage
               key={item.id}
               id={item.id}
+              inView={inView.has(item.id)}
+              documentVisible={documentVisible}
               touched={touchTarget === item.id}
               paused={paused || prefersReducedMotion || !documentVisible}
               caption={

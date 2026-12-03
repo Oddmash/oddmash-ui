@@ -142,88 +142,17 @@
   min-inline-size: 0;
 }
 
-// The replay is paint only. The real controls retain their state and focus.
+// The inert replay shares the stage with the controls, which retain focus and state.
 .gallery-playback {
   position: absolute;
-  inset: var(--om-semantic-space-lg);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  opacity: 0;
+  inset: 0;
   visibility: hidden;
   pointer-events: none;
 }
 
-.gallery-playback > * { max-inline-size: 100%; }
-
-.gallery-playback :is(.om-spinner, .om-skeleton),
-.gallery-playback .om-skeleton::after { animation-play-state: paused; }
-
-.gallery-grid > :nth-child(3n + 2) { --gallery-replay-delay: calc(var(--gallery-loop-duration) / -3); }
-.gallery-grid > :nth-child(3n) { --gallery-replay-delay: calc(var(--gallery-loop-duration) / -1.5); }
-
-.gallery-playback-panel {
-  display: grid;
-  justify-items: center;
-  gap: var(--om-semantic-space-sm);
-  padding: var(--om-semantic-space-sm);
-}
-
-.gallery-playback-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.gallery-playback-progress { inline-size: min(100%, var(--gallery-sample-width)); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .gallery-sample[data-mode='loop'][data-in-view]:not(:focus-within) {
-    .gallery-playback :is(.om-spinner, .om-skeleton),
-    .gallery-playback .om-skeleton::after { animation-play-state: running; }
-    .gallery-playback:not(:empty) {
-      visibility: visible;
-      animation:
-        gallery-playback var(--gallery-loop-duration) step-end var(--gallery-replay-delay, 0s) infinite,
-        gallery-playback-enter var(--gallery-loop-duration) ease-out var(--gallery-replay-delay, 0s) infinite;
-    }
-
-    &:has(.gallery-playback:not(:empty)) .gallery-sample-content {
-      animation:
-        gallery-playback-base var(--gallery-loop-duration) step-end var(--gallery-replay-delay, 0s) infinite,
-        gallery-playback-press var(--gallery-loop-duration) ease-in-out var(--gallery-replay-delay, 0s) infinite;
-    }
-
-    &:has(.gallery-playback:empty) .gallery-sample-content {
-      animation: gallery-preview-emphasis var(--gallery-loop-duration) ease-in-out var(--gallery-replay-delay, 0s) infinite;
-    }
-  }
-}
-
-@keyframes gallery-playback {
-  0%, 82%, 100% { opacity: 0; }
-  32% { opacity: 1; }
-}
-
-@keyframes gallery-playback-base {
-  0%, 82%, 100% { opacity: 1; }
-  32% { opacity: 0; }
-}
-
-@keyframes gallery-playback-enter {
-  0%, 32% { transform: translateY(var(--om-semantic-space-xs)); }
-  43%, 100% { transform: none; }
-}
-
-@keyframes gallery-playback-press {
-  0%, 22%, 40%, 100% { transform: none; }
-  31% { transform: scale(var(--gallery-press-scale)); }
-}
-
-@keyframes gallery-preview-emphasis {
-  0%, 24%, 90%, 100% { transform: none; }
-  45%, 65% { transform: translateY(calc(-1 * var(--om-semantic-space-xs))); }
+.gallery-sample[data-replaying]:not(:focus-within) {
+  .gallery-playback { visibility: visible; }
+  .gallery-sample-content { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
