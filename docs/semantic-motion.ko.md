@@ -25,3 +25,9 @@
 실제 DOM 조상에 값을 설정하고 두 테마에서 검증하세요. 가까운 범위에서 상속된 값을 재정의할 수 있습니다. 레이아웃 애니메이션을 도입하기 전 [기준선 측정](https://github.com/Oddmash/oddmash-ui/issues/186)으로 반복 동작을 비교하세요.
 
 Toast는 범위가 지정된 기존 지속 시간 및 이징 재정의를 유지합니다. Toast에만 적용하려면 뷰포트나 상위 요소에 `--om-toast-reflow-duration`, `--om-toast-reflow-ease`, `--om-toast-exit-duration`, `--om-toast-exit-ease`를 설정하세요.
+
+## Oddmash Fold
+
+패키지 스타일시트를 불러온 뒤 Switch, ClipboardButton 또는 공통 상위 요소에 `data-om-motion="fold"`를 설정하세요. 스위치 손잡이는 누를 때 살짝 눌리고 선택 상태가 바뀌는 방향으로 움직입니다. 기본 ClipboardButton 레이블에는 실제 복사가 완료된 뒤에만 확인 표시가 나타납니다. 자식을 직접 렌더링한다면 아이콘도 직접 지정하세요. 모션 줄이기 설정이나 중첩된 `data-om-motion="none"` 영역에서는 상태를 그대로 표시하고 움직임을 생략합니다.
+
+[모션 갤러리](https://oddmash.github.io/oddmash-ui/?lang=ko#/motion-gallery)에서 두 컨트롤을 써 보고 예제 코드를 복사할 수 있습니다. 0.12.0에는 Fold가 포함되어 있지 않습니다.

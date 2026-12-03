@@ -1,0 +1,41 @@
+@use 'sass:math';
+@use '../src/generated/breakpoints' as *;
+
+$tile-column-threshold: math.div($compact, 3);
+
+.gallery-tile-container {
+  container: gallery-tiles / inline-size;
+}
+
+.gallery-tiles {
+  --gallery-tile-columns: 1;
+  --gallery-tile-gap: var(--om-semantic-space-md);
+  --gallery-tile-unit: calc((100cqi - (var(--gallery-tile-columns) - 1) * var(--gallery-tile-gap)) / var(--gallery-tile-columns));
+  display: grid;
+  grid-template-columns: repeat(var(--gallery-tile-columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--gallery-tile-unit), auto);
+  gap: var(--gallery-tile-gap);
+  align-items: start;
+}
+
+.gallery-tiles > li {
+  box-sizing: border-box;
+  min-block-size: var(--gallery-tile-unit);
+}
+
+@container gallery-tiles (min-width: #{$tile-column-threshold * 2}) {
+  .gallery-tiles { --gallery-tile-columns: 2; }
+  .gallery-tiles > [data-gallery-shape='wide'] { grid-column: span 2; }
+  .gallery-tiles > [data-gallery-shape='tall'] {
+    grid-row: span 2;
+    min-block-size: calc(2 * var(--gallery-tile-unit) + var(--gallery-tile-gap));
+  }
+}
+
+@container gallery-tiles (min-width: #{$tile-column-threshold * 3}) {
+  .gallery-tiles { --gallery-tile-columns: 3; }
+}
+
+@container gallery-tiles (min-width: #{$tile-column-threshold * 4}) {
+  .gallery-tiles { --gallery-tile-columns: 4; }
+}

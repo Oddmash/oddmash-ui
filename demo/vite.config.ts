@@ -27,5 +27,9 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
 
   },
-  build: { outDir: '../demo-dist', emptyOutDir: true },
+  build: {
+    outDir: '../demo-dist',
+    emptyOutDir: true,
+    cssTarget: ['chrome120', 'firefox120', 'safari16.4'],
+  },
 });

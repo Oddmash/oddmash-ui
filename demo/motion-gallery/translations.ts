@@ -1,5 +1,9 @@
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 export const recipeTranslations: Record<string, Translation> = {
+  'Feel a switch press and settle. Copy a path to see the confirmation only after the write succeeds.': ['스위치를 눌러 움직임을 확인해 보세요. 경로를 복사하면 실제로 복사가 완료된 뒤에만 확인 표시가 나타납니다.', 'スイッチを押して動きを試せます。パスをコピーすると、書き込みが成功した後にだけ確認が表示されます。', '按一下开关，体验按压和回稳。复制路径时，只有写入成功后才会显示确认。'],
+  'Use Fold in your project': ['프로젝트에 Fold 적용하기', 'プロジェクトで Fold を使う', '在项目中使用 Fold'],
+  'Import the package stylesheet once and add data-om-motion="fold" to the controls or their shared parent. Version 0.12.0 does not include Fold.': ['패키지 스타일시트를 한 번 불러오고, 컨트롤이나 공통 상위 요소에 data-om-motion="fold"를 추가하세요. 0.12.0에는 Fold가 포함되어 있지 않습니다.', 'パッケージのスタイルシートを一度読み込み、コントロールまたは共通の親要素に data-om-motion="fold" を追加します。0.12.0 に Fold は含まれていません。', '导入一次包样式表，然后在控件或共同的父元素上添加 data-om-motion="fold"。0.12.0 不包含 Fold。'],
+  'Reduced motion and a nested data-om-motion="none" scope keep the visual states and skip movement. A custom ClipboardButton child supplies its own icon.': ['모션 줄이기 설정이나 중첩된 data-om-motion="none" 영역에서도 상태 표시는 유지되며 움직임만 생략됩니다. ClipboardButton의 자식을 직접 렌더링할 경우 아이콘도 직접 지정하세요.', '動きを減らす設定や内側の data-om-motion="none" では、表示状態を保ったまま動きだけを省きます。ClipboardButton の子を独自に描画する場合、アイコンも用意してください。', '减少动态效果或内层的 data-om-motion="none" 会保留视觉状态，跳过动画。自定义 ClipboardButton 子内容时，请自行提供图标。'],
   'Micro-interactions': ['마이크로 인터랙션', 'マイクロインタラクション', '微交互'],
   Transitions: ['전환', '切り替え', '过渡'],
   Gestures: ['제스처', 'ジェスチャー', '手势'],

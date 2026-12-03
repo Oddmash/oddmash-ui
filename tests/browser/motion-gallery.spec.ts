@@ -55,10 +55,28 @@ test('gallery root and unknown recipe links explain how to open a preview', asyn
     await page.goto('/?lang=ko' + hash);
     await expect(page.getByText('예제를 선택하면 미리보기와 소스 코드를 볼 수 있습니다.')).toBeVisible();
     await page.getByRole('link', { name: '스프링 스위치' }).click();
-    await expect(page.getByRole('switch')).toBeVisible();
+    await expect(page.locator('.gallery-stage').getByRole('switch')).toBeVisible();
     await expect(page.getByRole('link', { name: '프로젝트에서 이 예제 실행하기' }))
       .toHaveAttribute('href', './recipes/ko/spring-switch.md');
   }
+});
+
+test('recipe cards use squares and content-specific spans without changing reading order', async ({ page }) => {
+  const bounds = (id: string) => page.locator(`.gallery-list > li:has([data-recipe-preview="${id}"])`).boundingBox();
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto('/#/motion-gallery');
+  const [square, wide, tall] = await Promise.all([bounds('spring-switch'), bounds('segmented-indicator'), bounds('drag-reorder')]);
+  expect(Math.abs(square!.width - square!.height)).toBeLessThan(2);
+  expect(wide!.width).toBeGreaterThan(square!.width * 2);
+  expect(Math.abs(wide!.height - square!.height)).toBeLessThan(2);
+  expect(Math.abs(tall!.width - square!.width)).toBeLessThan(2);
+  expect(tall!.height).toBeGreaterThan(square!.height * 2);
+  const sourceOrder = await page.locator('[data-recipe-preview]').evaluateAll(elements => elements.map(element => element.getAttribute('data-recipe-preview')));
+  expect(sourceOrder).toEqual(recipes.map(recipe => recipe.id));
+  await page.setViewportSize({ width: 320, height: 720 });
+  const mobile = await Promise.all([bounds('spring-switch'), bounds('segmented-indicator'), bounds('drag-reorder')]);
+  expect(mobile.map(box => Math.round(box!.width))).toEqual(Array(3).fill(Math.round(mobile[0]!.width)));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test('invalid parameters remain visible and have associated range and step guidance', async ({ page }) => {

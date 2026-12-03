@@ -93,9 +93,6 @@
 }
 
 .gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gallery-column-width)), 1fr));
-  gap: var(--om-semantic-space-md);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -104,7 +101,7 @@
 .gallery-grid > li {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: minmax(min-content, 1fr) auto;
   min-inline-size: 0;
   border: var(--om-semantic-border-width) solid var(--docs-stroke);
   border-radius: var(--om-semantic-radius-lg);
@@ -115,7 +112,6 @@
   position: relative;
   display: grid;
   place-items: center;
-  block-size: var(--gallery-sample-height);
   box-sizing: border-box;
   min-inline-size: 0;
   padding: var(--om-semantic-space-lg);
@@ -135,6 +131,10 @@
   place-items: center;
   inline-size: min(100%, var(--gallery-preview-measure));
   min-inline-size: 0;
+}
+
+[data-gallery-shape='wide'] .gallery-sample-content {
+  inline-size: 100%;
 }
 
 .gallery-sample-content > * {
@@ -239,8 +239,6 @@
 }
 
 .gallery-sample[data-preview='date-range-picker'] fieldset.om-date-range-picker {
-  zoom: var(--gallery-range-scale);
-
   legend {
     margin-block-end: var(--om-semantic-space-xs);
   }
@@ -255,10 +253,6 @@
 .gallery-sample[data-preview='date-calendar'] .om-date-calendar {
   gap: var(--om-semantic-space-xs);
   padding-block: var(--om-semantic-space-xs);
-}
-
-.gallery-sample[data-preview='date-calendar'] .gallery-sample-content > * {
-  zoom: var(--gallery-calendar-scale);
 }
 
 .gallery-sample-stack {

@@ -317,8 +317,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--gallery-sample-width': docsShellTokens.gallerySampleWidth,
       '--gallery-title-min': docsShellTokens.galleryTitleMin,
       '--gallery-title-max': docsShellTokens.galleryTitleMax,
-      '--gallery-range-scale': docsShellTokens.galleryRangeScale,
-      '--gallery-calendar-scale': docsShellTokens.galleryCalendarScale,
       '--gallery-loop-duration': docsShellTokens.galleryLoopDuration,
       '--gallery-settle-duration': docsShellTokens.gallerySettleDuration,
       '--gallery-press-scale': docsShellTokens.galleryPressScale,
