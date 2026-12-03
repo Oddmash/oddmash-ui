@@ -303,6 +303,7 @@ test('notification stacks and overlay states are visible without activating thei
   const still = dialog.locator('.gallery-replay-frame');
   await expect(still).toHaveAttribute('data-om-motion', 'none');
   await expect(panel).toHaveAttribute('data-open', 'true');
+  await expect(panel.locator('.gallery-replay-dialog')).toHaveCSS('transition-duration', '0s');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Edit project' }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'Project settings' })).toBeVisible();

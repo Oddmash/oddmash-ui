@@ -66,6 +66,10 @@
   .gallery-replay-dialog { transform: translateY(var(--om-semantic-space-lg)); }
 }
 
+.gallery-replay-frame[data-om-motion='none'] {
+  .gallery-replay-backdrop, .gallery-replay-dialog { transition: none; }
+}
+
 .gallery-replay-toast.om-toast-viewport {
   position: relative;
   inset: auto;
