@@ -230,31 +230,6 @@
   .gallery-sample { transition: none; }
 }
 
-.gallery-sample:is([data-preview='date-select'], [data-preview='date-picker'], [data-preview='date-range-picker']) .om-date-select-parts {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.gallery-sample .om-date-picker-actions:empty {
-  display: none;
-}
-
-.gallery-sample[data-preview='date-range-picker'] fieldset.om-date-range-picker {
-  legend {
-    margin-block-end: var(--om-semantic-space-xs);
-  }
-
-  .om-date-range-picker-bounds {
-    gap: var(--om-semantic-space-xs);
-  }
-}
-
-.gallery-sample[data-preview='date-calendar'] { padding-block: var(--om-semantic-space-xs); }
-
-.gallery-sample[data-preview='date-calendar'] .om-date-calendar {
-  gap: var(--om-semantic-space-xs);
-  padding-block: var(--om-semantic-space-xs);
-}
-
 .gallery-sample-stack {
   display: grid;
   gap: var(--om-semantic-space-xs);

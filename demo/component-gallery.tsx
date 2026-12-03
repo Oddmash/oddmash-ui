@@ -38,12 +38,10 @@ const coreCategories: Partial<Record<ComponentId, Category>> = {
 };
 
 const galleryShapes: Record<string, 'wide' | 'tall'> = {
-  'date-select': 'wide',
   'date-range-picker': 'wide',
   'toggle-group': 'wide',
   'bottom-navigation': 'wide',
   table: 'wide',
-  'date-calendar': 'tall',
 };
 const foldSamples = new Set(['switch', 'clipboard-button']);
 

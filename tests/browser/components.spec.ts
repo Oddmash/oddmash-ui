@@ -169,7 +169,7 @@ const previewChecks = {
     await preview.getByRole('button', { name: 'Tuesday, November 24, 2026' }).click();
     await expect(trigger).toBeFocused();
     await expect(preview.getByRole('combobox', { name: 'Day' })).toHaveValue('24');
-    await expect(preview.getByRole('combobox', { name: 'Second' })).toHaveValue('42');
+    await expect(preview.getByRole('combobox')).toHaveCount(3);
     await trigger.click();
     await expect(preview.getByRole('grid')).toBeVisible();
   },
@@ -179,9 +179,9 @@ const previewChecks = {
     await start.getByRole('combobox', { name: 'Day' }).selectOption('30');
     await expect(preview.getByRole('status')).toHaveText('End date must not precede start date.');
     await expect(end.getByRole('combobox', { name: 'Day' })).toHaveValue('25');
-    await start.getByRole('button', { name: 'Clear date and time' }).click();
+    await start.getByRole('button', { name: 'Clear date' }).click();
     await expect(start.getByRole('combobox', { name: 'Year' })).toHaveValue('');
-    await expect(end.getByRole('combobox', { name: 'Second' })).toHaveValue('59');
+    await expect(end.getByRole('combobox', { name: 'Day' })).toHaveValue('25');
     await end.getByRole('button', { name: 'Calendar' }).click();
     await expect(end.getByRole('grid', { name: 'November 2026' })).toBeVisible();
   },
