@@ -1,14 +1,8 @@
-.om-date-picker {
-  .om-date-select-parts {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--om-semantic-dimension-rem-4) + var(--om-semantic-space-md))), 1fr));
-  }
-  &-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--om-semantic-space-xs);
-  }
+.om-date-picker-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--om-semantic-space-xs);
 }
 
 .om-date-calendar {
@@ -20,7 +14,7 @@
   min-inline-size: 0;
   padding: var(--om-semantic-space-sm);
   border: var(--om-semantic-border-width) solid var(--om-semantic-color-border);
-  border-radius: var(--om-semantic-radius-md);
+  border-radius: var(--om-radius-surface, var(--om-semantic-radius-md));
   background: var(--om-semantic-color-surface);
   color: var(--om-semantic-color-text);
   font: var(--om-semantic-font-size) / var(--om-semantic-font-line) var(--om-semantic-font-family);
@@ -61,7 +55,7 @@
     min-block-size: var(--om-semantic-control-small);
     border: var(--om-semantic-border-width) solid transparent;
     padding: 0;
-    border-radius: var(--om-semantic-radius-sm);
+    border-radius: var(--om-radius-control, var(--om-semantic-radius-sm));
     color: var(--om-semantic-color-text);
     background: transparent;
     font: inherit;
@@ -97,14 +91,14 @@
   font: var(--om-semantic-font-size) / var(--om-semantic-font-line) var(--om-semantic-font-family);
   > legend {
     padding: 0;
-    margin-block-end: var(--om-semantic-space-md);
+    margin-block-end: var(--om-semantic-space-sm);
     font-weight: var(--om-semantic-font-weight);
   }
   &-bounds {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--om-semantic-dimension-rem-4) * 4)), 1fr));
     align-items: start;
-    gap: var(--om-semantic-space-lg);
+    gap: var(--om-semantic-space-md);
   }
   &-error {
     margin: 0;

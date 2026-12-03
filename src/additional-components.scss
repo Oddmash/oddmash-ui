@@ -70,7 +70,7 @@ select.om-select {
   color: var(--om-semantic-color-text);
   font: var(--om-semantic-font-size) / var(--om-semantic-font-line) var(--om-semantic-font-family);
 
-  legend {
+  > legend {
     padding: 0;
     margin-block-end: var(--om-semantic-space-sm);
     font-weight: var(--om-semantic-font-weight);
@@ -79,7 +79,7 @@ select.om-select {
   &-parts {
     display: grid;
     gap: var(--om-semantic-space-sm);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--om-semantic-dimension-rem-4) + var(--om-semantic-space-lg))), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--om-semantic-dimension-rem-4)), 1fr));
   }
 
   &-parts label {
@@ -91,7 +91,9 @@ select.om-select {
     overflow-wrap: anywhere;
   }
 
-  &-clear { justify-self: end; }
+  &-parts select { font-variant-numeric: tabular-nums; }
+
+  &-clear { margin-inline-start: auto; }
 }
 
 .om-progress {

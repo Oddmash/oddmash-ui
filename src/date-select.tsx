@@ -48,9 +48,9 @@ const pad = (value: number, length = 2) => String(value).padStart(length, '0');
 const format = ({ year, month, day, hour, minute, second }: DateParts) => `${pad(year, 4)}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:${pad(second)}`;
 const range = (first: number, last: number) => Array.from({ length: last - first + 1 }, (_, index) => index + first);
 
-type DateFieldsProps = DatePickerProps & { compact?: boolean };
+type DateFieldsProps = DatePickerProps & { picker?: boolean };
 const DateFields = forwardRef<HTMLFieldSetElement, DateFieldsProps>(({
-  label, labels, value, defaultValue = '', onValueChange, minYear = 1900, maxYear = 2100, name, required, disabled, className, form, mode = 'date-time', locale, showCalendar = false, compact, ...props
+  label, labels, value, defaultValue = '', onValueChange, minYear = 1900, maxYear = 2100, name, required, disabled, className, form, mode = 'date-time', locale, showCalendar = false, picker, ...props
 }, ref) => {
   if (!Number.isInteger(minYear) || !Number.isInteger(maxYear) || minYear < 1 || maxYear > 9999 || minYear > maxYear) throw new RangeError('DateSelect requires an ordered year range from 1 to 9999.');
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -116,14 +116,15 @@ const DateFields = forwardRef<HTMLFieldSetElement, DateFieldsProps>(({
   const closeCalendar = () => { setCalendarOpen(false); calendarTrigger.current?.focus(); };
   const clear = !required && <Button type="button" className="om-date-select-clear" variant="ghost" size="sm" disabled={!parsed || disabled} onClick={() => { update(''); setCalendarOpen(false); yearControl.current?.focus(); }}>{fieldLabels.clear}</Button>;
 
-  return <fieldset {...props} ref={ref} className={cx('om-date-select', compact ? 'om-date-picker' : undefined, className)} disabled={disabled} form={form}>
+  return <fieldset {...props} ref={ref} className={cx('om-date-select', picker ? 'om-date-picker' : undefined, className)} disabled={disabled} form={form}>
     <legend>{label}</legend>
-    {compact ? <>{renderParts(parts.slice(0, mode === 'year-month' ? 2 : 3))}{mode === 'date-time' && renderParts(parts.slice(3))}</> : renderParts(parts)}
+    {renderParts(parts.slice(0, mode === 'year-month' ? 2 : 3))}
+    {mode === 'date-time' && renderParts(parts.slice(3))}
     {name && <input type="hidden" name={name} form={form} value={parsed ? output(format(parsed)) : ''} />}
-    {compact ? <div className="om-date-picker-actions">
+    {(calendarEnabled || clear) && <div className="om-date-picker-actions">
       {calendarEnabled && <Button ref={calendarTrigger} type="button" variant="secondary" size="sm" aria-expanded={calendarOpen && !disabled} aria-controls={calendarOpen && !disabled ? calendarId : undefined} disabled={disabled} onClick={() => setCalendarOpen(open => !open)}><span aria-hidden="true">▦</span>{labels?.calendar ?? 'Calendar'}</Button>}
       {clear}
-    </div> : clear}
+    </div>}
     {calendarEnabled && calendarOpen && !disabled && <div id={calendarId} ref={calendarPanel} data-om-calendar-panel="" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeCalendar(); } }}>
       <DateCalendar locale={locale} labels={labels} minYear={minYear} maxYear={maxYear} value={parsed ? format(parsed).slice(0, 10) : ''} onValueChange={date => { update(date + (parsed ? format(parsed).slice(10) : 'T00:00:00')); closeCalendar(); }} />
     </div>}
@@ -133,5 +134,5 @@ DateFields.displayName = 'DateFields';
 export const DateSelect = forwardRef<HTMLFieldSetElement, DateSelectProps>((props, ref) => <DateFields {...props} ref={ref} />);
 DateSelect.displayName = 'DateSelect';
 
-export const DatePicker = forwardRef<HTMLFieldSetElement, DatePickerProps>(({ mode = 'date', showCalendar = true, labels, ...props }, ref) => <DateFields {...props} labels={{ clear: mode === 'date-time' ? 'Clear date and time' : 'Clear date', ...labels }} mode={mode} showCalendar={showCalendar} compact ref={ref} />);
+export const DatePicker = forwardRef<HTMLFieldSetElement, DatePickerProps>(({ mode = 'date', showCalendar = true, labels, ...props }, ref) => <DateFields {...props} labels={{ clear: mode === 'date-time' ? 'Clear date and time' : 'Clear date', ...labels }} mode={mode} showCalendar={showCalendar} picker ref={ref} />);
 DatePicker.displayName = 'DatePicker';
