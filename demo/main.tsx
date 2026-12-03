@@ -318,6 +318,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--gallery-title-min': docsShellTokens.galleryTitleMin,
       '--gallery-title-max': docsShellTokens.galleryTitleMax,
       '--gallery-settle-duration': docsShellTokens.gallerySettleDuration,
+      '--gallery-replay-backdrop-tint': docsShellTokens.galleryReplayBackdropTint,
       '--gallery-header-layer': docsShellTokens.galleryHeaderLayer,
       '--gallery-interactive-layer': docsShellTokens.galleryInteractiveLayer,
       '--gallery-intro-top-min': docsShellTokens.galleryIntroTopMin,

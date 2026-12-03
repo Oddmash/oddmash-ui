@@ -39,12 +39,12 @@
 .gallery-replay-backdrop {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--om-semantic-color-text) 14%, transparent);
+  background: color-mix(in srgb, var(--om-semantic-color-text) var(--gallery-replay-backdrop-tint), transparent);
   transition: opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease);
 }
 
 .gallery-replay-dialog {
-  z-index: 1;
+  position: relative;
   grid-area: 1 / 1;
   display: grid;
   gap: var(--om-semantic-space-sm);

@@ -298,17 +298,15 @@ test('notification stacks and overlay states are visible without activating thei
   await expect(panel).toHaveAttribute('data-open', 'true');
   await expect(panel).toHaveAttribute('data-open', 'false');
   await expect(panel).toHaveAttribute('data-open', 'true');
+  await expect(panel).toHaveAttribute('data-open', 'false');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const still = dialog.locator('.gallery-replay-frame');
+  await expect(still).toHaveAttribute('data-om-motion', 'none');
+  await expect(panel).toHaveAttribute('data-open', 'true');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Edit project' }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'Project settings' })).toBeVisible();
   await expect(panel).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await search.focus();
-  await dialog.scrollIntoViewIfNeeded();
-  const still = dialog.locator('.gallery-replay-frame');
-  await expect(still).toHaveAttribute('data-om-motion', 'none');
-  await expect(panel).toHaveAttribute('data-open', 'true');
 });
 
 test('controlled replay shows distinct prop values and stops when the card leaves view', async ({ page }) => {

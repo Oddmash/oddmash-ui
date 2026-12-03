@@ -222,7 +222,7 @@ const PreviewState = ({ id, step }: { id: PreviewId; step: number }) => {
 };
 
 export const GalleryPlayback = ({ id, running }: { id: PreviewId; running: boolean }) => {
-  const [step, setStep] = useState(running ? 0 : 2);
+  const [step, setStep] = useState(0);
   useEffect(() => {
     if (!running) return;
     const timer = window.setTimeout(() => setStep(next => (next + 1) % previewTokens.galleryStepDurations.length),
@@ -230,7 +230,8 @@ export const GalleryPlayback = ({ id, running }: { id: PreviewId; running: boole
     return () => window.clearTimeout(timer);
   }, [running, step]);
 
-  return <div className="gallery-replay-frame" data-step={step} data-om-motion={running ? undefined : 'none'}>
-    <PreviewState id={id} step={step} />
+  const visibleStep = running ? step : 2;
+  return <div className="gallery-replay-frame" data-step={visibleStep} data-om-motion={running ? undefined : 'none'}>
+    <PreviewState id={id} step={visibleStep} />
   </div>;
 };
