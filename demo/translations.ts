@@ -94,6 +94,7 @@ export const translations: Record<string, Translation> = {
   'Could not copy. Try again.': ['복사하지 못했습니다. 다시 시도해 주세요.', 'コピーできませんでした。もう一度お試しください。', '复制失败，请重试。'],
   'Path copied': ['경로를 복사했습니다', 'パスをコピーしました', '路径已复制'],
   'Copy path': ['경로 복사', 'パスをコピー', '复制路径'],
+  'Copying path': ['경로 복사 중', 'パスをコピー中', '正在复制路径'],
   'Confirmation duration': ['확인 메시지 표시 시간', '確認メッセージの表示時間', '确认提示时长'],
   'A persistent live region announces the result. The button keeps focus.': ['항상 존재하는 라이브 영역에서 결과를 읽어 줍니다. 포커스는 버튼에 유지됩니다.', '常設のライブ領域が結果を読み上げ、フォーカスはボタンに残ります。', '持续存在的实时区域会播报结果，焦点保留在按钮上。'],
   'Acknowledge a copied value, and let the user retry if clipboard access fails.': ['복사 결과를 알리고 클립보드 접근 실패 시 다시 시도할 수 있게 합니다.', 'コピー結果を伝え、クリップボードへのアクセスに失敗したときは再試行できます。', '显示复制结果，并允许用户在剪贴板访问失败时重试。'],
