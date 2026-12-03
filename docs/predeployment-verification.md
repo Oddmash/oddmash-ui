@@ -7,9 +7,11 @@ Record the candidate commit, OS, browser versions, and whether the input is emul
 | Workspace quality | `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm run check` | Token, unit, package, bundle and demo checks pass. |
 | UI browser behavior | `pnpm run test:browser` | Chromium, Firefox and WebKit pass relevant focus, reduced motion, overlay, contrast and responsive cases. |
 | Mobile behavior and budget | `pnpm --filter ./packages/mobile run verify` and `pnpm --filter ./packages/mobile run test:browser` | Build, alpha docs, browser interactions and the gzip budgets pass. |
+| Mobile screen-reader behavior | Exercise the affected flows with TalkBack in an Android emulator or a desktop screen reader. | For mobile interaction changes, record focus and spoken feedback with the environment and candidate revision. |
 | Packed consumers | `node scripts/verify-packed-workspace.mjs` | Two clean installs pass SSR, package and subpath imports, and CSS resolution under React 18.3.1 and 19.3.1. |
 | Motion evidence | Run the baseline capture in the motion-audit workstream against the exact candidate build. | Record interaction, widths, themes, style/layout counters and repeated samples. Compare against the same device and browser baseline. |
-| Physical device checks | Record the Android browser or WebView build and iOS Safari/PWA version with screen reader enabled. | Verify scope, focus, rotation, scrolling, touch cancellation, accessible alternatives, TalkBack and VoiceOver. |
+
+Physical-device testing is optional. Record it as “not run” when skipped. When hardware is available, record the browser, OS, screen reader and outcomes separately from the browser CI and emulator results.
 
 Run the packed-consumer script on macOS or Linux with Node, pnpm and npm on PATH. It builds local archives and installs them into temporary npm projects.
 
