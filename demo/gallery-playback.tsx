@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Accordion, Avatar, Badge, BottomNavigation, Breadcrumbs, Button, ButtonLink, Card, Checkbox, CodeBlock, CodeBlockContent,
-  DateCalendar, DocsNavigation, EmptyState, Field, Input, LinkCard, LocalePicker, Pagination,
+  DateCalendar, EmptyState, Field, InlineLoading, Input, LinkCard, LocalePicker, Pagination, SummaryList,
   Progress, Prose, Radio, ScrollHeader, Select, Separator, Skeleton, Slider, Spinner, Switch,
   Table, TableOfContents, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
   Toast, ToastViewport, ToggleGroup, ToggleGroupItem,
 } from '@oddmash/ui';
 import { pickerLabels } from './component-previews';
+import { DocsNavigationStage } from './docs-navigation-previews';
 import type { ComponentId } from './content';
 import type { MobileGalleryId } from './gallery-mobile-examples';
 import { useLocale } from './locale';
@@ -134,6 +135,13 @@ const PreviewState = ({ id, step }: { id: PreviewId; step: number }) => {
       return changed ? <Badge tone="success">✓ {t('Project saved')}</Badge> : (
         <div className="example-choice"><Spinner />{t('Connecting to inspector')}</div>
       );
+    case 'inline-loading':
+      return <InlineLoading state={changed ? 'success' : 'loading'} label={t(changed ? 'Project saved' : 'Saving project')} />;
+    case 'summary-list':
+      return <SummaryList items={[
+        { id: 'environment', label: t('Environment'), value: t(changed ? 'Production' : 'Staging') },
+        { id: 'project', label: t('Project name'), value: 'Interaction Inspector' },
+      ]} />;
     case 'skeleton':
       return changed ? <Card className="gallery-sample-card"><strong>Interaction Inspector</strong><Badge tone="success">{t('Active')}</Badge></Card> : (
         <div className="gallery-sample-stack"><Skeleton /><Skeleton style={{ width: '65%' }} /></div>
@@ -164,7 +172,7 @@ const PreviewState = ({ id, step }: { id: PreviewId; step: number }) => {
         <button key={page} type="button" aria-current={page === step % 3 + 1 ? 'page' : undefined}>{page}</button>,
       )}</Pagination>;
     case 'docs-navigation':
-      return <DocsNavigation currentId={value} groups={[{ id: 'project', label: t('Project'), items: navigation }]} />;
+      return <DocsNavigationStage t={t} current={changed ? 'api' : 'guide'} />;
     case 'table-of-contents':
       return <TableOfContents activeId={value} label={t('On this page')} headings={navigation.map(item => ({ ...item, level: 2 }))} />;
     case 'breadcrumbs':
