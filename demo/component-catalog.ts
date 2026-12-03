@@ -221,12 +221,12 @@ export const extendedComponents = {
     code: '<DateCalendar defaultValue="2026-11-17" minDate="2026-10-15" maxDate="2026-12-20" />',
   },
   'date-picker': {
-    title: 'Date Picker', group: 'Forms', description: 'Select a date, month, or precise date and time.',
+    title: 'Date Picker', group: 'Forms', description: 'Pick a single date with an optional calendar.',
     usage: 'Use date for YYYY-MM-DD, year-month for YYYY-MM, or date-time for YYYY-MM-DDTHH:mm:ss. The calendar is optional.',
     accessibility: 'Native selects and a calendar disclosure provide keyboard and touch selection. Escape closes the calendar and restores focus.',
     props: [['label', 'ReactNode', 'Required'], ['mode', 'date | year-month | date-time', 'date'], ['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['labels', 'Partial<DatePickerLabels>', 'English'], ['locale', 'string', 'en'], ['showCalendar', 'boolean', 'true'], ['minYear / maxYear', 'number', '1900 / 2100'], ['required / disabled', 'boolean', 'false'], ['name', 'string', 'None']],
     exports: 'DatePicker',
-    code: '<DatePicker label="Date and time" mode="date-time" defaultValue="2026-11-25T14:30:42" />',
+    code: '<DatePicker label="Date" defaultValue="2026-11-25" />',
   },
   'date-range-picker': {
     title: 'Date Range Picker', group: 'Forms', description: 'Choose independent start and end dates.',
@@ -234,7 +234,7 @@ export const extendedComponents = {
     accessibility: 'Each bound has a named group. An invalid range has visible feedback and blocks native form submission.',
     props: [['label / startLabel / endLabel', 'ReactNode', 'Required / Start date / End date'], ['value / defaultValue', 'DateRange', '{ start: "", end: "" }'], ['onValueChange', '(value: DateRange) => void', 'None'], ['withTime', 'boolean', 'false'], ['labels', 'Partial<DatePickerLabels>', 'English'], ['locale', 'string', 'en'], ['startName / endName', 'string', 'None'], ['required / disabled', 'boolean', 'false'], ['invalidMessage', 'string', 'English'], ['minYear / maxYear', 'number', '1900 / 2100'], ['showCalendar', 'boolean', 'true']],
     exports: 'DateRangePicker',
-    code: '<DateRangePicker label="Date range" withTime defaultValue={{ start: "2026-11-01T00:00:00", end: "2026-11-25T23:59:59" }} />',
+    code: '<DateRangePicker label="Date range" defaultValue={{ start: "2026-11-01", end: "2026-11-25" }} />',
   },
   select: {
     title: 'Select',
