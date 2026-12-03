@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test';
 
+test('Select reserves the widest label and honors an explicit width', async ({ page }) => {
+  await page.goto('/#/select');
+  const trigger = page.locator('.playground .preview').getByRole('combobox', { name: 'Environment' });
+  await expect(trigger).toHaveText('Staging');
+  const initial = await trigger.evaluate(element => element.getBoundingClientRect().width);
+  const shortest = await trigger.locator('.om-select-dropdown-value').evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().width;
+  });
+  await trigger.press('End');
+  await trigger.press('Enter');
+  await expect(trigger).toHaveText('Production');
+  expect(await trigger.evaluate(element => element.getBoundingClientRect().width)).toBe(initial);
+  expect(await trigger.locator('.om-select-dropdown-value').evaluate(element => element.clientWidth)).toBeGreaterThan(shortest);
+
+  await trigger.evaluate(element => { element.style.inlineSize = '72px'; });
+  await trigger.press('Enter');
+  await expect(trigger).toHaveCSS('width', '72px');
+  const menu = page.locator('.playground .preview').getByRole('listbox');
+  await expect(menu).toHaveCSS('width', '72px');
+  await expect(trigger.locator('.om-select-dropdown-value')).toHaveCSS('text-overflow', 'ellipsis');
+});
+
 test.use({ reducedMotion: 'reduce' });
 
 test('select separates pointer feedback from keyboard focus and keeps its menu in the viewport', async ({ page }) => {

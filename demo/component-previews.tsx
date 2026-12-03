@@ -47,18 +47,38 @@ import {
   Separator,
   Skeleton,
   Spinner,
+  InlineLoading,
+  SummaryList,
   Switch,
   Table,
   Textarea,
 } from '@oddmash/ui';
 import type { ExtendedComponentId } from './component-catalog';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from './locale';
 
 export const pickerLabels = (t: (text: string) => string, withTime = false) => ({
   year: t('Year'), month: t('Month'), day: t('Day'), hour: t('Hour'), minute: t('Minute'), second: t('Second'),
   clear: t(withTime ? 'Clear date and time' : 'Clear date'), calendar: t('Calendar'), previousMonth: t('Previous month'), nextMonth: t('Next month'), today: t('Today'),
 });
+
+const InlineLoadingPreview = ({ t }: { t: (text: string) => string }) => {
+  const [state, setState] = useState<'idle' | 'loading' | 'success'>('idle');
+  useEffect(() => {
+    if (state !== 'loading') return;
+    const timer = window.setTimeout(() => setState('success'), 800);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  return (
+    <div className="example-choice">
+      <Button size="sm" aria-disabled={state === 'loading' || undefined}
+        onClick={() => { if (state !== 'loading') setState('loading'); }}>
+        {t('Save project')}
+      </Button>
+      <InlineLoading state={state} label={t(state === 'success' ? 'Project saved' : 'Saving project')} />
+    </div>
+  );
+};
 
 const CodeBlockPreview = ({ t }: { t: (text: string) => string }) => {
   const code = 'pnpm add @oddmash/ui';
@@ -109,6 +129,11 @@ export const getComponentPreviews = (
   locale: Locale,
 ): Record<ExtendedComponentId, ReactNode> => ({
   ...getDocumentationNavigationPreviews(t),
+  'inline-loading': <InlineLoadingPreview t={t} />,
+  'summary-list': <SummaryList items={[
+    { id: 'environment', label: t('Environment'), value: t('Production') },
+    { id: 'project', label: t('Project name'), value: 'Interaction Inspector' },
+  ]} />,
   'clipboard-button': <ClipboardButtonPreview t={t} />,
   'toast-provider': <ToastProviderPreview t={t} />,
   "link-controls": (

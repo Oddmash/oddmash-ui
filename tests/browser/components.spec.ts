@@ -15,10 +15,29 @@ const previewChecks = {
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveAccessibleDescription('Open the original reference');
   },
-  'docs-navigation': async (preview) => {
+  'docs-navigation': async (preview, page) => {
     const nav = preview.getByRole('navigation', { name: 'Documentation navigation example' });
     await expect(nav).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Usage guide' })).toHaveAttribute('aria-current', 'page');
+    await nav.getByRole('link', { name: 'API reference' }).press('Enter');
+    await expect(preview.getByRole('heading', { name: 'API reference' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'API reference' })).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveURL(/#\/docs-navigation$/);
+  },
+  'summary-list': async (preview) => {
+    const first = preview.locator('dl > div').first();
+    await expect(first.locator('dt')).toHaveText('Environment');
+    await expect(first.locator('dd')).toHaveText('Production');
+  },
+  'inline-loading': async (preview) => {
+    const status = preview.getByRole('status');
+    const button = preview.getByRole('button', { name: 'Save project' });
+    await expect(status).toBeEmpty();
+    await button.press('Enter');
+    await expect(status).toHaveText('Saving project');
+    await expect(status).toHaveAttribute('data-state', 'success');
+    await expect(status.getByText('Project saved', { exact: true })).toBeVisible();
+    await expect(button).toBeFocused();
   },
   'table-of-contents': async (preview) => {
     const nav = preview.getByRole('navigation', { name: 'On this page' });

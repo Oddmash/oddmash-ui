@@ -1,0 +1,16 @@
+.om-inline-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--om-semantic-space-xs);
+  color: var(--om-semantic-color-text);
+
+  > .om-spinner { flex: none; }
+
+  &[data-state='error'] { color: var(--om-semantic-color-danger); }
+}
+
+.om-inline-loading-symbol {
+  inline-size: 1em;
+  text-align: center;
+  font-weight: var(--om-semantic-font-weight);
+}
