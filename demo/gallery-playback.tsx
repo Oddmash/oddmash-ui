@@ -1,87 +1,236 @@
-import { Badge, Card, Checkbox, Input, Progress, Radio, Skeleton, Slider, Spinner, Switch, Textarea } from '@oddmash/ui';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Accordion, Avatar, Badge, BottomNavigation, Breadcrumbs, Button, ButtonLink, Card, Checkbox, CodeBlock, CodeBlockContent,
+  DateCalendar, DocsNavigation, EmptyState, Field, Input, LinkCard, LocalePicker, Pagination,
+  Progress, Prose, Radio, ScrollHeader, Select, Separator, Skeleton, Slider, Spinner, Switch,
+  Table, TableOfContents, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
+  Toast, ToastViewport, ToggleGroup, ToggleGroupItem,
+} from '@oddmash/ui';
+import { pickerLabels } from './component-previews';
+import type { ComponentId } from './content';
+import type { MobileGalleryId } from './gallery-mobile-examples';
 import { useLocale } from './locale';
+import previewTokens from './preview-tokens.json';
+import './gallery-playback.scss';
 
-const overlayTitles: Record<string, string> = {
+type PreviewId = Exclude<ComponentId, 'date-picker' | 'date-range-picker' | 'date-select'> | MobileGalleryId;
+type Translate = (text: string) => string;
+const overlayTitles = {
   dialog: 'Project settings',
   alert: 'Recording stopped',
   'command-palette': 'Commands',
   'bottom-sheet': 'Filters',
   'adaptive-dialog': 'Edit profile',
   'action-sheet': 'Choose action',
+} as const;
+type OverlayId = keyof typeof overlayTitles;
+const ignoreReplayAction = () => {};
+
+export const hasStaticReplay = (id: PreviewId) =>
+  Object.hasOwn(overlayTitles, id) || id === 'toast' || id === 'toast-provider';
+
+const OverlayPlayback = ({ id, step, t }: { id: OverlayId; step: number; t: Translate }) => {
+  const open = step < 3;
+  const sheet = id === 'bottom-sheet' || id === 'action-sheet';
+  const trigger = {
+    dialog: 'Edit project', alert: 'Show alert', 'command-palette': 'Commands',
+    'bottom-sheet': 'Open filters', 'adaptive-dialog': 'Edit profile', 'action-sheet': 'Choose action',
+  }[id];
+  return (
+    <div className="gallery-replay-overlay" data-open={open} data-placement={sheet ? 'bottom' : 'center'}>
+      <Button variant="secondary">{t(trigger)}</Button>
+      <div className="gallery-replay-backdrop" />
+      <Card className="gallery-replay-dialog">
+        <strong>{t(overlayTitles[id])}</strong>
+        {id === 'command-palette' ? (
+          <><Input value={step === 0 ? '' : t('Save project')} placeholder={t('Search commands')} readOnly />
+          <Badge>{t(step === 0 ? 'Usage guide' : 'Save project')}</Badge></>
+        ) : id === 'alert' ? (
+          <Button size="sm" variant={step === 2 ? 'primary' : 'secondary'}>{t('OK')}</Button>
+        ) : id === 'action-sheet' ? (
+          <><Button size="sm" variant={step === 1 ? 'primary' : 'ghost'}>{t('Save project')}</Button>
+          <Button size="sm" variant="ghost">{t('Cancel')}</Button></>
+        ) : (
+          <><Input aria-label={t(id === 'bottom-sheet' ? 'Search' : 'Project name')} value={step === 0 ? 'Oddmash' : 'Interaction Inspector'} readOnly />
+          <Button size="sm" variant={step === 2 ? 'primary' : 'secondary'}>{t(id === 'bottom-sheet' ? 'Apply filters' : 'Done')}</Button></>
+        )}
+      </Card>
+    </div>
+  );
 };
 
-export const GalleryPlayback = ({ id }: { id: string }) => {
-  const { t } = useLocale();
-  const title = overlayTitles[id];
+const ToastPlayback = ({ step, managed, t }: { step: number; managed: boolean; t: Translate }) => (
+  <ToastViewport className="gallery-replay-toast" data-expanded={managed && step === 2}>
+    <Toast open={step < 3} tone="success" title={t('Project saved')} onDismiss={ignoreReplayAction} />
+    <Toast open={step === 1 || step === 2} tone="info" title={t('Export ready')} onDismiss={ignoreReplayAction} />
+    {managed && <Toast open={step > 1} tone="warning" title={t('Connection interrupted')} onDismiss={ignoreReplayAction} />}
+    {!managed && <Toast open={step === 3} tone="neutral" title={t('Project updated')} onDismiss={ignoreReplayAction} />}
+  </ToastViewport>
+);
 
-  if (title) return (
-    <Card className="gallery-playback-panel">
-      <strong>{t(title)}</strong>
-      {id === 'command-palette' ? <Input tabIndex={-1} value={t('Save project')} readOnly /> : (
-        <span className="om-button om-button--secondary om-button--sm">{t(id === 'alert' ? 'OK' : 'Done')}</span>
-      )}
-    </Card>
-  );
+const ProjectLink = ({ children, active = false }: { children: ReactNode; active?: boolean }) =>
+  <a href="#/overview" aria-current={active ? 'page' : undefined}>{children}</a>;
+
+const PreviewState = ({ id, step }: { id: PreviewId; step: number }) => {
+  const { t, locale } = useLocale();
+  const changed = step === 1 || step === 2;
+  const value = changed ? 'settings' : 'activity';
+  const label = t(changed ? 'Settings' : 'Activity');
+  const tone = changed ? 'success' : 'neutral';
+  const progress = [12, 42, 76, 100][step];
+  const year = changed ? 2027 : 2026;
+  const navigation = [
+    { id: 'activity', label: t('Activity'), href: '#activity' },
+    { id: 'settings', label: t('Settings'), href: '#settings' },
+  ];
 
   switch (id) {
-    case 'button':
-      return <span className="om-button om-button--primary om-button--md">✓ {t('Project created')}</span>;
-    case 'input':
-      return <label className="gallery-sample-stack">{t('Project name')}<Input tabIndex={-1} value="Interaction Inspector" readOnly /></label>;
-    case 'textarea':
-      return <label className="gallery-sample-stack">{t('Release notes')}<Textarea tabIndex={-1} value={t('Project saved')} rows={3} readOnly /></label>;
-    case 'switch':
-      return <label className="example-choice"><Switch tabIndex={-1} checked={false} readOnly /> {t('Capture interactions')}</label>;
-    case 'checkbox':
-      return <label className="example-choice"><Checkbox tabIndex={-1} checked={false} readOnly /> {t('Capture keyboard events')}</label>;
-    case 'field':
-      return <fieldset className="om-field"><legend>{t('Events to capture')}</legend><label className="example-choice"><Checkbox tabIndex={-1} checked readOnly /> {t('Pointer')}</label></fieldset>;
-    case 'radio':
-      return <label className="example-choice"><Radio tabIndex={-1} checked readOnly /> {t('Oldest first')}</label>;
-    case 'slider':
-      return <label className="gallery-sample-stack">{t('Width')}<Slider tabIndex={-1} min={100} max={600} value={520} readOnly /></label>;
-    case 'progress':
-      return <Progress className="gallery-playback-progress" max={100} value={65} />;
-    case 'spinner':
-      return <Spinner />;
-    case 'skeleton':
-      return <div className="gallery-sample-stack"><Skeleton /><Skeleton style={{ width: '65%' }} /></div>;
-    case 'tabs':
-    case 'toggle-group':
-      return <div className="gallery-example-controls"><span className="om-button om-button--secondary om-button--sm">{t(id === 'tabs' ? 'Settings' : 'List view')}</span><span>{t('Project settings')}</span></div>;
-    case 'select':
-    case 'locale-picker':
-      return <Card className="gallery-playback-panel"><span>{t(id === 'select' ? 'Staging' : 'English')}</span><Badge>{id === 'select' ? t('Production') : '한국어'} ✓</Badge></Card>;
-    case 'date-select':
-    case 'date-picker':
-    case 'date-range-picker':
-    case 'date-calendar':
-      return <Card className="gallery-playback-panel"><strong>{t('Calendar')}</strong><div className="gallery-playback-row"><span>23</span><span>24</span><Badge tone="accent">25</Badge><span>26</span><span>27</span></div></Card>;
-    case 'pagination':
-      return <Card className="gallery-playback-panel gallery-playback-row"><span>1</span><Badge tone="accent">2</Badge><span>3</span><span>→</span></Card>;
-    case 'docs-navigation':
-    case 'table-of-contents':
-    case 'breadcrumbs':
-      return <Card className="gallery-playback-panel gallery-playback-row"><span>{t('Installation')}</span><span>→</span><Badge>{t('Usage guide')}</Badge></Card>;
-    case 'tooltip':
-      return <div className="gallery-example-controls"><Badge>{t('Open the original reference')}</Badge><span className="om-button om-button--secondary om-button--sm">{t('Reference')}</span></div>;
+    case 'dialog':
+    case 'alert':
+    case 'command-palette':
+    case 'bottom-sheet':
+    case 'adaptive-dialog':
+    case 'action-sheet':
+      return <OverlayPlayback id={id} step={step} t={t} />;
     case 'toast':
     case 'toast-provider':
-      return <Card className="gallery-playback-panel">✓ {t('Project saved')}</Card>;
+      return <ToastPlayback step={step} managed={id === 'toast-provider'} t={t} />;
+    case 'button':
+      return <Button aria-busy={step === 1} variant={step === 3 ? 'secondary' : 'primary'}>
+        {step === 1 && <Spinner />}{t(step === 2 ? 'Project created' : 'Create project')}
+      </Button>;
+    case 'input':
+      return <label className="gallery-sample-stack">{t('Project name')}
+        <Input value={step === 0 ? '' : step === 1 ? 'Odd' : 'Oddmash'} placeholder={t('Your next idea')} readOnly />
+      </label>;
+    case 'textarea':
+      return <label className="gallery-sample-stack">{t('Release notes')}
+        <Textarea value={changed ? t('Project saved') : ''} placeholder={t('Describe what changed')} rows={3} readOnly />
+      </label>;
+    case 'card':
+      return <Card className="gallery-sample-card"><strong>Interaction Inspector</strong>
+        <Badge tone={tone}>{t(changed ? 'Active' : 'Project updated')}</Badge></Card>;
+    case 'badge':
+      return <Badge tone={step === 1 ? 'warning' : tone}>{t(step === 1 ? 'Loading' : step === 2 ? 'Success' : 'Notice')}</Badge>;
+    case 'switch':
+      return <label className="example-choice"><Switch checked={changed} readOnly />{t('Capture interactions')}</label>;
+    case 'checkbox':
+      return <label className="example-choice"><Checkbox checked={changed} readOnly />{t('Capture keyboard events')}</label>;
+    case 'field':
+      return <Field legend={t('Events to capture')}><div className="gallery-replay-stack">
+        <label className="example-choice"><Checkbox checked readOnly />{t('Focus')}</label>
+        <label className="example-choice"><Checkbox checked={changed} readOnly />{t('Pointer')}</label>
+      </div></Field>;
+    case 'radio':
+      return <Field legend={t('Event order')}><div className="gallery-replay-stack">
+        <label className="example-choice"><Radio checked={!changed} readOnly />{t('Newest first')}</label>
+        <label className="example-choice"><Radio checked={changed} readOnly />{t('Oldest first')}</label>
+      </div></Field>;
+    case 'slider':
+      return <label className="gallery-sample-stack">{t('Width')}<Slider min={100} max={600} value={[220, 380, 520, 320][step]} readOnly /></label>;
+    case 'progress':
+      return <Progress className="gallery-playback-progress" max={100} value={progress} data-om-progress-motion />;
+    case 'spinner':
+      return changed ? <Badge tone="success">✓ {t('Project saved')}</Badge> : (
+        <div className="example-choice"><Spinner />{t('Connecting to inspector')}</div>
+      );
+    case 'skeleton':
+      return changed ? <Card className="gallery-sample-card"><strong>Interaction Inspector</strong><Badge tone="success">{t('Active')}</Badge></Card> : (
+        <div className="gallery-sample-stack"><Skeleton /><Skeleton style={{ width: '65%' }} /></div>
+      );
+    case 'tabs':
+      return <Tabs value={value} className="gallery-compact-tabs"><TabsList indicatorMotion="slide">
+        <TabsTrigger value="activity">{t('Activity')}</TabsTrigger><TabsTrigger value="settings">{t('Settings')}</TabsTrigger>
+      </TabsList><TabsContent value="activity">{t('Project created')}</TabsContent>
+        <TabsContent value="settings">{t('Project settings')}</TabsContent></Tabs>;
+    case 'toggle-group':
+      return <ToggleGroup type="single" value={changed ? 'list' : 'grid'}>
+        <ToggleGroupItem value="grid">{t('Grid view')}</ToggleGroupItem><ToggleGroupItem value="list">{t('List view')}</ToggleGroupItem>
+      </ToggleGroup>;
+    case 'select':
+      return <div className="gallery-sample-stack"><span>{t('Environment')}</span>
+        <Select value={changed ? 'production' : 'staging'} options={[
+          { value: 'staging', label: t('Staging') }, { value: 'production', label: t('Production') },
+        ]} /></div>;
+    case 'locale-picker':
+      return <LocalePicker label={t('Language')} value={changed ? 'ko' : 'en'} options={[
+        { value: 'en', label: 'English', lang: 'en', href: '#' }, { value: 'ko', label: '한국어', lang: 'ko', href: '#' },
+      ]} />;
+    case 'date-calendar':
+      return <DateCalendar locale={locale} labels={pickerLabels(t)} value={`${year}-11-${step === 2 ? '25' : '17'}`}
+        minDate="2025-10-15" maxDate="2027-12-20" />;
+    case 'pagination':
+      return <Pagination>{[1, 2, 3].map(page =>
+        <button key={page} type="button" aria-current={page === step % 3 + 1 ? 'page' : undefined}>{page}</button>,
+      )}</Pagination>;
+    case 'docs-navigation':
+      return <DocsNavigation currentId={value} groups={[{ id: 'project', label: t('Project'), items: navigation }]} />;
+    case 'table-of-contents':
+      return <TableOfContents activeId={value} label={t('On this page')} headings={navigation.map(item => ({ ...item, level: 2 }))} />;
+    case 'breadcrumbs':
+      return <Breadcrumbs><li><ProjectLink>{t('Docs')}</ProjectLink></li><li><ProjectLink active>{label}</ProjectLink></li></Breadcrumbs>;
+    case 'tooltip':
+      return <div className="gallery-replay-tooltip" data-open={changed}>
+        <Button variant="secondary">{t('Reference')}</Button><span className="om-tooltip">{t('Open the original reference')}</span>
+      </div>;
     case 'clipboard-button':
+      return <Button variant={changed ? 'secondary' : 'primary'}>{changed ? `✓ ${t('Copied')}` : t('Copy code')}</Button>;
     case 'code-block':
-      return <div className="gallery-example-controls"><code>npm install @oddmash/ui</code><Badge>✓ {t('Copied')}</Badge></div>;
+      return <CodeBlock><CodeBlockContent><code>{changed ? 'pnpm add @oddmash/ui' : 'npm install @oddmash/ui'}</code></CodeBlockContent></CodeBlock>;
     case 'accordion':
-      return <Card className="gallery-playback-panel"><strong>{t('Usage guide')} −</strong><span>{t('Learn how to use the library.')}</span></Card>;
+      return <Accordion open={changed} summary={t('Usage guide')}>{t('Learn how to use the library.')}</Accordion>;
     case 'empty-state':
-      return <Card className="gallery-playback-panel"><strong>{t('Recorded events')}</strong><Badge>{t('Active')}</Badge></Card>;
+      return changed ? <Card className="gallery-sample-card"><strong>{t('Recorded events')}</strong><Badge>1</Badge></Card> : (
+        <EmptyState><strong>{t('No events captured')}</strong></EmptyState>
+      );
+    case 'avatar':
+      return <div className="example-choice"><Avatar label={t(changed ? 'Design team' : 'Project')}>{changed ? 'DT' : 'OM'}</Avatar>
+        <span>{t(changed ? 'Design team' : 'Project')}</span></div>;
+    case 'separator':
+      return <div className="gallery-replay-stack"><span>{t('Project')}</span><Separator />
+        {changed && <><span>{t('Documentation')}</span><Separator /></>}<span>{t('Usage guide')}</span></div>;
+    case 'table':
+      return <Table><thead><tr><th>{t('Event')}</th><th>{t('Target')}</th></tr></thead>
+        <tbody><tr><td>focusin</td><td>{t('Project name')}</td></tr>
+          {changed && <tr><td>click</td><td>{t('Save project')}</td></tr>}</tbody></Table>;
+    case 'link-controls':
+      return <ButtonLink href="#/overview" variant={changed ? 'primary' : 'secondary'}>{label} ↗</ButtonLink>;
+    case 'link-card':
+      return <LinkCard href="#/overview" aria-current={changed ? 'page' : undefined}><strong>{label} ↗</strong>
+        <p>{t(changed ? 'Project settings' : 'Project created')}</p></LinkCard>;
+    case 'site-layout':
+    case 'scroll-header':
+      return <div className="gallery-replay-header" data-open={id === 'site-layout' || step !== 2}>
+        <ScrollHeader locked={id === 'site-layout' || step === 3}><ProjectLink active={!changed}>{t('Docs')}</ProjectLink>
+          <ProjectLink active={changed}>{label}</ProjectLink></ScrollHeader>
+        <Prose><p>{t(changed ? 'Project settings' : 'Project created')}</p></Prose></div>;
+    case 'prose':
+      return <Prose><strong>{label}</strong><p>{t(changed ? 'Project settings' : 'Install the package.')}</p>
+        {changed && <code>npm install @oddmash/ui</code>}</Prose>;
     case 'pull-to-refresh':
-      return <div className="gallery-example-controls"><Spinner /><span>{t('Refreshed')}</span></div>;
+      return <div className="gallery-replay-stack">
+        {step === 1 ? <Spinner /> : <Badge tone={step === 2 ? 'success' : 'neutral'}>{t(step === 2 ? 'Refreshed' : 'Pull to refresh')}</Badge>}
+        <Card>{t('Project update')}</Card>
+      </div>;
     case 'swipe-action':
-      return <Card className="gallery-playback-panel gallery-playback-row"><span>{t('Project update')}</span><Badge>{t('Archive')}</Badge></Card>;
+      return <div className="gallery-replay-swipe" data-open={changed}>
+        <Button size="sm" variant="secondary">{t('Archive')}</Button><Card>{t('Project update')}</Card></div>;
     case 'bottom-navigation':
-      return <Card className="gallery-playback-panel gallery-playback-row"><span>{t('Overview')}</span><Badge>{t('Projects')}</Badge></Card>;
-    default:
-      return null;
+      return <BottomNavigation label={t('Project views')} activeId={changed ? 'projects' : 'overview'}
+        items={[{ id: 'overview', label: t('Overview'), href: '#overview' }, { id: 'projects', label: t('Projects'), href: '#projects' }]} />;
   }
+};
+
+export const GalleryPlayback = ({ id, running }: { id: PreviewId; running: boolean }) => {
+  const [step, setStep] = useState(running ? 0 : 2);
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => setStep(next => (next + 1) % previewTokens.galleryStepDurations.length),
+      previewTokens.galleryStepDurations[step]);
+    return () => window.clearTimeout(timer);
+  }, [running, step]);
+
+  return <div className="gallery-replay-frame" data-step={step} data-om-motion={running ? undefined : 'none'}>
+    <PreviewState id={id} step={step} />
+  </div>;
 };

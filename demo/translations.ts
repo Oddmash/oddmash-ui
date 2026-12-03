@@ -7,7 +7,7 @@ type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
   'Component guide sections': ["컴포넌트 문서 섹션", "コンポーネントガイドのセクション", "组件指南章节"],
-  'Try a component here, then open its guide for the details.': ['카드에서 바로 조작하고, 자세한 사용법은 가이드에서 확인하세요.', 'カードで試して、詳しい使い方はガイドで確認できます。', '直接在卡片中试用，打开指南查看详细用法。'],
+  'Watch components change state, then try them in the cards. Open a component guide for its props and usage.': ['컴포넌트의 상태 변화를 보고 카드에서 직접 조작해 보세요. Props와 사용법은 각 가이드에서 확인할 수 있습니다.', 'コンポーネントの状態変化を見て、カードで実際に操作できます。Props と使い方は各ガイドを確認してください。', '查看组件的状态变化，并在卡片中直接操作。打开组件指南查看 Props 和用法。'],
   'Native setup for SwiftUI, Compose, and Flutter': ['SwiftUI·Compose·Flutter 설치 가이드', 'SwiftUI・Compose・Flutter のセットアップ', 'SwiftUI、Compose 和 Flutter 安装指南'],
   'Live examples': ['라이브 예제', 'ライブ例', '交互示例'],
   'More setup options': ['추가 설치 옵션', 'その他のセットアップ方法', '更多安装选项'],

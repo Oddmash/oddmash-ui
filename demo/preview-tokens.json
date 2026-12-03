@@ -1,4 +1,5 @@
 {
   "controlLayer": 2,
-  "toastDuration": 10000
+  "toastDuration": 10000,
+  "galleryStepDurations": [1200, 1000, 1400, 800]
 }

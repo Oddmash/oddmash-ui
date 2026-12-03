@@ -234,12 +234,7 @@ test('gallery fits all supported languages at 320px and passes accessibility che
   }
 });
 
-const hasRunningLoop = (preview: Locator) =>
-  preview.evaluate((element) =>
-    element.getAnimations({ subtree: true }).some(
-      (animation) => animation.effect?.getTiming().iterations === Infinity && animation.playState === 'running',
-    ),
-  );
+const hasRunningLoop = (preview: Locator) => preview.locator('.gallery-replay-frame').count().then(count => count > 0);
 
 test('idle motion stops on hover, resumes on exit, and can be paused across the gallery', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -249,8 +244,8 @@ test('idle motion stops on hover, resumes on exit, and can be paused across the 
   await expect(preview).toHaveAttribute('data-mode', 'loop');
   await expect.poll(() => hasRunningLoop(preview)).toBe(true);
   const replay = preview.locator('.gallery-playback');
-  await expect(replay).toContainText('Project created');
-  await expect.poll(() => replay.evaluate((element) => Number(getComputedStyle(element).opacity))).toBeGreaterThan(0.8);
+  await expect(replay.locator('[aria-busy="true"]')).toBeVisible();
+  await expect(replay.getByText('Project created')).toBeVisible();
 
   await preview.hover();
   await expect(preview).toHaveAttribute('data-mode', 'interactive');
@@ -278,6 +273,55 @@ test('idle motion stops on hover, resumes on exit, and can be paused across the 
   await page.getByRole('button', { name: 'Resume previews', exact: true }).click();
   await expect(preview).toHaveAttribute('data-mode', 'loop');
   await expect.poll(() => hasRunningLoop(preview)).toBe(true);
+});
+
+test('notification stacks and overlay states are visible without activating their controls', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/overview');
+  const search = page.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('Toast');
+  const toast = page.locator('[data-preview="toast"] .gallery-playback');
+  await toast.scrollIntoViewIfNeeded();
+  await expect(toast).toHaveAttribute('inert', '');
+  await expect(toast.getByText('Project saved')).toBeVisible();
+  await expect(toast.locator('.om-toast-region[data-state="open"]')).toHaveCount(2);
+  const provider = page.locator('[data-preview="toast-provider"]');
+  await provider.scrollIntoViewIfNeeded();
+  const stack = provider.locator('.gallery-playback .om-toast-region[data-state="open"]');
+  await expect(stack).toHaveCount(3);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await search.fill('Dialog');
+  const dialog = page.locator('[data-preview="dialog"]');
+  await dialog.scrollIntoViewIfNeeded();
+  const panel = dialog.locator('.gallery-replay-overlay');
+  await expect(panel).toHaveAttribute('data-open', 'true');
+  await expect(panel).toHaveAttribute('data-open', 'false');
+  await expect(panel).toHaveAttribute('data-open', 'true');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Edit project' }).press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Project settings' })).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await search.focus();
+  await dialog.scrollIntoViewIfNeeded();
+  const still = dialog.locator('.gallery-replay-frame');
+  await expect(still).toHaveAttribute('data-om-motion', 'none');
+  await expect(panel).toHaveAttribute('data-open', 'true');
+});
+
+test('controlled replay shows distinct prop values and stops when the card leaves view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/overview');
+  const slider = page.locator('[data-preview="slider"]');
+  await expect(slider.locator('.gallery-playback')).toBeEmpty();
+  await slider.scrollIntoViewIfNeeded();
+  const range = slider.locator('.gallery-playback input[type="range"]');
+  await expect(range).toHaveValue('220');
+  await expect(range).toHaveValue('380');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(slider.locator('.gallery-playback')).toBeEmpty();
 });
 
 test('a gallery link updates its existing status region without leaving the page', async ({ page }) => {
