@@ -208,16 +208,18 @@ export const Select = /* @__PURE__ */ forwardRef<
 
     const handleKeys = (event: KeyboardEvent<HTMLButtonElement>) => {
       onKeyDown?.(event);
+      const { key } = event;
+
       if (
-        event.defaultPrevented ||
+        (event.defaultPrevented && !(key === 'Escape' && expanded)) ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||
         !enabled.length
-      )
+      ) {
         return;
+      }
 
-      const { key } = event;
       if (key === 'Escape' && expanded) {
         event.preventDefault();
         event.stopPropagation();
@@ -290,6 +292,7 @@ export const Select = /* @__PURE__ */ forwardRef<
           ref={ref}
           type="button"
           role="combobox"
+          data-om-select-trigger=""
           form={form}
           disabled={disabled}
           aria-disabled={!enabled.length || undefined}
@@ -319,6 +322,7 @@ export const Select = /* @__PURE__ */ forwardRef<
         >
           {options[selected]?.label ?? placeholder}
         </button>
+
         {name && selected !== -1 && (
           <input
             type="hidden"
@@ -344,7 +348,9 @@ export const Select = /* @__PURE__ */ forwardRef<
               aria-disabled={option.disabled || undefined}
               lang={option.lang}
               data-active={activeIndex === index || undefined}
-              data-keyboard-active={keyboardActive && activeIndex === index || undefined}
+              data-keyboard-active={
+                keyboardActive && activeIndex === index || undefined
+              }
               onPointerMove={(event) => {
                 if (option.disabled || event.pointerType === 'touch') return;
                 setKeyboardActive(false);

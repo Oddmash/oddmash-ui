@@ -2,8 +2,7 @@ import { createRef } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect } from 'vitest';
-import { Button, Input, Card, Badge, Tabs, TabsList, TabsTrigger, TabsContent, Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from '../src';
-
+import { Button, Input, Card, Badge, Tabs, TabsList, TabsTrigger, TabsContent, Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose, Select } from '../src';
 describe('native contracts', () => {
   it('forwards refs and attributes without accidentally submitting a form', async () => {
     const ref = createRef<HTMLButtonElement>();
@@ -44,6 +43,51 @@ it('dialog is named, focuses its controls, escapes and restores trigger focus', 
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(screen.getByText('Open')).toHaveFocus();
+});
+it('keeps a dialog open when Escape closes a nested select', async () => {
+  render(
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open settings</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Settings</DialogTitle>
+        <Select
+          aria-label="Choose option"
+          options={[
+            { value: 'one', label: 'Option One' },
+            { value: 'two', label: 'Option Two' },
+          ]}
+          defaultValue="one"
+        />
+      </DialogContent>
+    </Dialog>,
+  );
+
+  const dialogTrigger = screen.getByText('Open settings');
+  await userEvent.click(dialogTrigger);
+
+  const selectTrigger = screen.getByRole('combobox', {
+    name: 'Choose option',
+  });
+
+  await userEvent.click(selectTrigger);
+  expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+  await userEvent.keyboard('{Escape}');
+
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  expect(selectTrigger).toHaveFocus();
+
+  await userEvent.keyboard('{Escape}');
+
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+  );
+
+  expect(dialogTrigger).toHaveFocus();
+  expect(selectTrigger).toHaveTextContent('Option One');
 });
 it('supports controlled dialog state and an explicit portal container', async () => {
   const portal = document.createElement('div');
