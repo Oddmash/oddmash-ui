@@ -14,9 +14,21 @@ pnpm run demo
 # http://localhost:5173
 ```
 
+The hosted Mobile examples, component guides, and Mobile `llms.txt` are generated into the documentation build. Preview those routes using the built site.
+
+```sh
+pnpm run build
+pnpm run build:demo
+pnpm exec vite preview --config demo/vite.config.ts
+# http://localhost:4173/#/mobile-interactions
+```
+
+The workspace entry, six Mobile component guides, support summary and device summary support English, Korean, Japanese and Simplified Chinese. The live examples and detailed verification references use English. Localized Markdown templates are in `packages/mobile/guide-locales/`. Use one `<!-- example -->` marker for each code example in the matching English source, in the same order. The site build inserts those examples into the localized HTML and downloadable Markdown.
+
+
 ## Use from another local project
 
-React 18.3.1 and React 19 are supported peers. Install the published package with `npm install @oddmash/ui`. To test a local change in a consuming project, build an archive with `pnpm pack`, then install the resulting `oddmash-ui-0.11.0.tgz` in the consuming project. Import `@oddmash/ui/styles.css` once. The package is ESM-only and does not include a global reset, Tailwind, an icon package, or a CSS-in-JS runtime.
+React 18.3.1 and React 19 are supported peers. Install the published package with `npm install @oddmash/ui`. To test a local change in a consuming project, build an archive with `pnpm pack`, then install the resulting `oddmash-ui-0.12.0.tgz` in the consuming project. Import `@oddmash/ui/styles.css` once. The package is ESM-only and does not include a global reset, Tailwind, an icon package, or a CSS-in-JS runtime.
 
 The documentation site serves Geist Sans and Geist Mono from `demo/public/fonts/` under the SIL Open Font License included there. Package consumers can self-host the fonts under those family names or use the system fallbacks in the font tokens.
 
@@ -43,6 +55,8 @@ tests/
 ## Shared component review
 
 See the [component quality review](docs/component-quality-review.md) for the latest interaction audit and verification scope. The live Toast reference is the [Toast documentation page](https://oddmash.github.io/oddmash-ui/#/toast), which uses the localized component catalog. Mount stable controlled items before the action, keep newer items last, and retain items through their closing motion. Hover or keyboard focus expands a collapsed stack; touch and reduced-motion preferences use the expanded presentation. Controlled Toast consumers own expiry and return focus to a remaining notification or the triggering control. The optional `progress` prop accepts a remaining fraction from zero to one for decorative display, without starting a timer. ToastProvider supplies countdowns for finite durations automatically, pauses both the timer and indicator while its viewport is hovered or focused, and omits them for persistent notifications. Reduced-motion preferences use discrete countdown updates rather than per-frame animation.
+
+Add `data-om-progress-motion` to a horizontal, determinate `Progress` with a numeric `value` and `max` to animate its token-colored fill from its current position. The native value and accessible state update immediately. Keep the same mounted element when updating progress and provide a stable accessible name. Indeterminate progress, reduced motion, forced colors, and scoped `data-om-motion="none"` use the native presentation. The bar keeps its native appearance until the browser attaches the React component. Leave the attribute off for a consumer-defined track, fill or orientation.
 
 ## Documentation primitives
 
@@ -116,6 +130,16 @@ tooltip.destroy();
 
 Set `data-om-theme="light"` or `data-om-theme="dark"` on the document or a subtree. Applications own system preference and persistence. Load product overrides after the package CSS and override semantic variables rather than primitives. Shadow DOM consumers must inject the stylesheet and portal containers inside their root.
 
+Use `data-om-radius="soft"` on the application root or a subtree to round standard buttons, form controls, cards, dialog surfaces, and Select menus. The [Corner styles lab](https://oddmash.github.io/oddmash-ui/#/radius) shows both profiles in the active color theme. The soft profile uses 10px controls, 12px Select menus, and 16px cards and dialogs. Small and icon buttons, segmented controls, and round indicators keep their geometry.
+
+With a subtree profile, pass an element inside the subtree as the `container` for `DialogContent`. The Select menu is rendered within the Select subtree. Set `data-om-radius="default"` on a nested scope to restore the standard radii, or remove the attribute when there is no soft ancestor. To customize a soft scope, set `--om-radius-control`, `--om-radius-menu`, or `--om-radius-surface` on that scope after importing the package stylesheet.
+
+## Stable scrollbar space
+
+Apply `om-stable-scrollbar` to the scrollport that can gain or lose a classic scrollbar. Use `<html class="om-stable-scrollbar">` for a document scrollport, or apply the class to an element that already uses `overflow: auto` for its own scroll area. Choose one scrollport for the layout you want to stabilize. Overlay scrollbars reserve no additional space, and browsers without `scrollbar-gutter` keep their native behavior.
+
+The document form keeps its reserved gutter while Oddmash Dialog locks the body. Keep custom shell spacing on an inner wrapper. A nested scrollport keeps its own gutter during a document-level lock. CSS does not change focus order or manage scroll restoration.
+
 ## Verification
 
 | Command | Purpose |
@@ -134,6 +158,28 @@ Set `data-om-theme="light"` or `data-om-theme="dark"` on the document or a subtr
 | `pnpm run check` | Run the non-browser validation suite |
 
 Run `pnpm exec playwright install chromium firefox webkit` before the browser suite when the browsers are not installed. Keep the four product README translations, language links, and visuals synchronized. Follow the [Oddmash organization contribution policy](https://github.com/Oddmash/.github/blob/main/CONTRIBUTING.md) and discuss cross-project API changes in an issue first.
+
+### Motion Gallery performance capture
+
+Build from a checkout with a clean tracked tree. The temporary revision marker identifies the static build under test. Remove it after the capture and before publishing any build.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+pnpm run build:demo
+git rev-parse HEAD > demo-dist/audit-revision.txt
+pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
+```
+
+In another terminal, run the capture and remove the marker.
+
+```sh
+pnpm exec playwright install chromium
+node scripts/measure-motion-gallery.mjs http://127.0.0.1:4173/
+rm demo-dist/audit-revision.txt
+```
+
+The [Motion Gallery performance baseline](docs/motion-gallery-performance.md) records the measured environment, results and limits.
 
 ## Branches, CI, and deployment
 
@@ -156,9 +202,35 @@ React 19 uses the root lockfile. React 18 uses a separate temporary checkout wit
 
 Each component preview has a dedicated browser test that exercises its behavior or rendered semantics before running axe in light and dark themes. CI includes failures with screenshots, traces, and visual diffs in the browser results artifact.
 
+The [motion baseline](docs/motion-audit.md) records representative browser-emulated widths, themes and forced-color states. Physical device, screen-reader and full component-state results are tracked separately.
+
 Run visual comparisons on Linux with the version of Chromium installed by Playwright. After reviewing an intentional change against the current baselines, regenerate them on Linux with `pnpm run test:visual --update-snapshots=all` and include the changed images in the PR.
 
 Automated accessibility checks are not a WCAG certification or a substitute for manual assistive-technology testing. Publishing remains a separate owner-approved action; npm scope ownership and release permission must be confirmed before any release.
+
+### Visual and motion baseline capture
+
+From the checkout containing the audit script, create a separate build checkout at the pinned baseline. Keep its static preview running in this terminal.
+
+```sh
+git worktree add --detach ../oddmash-ui-motion-baseline 0c98bca4afc362ebe6beceeec6ceb82c861551b6
+cd ../oddmash-ui-motion-baseline
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+pnpm run build:demo
+git rev-parse HEAD > demo-dist/audit-revision.txt
+pnpm exec vite preview --config demo/vite.config.ts --port 4173 --strictPort
+```
+
+In a second terminal, run the capture from the original audit checkout.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec playwright install chromium
+pnpm exec tsx scripts/audit-motion.mts http://127.0.0.1:4173/
+```
+
+Open `report.json` in the printed `test-results/motion-audit/capture-*` directory. Verify that `sampledRevision` matches the pinned baseline and `auditRevision` matches the audit checkout. Use the completed `capture-*` directories and exclude any hidden `.capture-*` staging directory left by forced termination. Remove the temporary revision marker before publishing a build.
 
 ## Shared navigation and feedback
 

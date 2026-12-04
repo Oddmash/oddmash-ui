@@ -1,0 +1,30 @@
+// Keep one implementation during the workspace transition.
+@use '../packages/mobile/src/styles.css';
+
+:is(.om-overlay, .om-swipe, .om-bottom-nav) {
+  color: var(--om-text, var(--om-semantic-color-text));
+  background: var(--om-surface, var(--om-semantic-color-surface));
+  font-family: var(--om-semantic-font-family);
+}
+.om-bottom-nav {
+  border-color: var(--om-nav-border, var(--om-semantic-color-border));
+}
+.om-bottom-nav a[aria-current='page'] {
+  background: var(--om-nav-selected, var(--om-semantic-color-action));
+  color: var(--om-nav-selected-text, var(--om-semantic-color-on-action));
+}
+.om-action-sheet-actions button[data-destructive] {
+  color: var(--om-danger, var(--om-semantic-color-danger));
+}
+:is(.om-overlay, .om-swipe, .om-refresh) button:focus-visible,
+.om-bottom-nav a:focus-visible {
+  outline-color: var(--om-focus, var(--om-semantic-color-focus));
+}
+:is(.om-swipe, .om-refresh) > button:not(.om-button),
+.om-overlay-header > button:not(.om-button) {
+  appearance: none;
+  color: var(--om-text, var(--om-semantic-color-text));
+  background: var(--om-surface, var(--om-semantic-color-surface));
+  border: var(--om-semantic-border-default);
+  border-radius: var(--om-semantic-radius-sm);
+}

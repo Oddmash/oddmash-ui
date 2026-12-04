@@ -1,0 +1,48 @@
+{
+  "name": "@oddmash/ui-mobile-internal",
+  "version": "0.1.0-alpha.0",
+  "description": "Private verification harness for Oddmash UI Mobile interactions.",
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Oddmash/oddmash-ui.git",
+    "directory": "packages/mobile"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "dev": "vite --host 127.0.0.1",
+    "build:docs": "vite build --base ./ --outDir docs-dist && node scripts/build-docs-content.mjs",
+    "verify:budget": "node scripts/check-package-budget.mjs",
+    "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm verify:budget && pnpm build:docs"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@oddmash/ui": "workspace:*",
+    "@playwright/test": "1.65.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "26.6.6",
+    "jsdom": "29.1.1",
+    "markdown-it": "15.0.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "private": true
+}

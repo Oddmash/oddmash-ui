@@ -15,10 +15,32 @@ const previewChecks = {
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveAccessibleDescription('Open the original reference');
   },
-  'docs-navigation': async (preview) => {
+  'docs-navigation': async (preview, page) => {
     const nav = preview.getByRole('navigation', { name: 'Documentation navigation example' });
     await expect(nav).toBeVisible();
+    const sidebar = await nav.boundingBox();
+    const article = await preview.locator('article').boundingBox();
+    expect(article!.x).toBeGreaterThanOrEqual(sidebar!.x + sidebar!.width);
     await expect(nav.getByRole('link', { name: 'Usage guide' })).toHaveAttribute('aria-current', 'page');
+    await nav.getByRole('link', { name: 'API reference' }).press('Enter');
+    await expect(preview.getByRole('heading', { name: 'API reference' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'API reference' })).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveURL(/#\/docs-navigation$/);
+  },
+  'summary-list': async (preview) => {
+    const first = preview.locator('dl > div').first();
+    await expect(first.locator('dt')).toHaveText('Environment');
+    await expect(first.locator('dd')).toHaveText('Production');
+  },
+  'inline-loading': async (preview) => {
+    const status = preview.getByRole('status');
+    const button = preview.getByRole('button', { name: 'Save project' });
+    await expect(status).toBeEmpty();
+    await button.press('Enter');
+    await expect(status).toHaveText('Saving project');
+    await expect(status).toHaveAttribute('data-state', 'success');
+    await expect(status.getByText('Project saved', { exact: true })).toBeVisible();
+    await expect(button).toBeFocused();
   },
   'table-of-contents': async (preview) => {
     const nav = preview.getByRole('navigation', { name: 'On this page' });
@@ -148,19 +170,29 @@ const previewChecks = {
     await expect(next).toBeFocused();
     await next.press('Enter');
     await expect(next).toHaveAttribute('data-selected', 'true');
+    const year = preview.getByRole('combobox', { name: 'Year' });
+    await year.press('Enter');
+    await year.press('ArrowDown');
+    await year.press('Enter');
+    await expect(year).toBeFocused();
+    const nextYear = preview.getByRole('grid', { name: 'November 2027' });
+    await expect(nextYear).toBeVisible();
+    await expect(nextYear.locator('[data-selected="true"]')).toHaveCount(0);
     await preview.getByRole('button', { name: 'Next month' }).click();
-    await expect(preview.getByRole('grid', { name: 'December 2026' })).toBeVisible();
+    await expect(preview.getByRole('grid', { name: 'December 2027' })).toBeVisible();
     await expect(preview.getByRole('button', { name: 'Next month' })).toBeDisabled();
-    await expect(preview.getByRole('button', { name: 'Monday, December 21, 2026' })).toBeDisabled();
-    const last = preview.getByRole('button', { name: 'Sunday, December 20, 2026' });
+    await expect(preview.getByRole('button', { name: 'Tuesday, December 21, 2027' })).toBeDisabled();
+    const last = preview.getByRole('button', { name: 'Monday, December 20, 2027' });
     await last.click();
     await last.press('ArrowRight');
     await expect(last).toBeFocused();
+    await year.press('Enter');
+    await preview.getByRole('option', { name: '2025', exact: true }).click();
     await preview.getByRole('button', { name: 'Previous month' }).click();
     await preview.getByRole('button', { name: 'Previous month' }).click();
-    await expect(preview.getByRole('grid', { name: 'October 2026' })).toBeVisible();
+    await expect(preview.getByRole('grid', { name: 'October 2025' })).toBeVisible();
     await expect(preview.getByRole('button', { name: 'Previous month' })).toBeDisabled();
-    await expect(preview.getByRole('button', { name: 'Wednesday, October 14, 2026' })).toBeDisabled();
+    await expect(preview.getByRole('button', { name: 'Tuesday, October 14, 2025' })).toBeDisabled();
   },
   'date-picker': async (preview) => {
     const trigger = preview.getByRole('button', { name: 'Calendar' });
@@ -169,7 +201,7 @@ const previewChecks = {
     await preview.getByRole('button', { name: 'Tuesday, November 24, 2026' }).click();
     await expect(trigger).toBeFocused();
     await expect(preview.getByRole('combobox', { name: 'Day' })).toHaveValue('24');
-    await expect(preview.getByRole('combobox', { name: 'Second' })).toHaveValue('42');
+    await expect(preview.getByRole('combobox')).toHaveCount(3);
     await trigger.click();
     await expect(preview.getByRole('grid')).toBeVisible();
   },
@@ -179,9 +211,9 @@ const previewChecks = {
     await start.getByRole('combobox', { name: 'Day' }).selectOption('30');
     await expect(preview.getByRole('status')).toHaveText('End date must not precede start date.');
     await expect(end.getByRole('combobox', { name: 'Day' })).toHaveValue('25');
-    await start.getByRole('button', { name: 'Clear date and time' }).click();
+    await start.getByRole('button', { name: 'Clear date' }).click();
     await expect(start.getByRole('combobox', { name: 'Year' })).toHaveValue('');
-    await expect(end.getByRole('combobox', { name: 'Second' })).toHaveValue('59');
+    await expect(end.getByRole('combobox', { name: 'Day' })).toHaveValue('25');
     await end.getByRole('button', { name: 'Calendar' }).click();
     await expect(end.getByRole('grid', { name: 'November 2026' })).toBeVisible();
   },
@@ -211,12 +243,30 @@ const previewChecks = {
     await page.keyboard.press('Enter');
     await expect(preview.getByRole('status')).toHaveCount(0);
   },
-  input: async (preview) => {
+  input: async (preview, page, browserName) => {
     const name = preview.getByRole('textbox', { name: 'Project name' });
+    const repository = preview.getByRole('textbox', { name: 'Repository URL' });
+    const icon = preview.locator('.om-input-leading-icon');
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await page.getByRole('button', { name: 'Expand preview' }).press(tabToAllControls(browserName));
+    await expect(name).toBeFocused();
+    await expect(name).toHaveCSS('outline-style', 'solid');
     await name.fill('Oddmash');
     await expect(name).toHaveValue('Oddmash');
-    await expect(preview.getByRole('textbox', { name: 'Repository URL' }))
-      .toHaveAccessibleDescription('Enter a valid repository URL.');
+    await expect(repository).toHaveAccessibleDescription('Enter a valid repository URL.');
+
+    const iconFits = (rtl: boolean) => name.evaluate((element, rtl) => {
+      element.parentElement!.dir = rtl ? 'rtl' : 'ltr';
+      const input = element.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(element).paddingInlineStart);
+      const icon = element.parentElement!.firstElementChild!.getBoundingClientRect();
+      return rtl ? icon.left > input.right - inset && icon.right < input.right
+        : icon.left > input.left && icon.right < input.left + inset;
+    }, rtl);
+    expect(await iconFits(false)).toBe(true);
+    expect(await iconFits(true)).toBe(true);
+    await name.evaluate(element => element.setAttribute('disabled', ''));
+    await expect(icon).toHaveCSS('opacity', '0.5');
   },
   card: async (preview) => {
     await expect(preview.getByRole('heading', { name: 'Interaction Inspector' })).toBeVisible();
@@ -316,12 +366,26 @@ const previewChecks = {
     await expect(overview).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveURL(/#\/breadcrumbs$/);
   },
-  pagination: async (preview, page) => {
+  pagination: async (preview, page, browserName) => {
     const pagination = preview.getByRole('navigation', { name: 'Example pagination' });
-    await expect(pagination.locator('[aria-current="page"]')).toHaveText('2');
-    await pagination.getByRole('button', { name: 'Page 3' }).click();
-    await expect(pagination.locator('[aria-current="page"]')).toHaveText('3');
-    await expect(page).toHaveURL(/#\/pagination$/);
+    const pageOne = pagination.getByRole('button', { name: 'Page 1', exact: true });
+    const pageTwo = pagination.getByRole('button', { name: 'Page 2', exact: true });
+    const pageThree = pagination.getByRole('button', { name: 'Page 3', exact: true });
+    const tab = tabToAllControls(browserName);
+    const docsUrl = page.url();
+
+    await expect(pageTwo).toHaveAttribute('aria-current', 'page');
+    await page.getByRole('button', { name: 'Expand preview' }).press(tab);
+    await expect(pageOne).toBeFocused();
+    await page.keyboard.press(tab);
+    await expect(pageTwo).toBeFocused();
+    await page.keyboard.press(tab);
+    await expect(pageThree).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(pageThree).toHaveAttribute('aria-current', 'page');
+    await expect(pagination.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(pageThree).toBeFocused();
+    await expect(page).toHaveURL(docsUrl);
   },
   'empty-state': async (preview) => {
     await expect(preview.getByText('No events captured')).toBeVisible();
@@ -352,6 +416,18 @@ test('date range calendar fits narrow screens in each documentation language', a
     await expect(calendar.locator('th').first()).toHaveCSS('padding-inline-start', '0px');
     expect(await calendar.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     expect(await preview.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    const year = calendar.getByRole('combobox');
+    await year.press('Enter');
+    const option = calendar.getByRole('option').first();
+    await expect(option).toBeVisible();
+    expect(await option.evaluate(element => {
+      const line = document.createRange();
+      line.selectNodeContents(element);
+      return line.getClientRects().length;
+    })).toBe(1);
+    expect(await calendar.getByRole('listbox').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await year.press('Escape');
+    await expect(calendar).toBeVisible();
   }
 });
 
@@ -397,4 +473,21 @@ test('toggle-group: localized examples and 320px layout', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await page.setViewportSize({ width: 1280, height: 800 });
   }
+});
+
+test('date-calendar Today button is fully opaque as soon as it is enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.setFixedTime(new Date('2026-11-18T12:00:00Z'));
+  await page.goto('/#/date-calendar');
+  const today = page.locator('.om-date-calendar').getByRole('button', { name: 'Today', exact: true }).first();
+  await expect(today).toBeEnabled();
+
+  await today.evaluate((button: HTMLButtonElement) => { button.disabled = true; });
+  await expect(today).toHaveCSS('opacity', '0.5');
+  // Read immediately after enabling so auto-retries cannot hide a fade.
+  const enabledOpacity = await today.evaluate((button: HTMLButtonElement) => {
+    button.disabled = false;
+    return getComputedStyle(button).opacity;
+  });
+  expect(enabledOpacity).toBe('1');
 });

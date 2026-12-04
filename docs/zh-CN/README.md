@@ -6,7 +6,7 @@ Oddmash UI 是 Oddmash 产品共享的界面基础。它为小型 React 开发�
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/playground-dark.png">
-  <img alt="展示模式和组件目录的 Oddmash UI 文档" src="../assets/playground.png">
+  <img alt="展示组件库的 Oddmash UI 文档" src="../assets/playground.png">
 </picture>
 
 ## 提供什么
@@ -14,9 +14,11 @@ Oddmash UI 是 Oddmash 产品共享的界面基础。它为小型 React 开发�
 - 用于表单、反馈、导航、浮层和数据显示的无障碍 React 组件
 - 定义颜色、排版、间距、圆角、阴影、边框和动效的 JSON 设计令牌
 - 可应用于整个应用或局部区域的浅色与深色主题
-- 包含实时示例、API 指南、无障碍说明和令牌浏览器的文档站点
+- 包含可在卡片中直接操作的组件库、API 指南、无障碍说明和令牌浏览器的文档站点
 - 在由组件组合而成的开发者工具界面中查看焦点、按键和点击事件的 Interaction Lab
 - 链接卡片、代码示例、网站导航、已渲染 Markdown、平台及图标链接、复制反馈、通知管理、语言选择、滚动方向页眉和分组搜索组件及静态 HTML 类契约
+- 同一 UI 包源码中的实验性移动交互：Bottom Sheet、Adaptive Dialog、Swipe Action、Pull to Refresh、Action Sheet 和 Bottom Navigation
+- [原生前端基础](../native-frontends.zh-CN.md)为 SwiftUI、Jetpack Compose 和 Flutter 提供共享令牌和可运行示例。
 
 ## 适合谁
 
@@ -32,6 +34,6 @@ Oddmash UI 是 Oddmash 产品共享的界面基础。它为小型 React 开发�
 
 ## 当前范围
 
-Oddmash UI 正处于 1.0 之前的开发阶段。npm 0.11.0 新增支持无障碍访问的 React Tooltip 和适用于静态 HTML 的框架无关 DOM 控制器。兼容现有组件，继续支持 React 18.3.1 和 React 19。
+Oddmash UI 正处于 1.0 之前的开发阶段。0.12.0 支持在 Input 起始处添加可选的装饰图标，保留原生输入和表单行为，并继续支持 React 18.3.1 和 React 19。
 
 [Docs](https://oddmash.github.io/oddmash-ui/) · [npm](https://www.npmjs.com/package/@oddmash/ui) · [GitHub](https://github.com/Oddmash/oddmash-ui) · [贡献指南](../../CONTRIBUTING.md) · [MIT License](../../LICENSE)

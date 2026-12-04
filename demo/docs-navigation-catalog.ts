@@ -3,7 +3,7 @@ export const documentationNavigationComponents = {
     title: 'Docs Navigation',
     group: 'Documentation',
     description: 'Group documentation links and indicate the current destination.',
-    usage: 'Supply grouped destinations and an optional mobile label. Routing remains consumer-owned.',
+    usage: 'Place Docs Navigation beside the article as a sidebar for switching between documentation pages. Use Table of Contents for headings on the current page. Pass the active page ID from your router and add a mobile label to collapse the links on small screens.',
     accessibility: 'Name the landmark, keep native links, and preserve the current page and mobile expanded state.',
     props: [['groups', 'readonly DocsNavigationGroup[]', 'Required'], ['currentId', 'string', 'None'], ['mobileLabel', 'string', 'None'], ['defaultMobileOpen', 'boolean', 'false'], ['onNavigate', 'function', 'Native navigation']],
     exports: 'DocsNavigation',
@@ -11,6 +11,7 @@ export const documentationNavigationComponents = {
     code: `const Example = () => {
   const [current, setCurrent] = useState('guide');
   return (
+    <section style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
     <DocsNavigation aria-label="Documentation navigation example"
       mobileLabel="Browse documentation" currentId={current}
       groups={[{ id: 'start', label: 'Start here', items: [
@@ -22,6 +23,11 @@ export const documentationNavigationComponents = {
         setCurrent(item.id);
       }}
     />
+    <article>
+      <h3>{current === 'api' ? 'API reference' : 'Usage guide'}</h3>
+      <p>{current === 'api' ? 'Check the available props and defaults.' : 'Install the package and load its styles.'}</p>
+    </article>
+    </section>
   );
 };`,
   },

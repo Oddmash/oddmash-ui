@@ -1,0 +1,65 @@
+@use 'motion-preference' as motion;
+
+.om-clipboard-fold-mark,
+.om-clipboard-fold-measure {
+  display: none;
+}
+
+.om-clipboard-fold-label { display: contents; }
+
+:where([data-om-motion='fold'], [data-om-motion='fold'] *) {
+  &.om-switch::before {
+    border-radius: 0;
+    clip-path: polygon(24% 0, 100% 0, 100% 76%, 76% 100%, 0 100%, 0 24%);
+  }
+
+  &.om-clipboard-button .om-clipboard-fold-mark {
+    display: block;
+    flex: none;
+    inline-size: var(--om-semantic-dimension-rem-1);
+    block-size: var(--om-semantic-dimension-rem-1);
+  }
+
+  &.om-clipboard-button .om-clipboard-fold-label {
+    display: inline-grid;
+    min-inline-size: 0;
+
+    > span { grid-area: 1 / 1; }
+
+    > .om-clipboard-fold-measure {
+      display: block;
+      visibility: hidden;
+      &::before { content: attr(data-label); }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .om-switch:where([data-om-motion='fold'], [data-om-motion='fold'] *) {
+    @include motion.enabled {
+      &::before {
+        transition:
+          transform var(--om-semantic-motion-fold-settle-duration) var(--om-semantic-motion-fold-settle-ease),
+          scale var(--om-semantic-motion-press-duration) var(--om-semantic-motion-press-ease),
+          background-color var(--om-semantic-motion-reveal-duration) var(--om-semantic-motion-reveal-ease);
+      }
+
+      &:is(:active, [data-om-fold-pressed]):not(:disabled, [aria-disabled='true'])::before {
+        scale: var(--om-semantic-motion-fold-press-scale) 1;
+      }
+    }
+  }
+
+  .om-clipboard-button[data-copy-state='copied']:where([data-om-motion='fold'], [data-om-motion='fold'] *) {
+    @include motion.enabled {
+      .om-clipboard-fold-mark {
+        animation: om-fold-confirm var(--om-semantic-motion-fold-settle-duration) var(--om-semantic-motion-fold-settle-ease);
+      }
+    }
+  }
+
+  @keyframes om-fold-confirm {
+    from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  }
+}

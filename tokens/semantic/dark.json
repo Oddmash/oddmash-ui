@@ -116,6 +116,18 @@
       "pill": {
         "$type": "dimension",
         "$value": "{primitive.radius.pill}"
+      },
+      "soft-control": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.soft-control}"
+      },
+      "soft-menu": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.lg}"
+      },
+      "soft-surface": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.xl}"
       }
     },
     "font": {
@@ -178,6 +190,78 @@
       "ease": {
         "$type": "cubicBezier",
         "$value": "{primitive.motion.ease}"
+      },
+      "instant": {
+        "duration": {
+          "$type": "duration",
+          "$value": "{primitive.duration.ms-0}"
+        }
+      },
+      "fold": {
+        "settle-duration": {
+          "$type": "duration",
+          "$value": "{primitive.duration.ms-240}"
+        },
+        "settle-ease": {
+          "$type": "cubicBezier",
+          "$value": "{primitive.easing.curve-fold}"
+        },
+        "press-scale": {
+          "$type": "number",
+          "$value": "{primitive.number.scale-0-82}"
+        }
+      },
+      "press": {
+        "duration": {
+          "$type": "duration",
+          "$value": "{primitive.duration.ms-120}"
+        },
+        "ease": {
+          "$type": "cubicBezier",
+          "$value": "{primitive.easing.curve-0-4-0-0-2-1}"
+        },
+        "distance": {
+          "$type": "dimension",
+          "$value": "{primitive.dimension.px-1}"
+        }
+      },
+      "reveal": {
+        "duration": {
+          "$type": "duration",
+          "$value": "{primitive.duration.ms-160}"
+        },
+        "ease": {
+          "$type": "cubicBezier",
+          "$value": "{primitive.easing.curve-0-22-0-8-0-3-1}"
+        },
+        "distance": {
+          "$type": "dimension",
+          "$value": "{primitive.dimension.px-5}"
+        }
+      },
+      "exit": {
+        "duration": {
+          "$type": "duration",
+          "$value": "{primitive.duration.ms-220}"
+        },
+        "ease": {
+          "$type": "cubicBezier",
+          "$value": "{primitive.easing.curve-0-4-0-0-2-1}"
+        },
+        "distance": {
+          "$type": "dimension",
+          "$value": "{primitive.dimension.px-5}"
+        }
+      },
+      "reflow": {
+        "duration": {
+          "$type": "duration",
+          "$value": "{primitive.duration.ms-240}"
+        },
+        "ease": {
+          "$type": "cubicBezier",
+          "$value": "{primitive.easing.curve-0-22-0-8-0-3-1}"
+        }
       }
     },
     "control": {

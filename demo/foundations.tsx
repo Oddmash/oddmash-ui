@@ -5,6 +5,7 @@ import light from '../tokens/semantic/light.json';
 import dark from '../tokens/semantic/dark.json';
 import { tokens, type TokenName } from '@oddmash/ui/tokens';
 import { Code } from './examples';
+import themeSelectSource from './theme-select.example.tsx?raw';
 import { npmPackageUrl, repositoryUrl, packageVersion } from './package-links';
 
 type Token = { $type: string; $value: unknown };
@@ -171,25 +172,6 @@ export const TokenExplorer = () => {
   );
   return (
     <>
-      <div className="token-pipeline">
-        <div>
-          <span>{t('01 / SOURCE')}</span>
-          <strong>JSON</strong>
-          <code>{t('primitive + semantic')}</code>
-        </div>
-        <span aria-hidden="true">→</span>
-        <div>
-          <span>{t('02 / BUILD')}</span>
-          <strong>Style Dictionary</strong>
-          <code>pnpm run tokens</code>
-        </div>
-        <span aria-hidden="true">→</span>
-        <div>
-          <span>{t('03 / CONSUME')}</span>
-          <strong>CSS + TypeScript</strong>
-          <code>{t('one shared vocabulary')}</code>
-        </div>
-      </div>
       <section className="doc-section">
         <div className="section-title">
           <h2>
@@ -255,7 +237,28 @@ export const TokenExplorer = () => {
           </p>
         )}
       </section>
-      <section className="doc-section">
+      <details className="docs-disclosure">
+        <summary>{t('How tokens are built')}</summary>
+        <div className="token-pipeline">
+          <div>
+            <span>{t('01 / SOURCE')}</span>
+            <strong>JSON</strong>
+            <code>{t('primitive + semantic')}</code>
+          </div>
+          <span aria-hidden="true">→</span>
+          <div>
+            <span>{t('02 / BUILD')}</span>
+            <strong>Style Dictionary</strong>
+            <code>pnpm run tokens</code>
+          </div>
+          <span aria-hidden="true">→</span>
+          <div>
+            <span>{t('03 / CONSUME')}</span>
+            <strong>CSS + TypeScript</strong>
+            <code>{t('one shared vocabulary')}</code>
+          </div>
+        </div>
+
         <h2>{t('Space to breathe')}</h2>
         <div className="space-scale">
           {Object.entries(primitive.primitive.space)
@@ -280,61 +283,79 @@ export const TokenExplorer = () => {
             'Edit tokens/primitive.json and tokens/semantic/light.json or dark.json. Never edit src/generated directly. DTCG $type / $value and aliases keep the source portable.',
           )}
         </p>
-      </section>
+      </details>
     </>
   );
 };
 export const Installation = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const nativeGuide = `${repositoryUrl}/blob/main/docs/native-frontends${locale === 'en' ? '' : `.${locale}`}.md`;
   return (
     <>
-      <section className="doc-section">
-        <h2>{t('Install from npm')}</h2>
-        <p className="body-copy">
-          {t('See published versions on')}{' '}
-          <a className="text-link" href={npmPackageUrl}>
-            npm
+      <ol className="docs-steps" role="list">
+        <li><section className="doc-section">
+          <h2>{t('Install from npm')}</h2>
+          <p className="body-copy">
+            {t('See published versions on')}{' '}
+            <a className="text-link" href={npmPackageUrl}>
+              npm
+            </a>
+            .
+          </p>
+          <Code label="npm install">{`npm install @oddmash/ui@${packageVersion}`}</Code>
+        </section></li>
+        <li><section className="doc-section">
+          <h2>{t('Make something small')}</h2>
+          <Code>{`import { Button, Card, Input } from '@oddmash/ui';\nimport '@oddmash/ui/styles.css';\n\nexport const Project = () => (\n  <Card>\n    <label htmlFor="name">Project name</label>\n    <Input id="name" placeholder="Your next idea" />\n    <Button>Create project</Button>\n  </Card>\n);`}</Code>
+        </section></li>
+        <li><section className="doc-section">
+          <h2>{t('Choose a theme')}</h2>
+          <Code label="ThemeSelect.tsx">{themeSelectSource.trimEnd()}</Code>
+          <p className="body-copy">
+            {t(
+              'Set light or dark on the document or a subtree. Your application owns persistence. Dialog portals inherit the document theme; for a local override, provide a themed container or the theme prop.',
+            )}
+          </p>
+          <a className="text-link" href="#/colors">
+            {t('Explore the palette ↗')}
           </a>
-          .
-        </p>
-        <Code label="npm install">{`npm install @oddmash/ui@${packageVersion}`}</Code>
-      </section>
-      <section className="doc-section">
-        <h2>{t('Build from GitHub')}</h2>
-        <p className="body-copy">
-          {t('Clone the')}{' '}
-          <a className="text-link" href={repositoryUrl}>
-            {t('GitHub repository')}
-          </a>
-          {'. '}
-          {t(
-            'Build with Node 24 or later. React 18.3.1 and React 19 are supported peers.',
-          )}
-        </p>
-        <Code label="GitHub source">{`git clone ${repositoryUrl}.git
+        </section></li>
+      </ol>
+      <details className="docs-disclosure">
+        <summary>{t('More setup options')}</summary>
+        <p><a className="text-link" href={nativeGuide}>{t('Native setup for SwiftUI, Compose, and Flutter')} <span aria-hidden="true">↗</span></a></p>
+        <section className="doc-section">
+          <h2>{t('Build from GitHub')}</h2>
+          <p className="body-copy">
+            {t('Clone the')}{' '}
+            <a className="text-link" href={repositoryUrl}>
+              {t('GitHub repository')}
+            </a>
+            {'. '}
+            {t(
+              'Build with Node 24 or later. React 18.3.1 and React 19 are supported peers.',
+            )}
+          </p>
+          <Code label="GitHub source">{`git clone ${repositoryUrl}.git
 cd oddmash-ui
 pnpm install --frozen-lockfile
+pnpm run build
 pnpm pack
 
 # In your React project:
 npm install /path/to/oddmash-ui-${packageVersion}.tgz`}</Code>
-      </section>
-      <section className="doc-section">
-        <h2>{t('Make something small')}</h2>
-        <Code>{`import { Button, Card, Input } from '@oddmash/ui';\nimport '@oddmash/ui/styles.css';\n\nexport const Project = () => (\n  <Card>\n    <label htmlFor="name">Project name</label>\n    <Input id="name" placeholder="Your next idea" />\n    <Button>Create project</Button>\n  </Card>\n);`}</Code>
-      </section>
-      <section className="doc-section">
-        <h2>{t('Choose a theme')}</h2>
-        <Code label="index.html">{`<html data-om-theme="dark">\n  <!-- Your application -->\n</html>`}</Code>
-        <p className="body-copy">
-          {t(
-            'Set light or dark on the document or a subtree. Your application owns persistence. Dialog portals inherit the document theme; for a local override, provide a themed container or the theme prop.',
-          )}
-        </p>
-        <a className="text-link" href="#/colors">
-          {t('Explore the palette ↗')}
-        </a>
-      </section>
+        </section>
+        <section className="doc-section">
+          <h2>{t('Stable scrollbar space')}</h2>
+          <p className="body-copy">
+            {t('Add the class to the document root or to an existing scroll container. Classic scrollbars reserve space. Overlay scrollbars take no extra space.')}
+          </p>
+          <p className="body-copy">
+            {t('Choose the scroll container whose content should stay aligned. On the document root, the gutter stays reserved while Dialog locks body scrolling. Other scroll containers keep their own gutter.')}
+          </p>
+          <Code label={t('Stable scrollbar space')}>{'<html class="om-stable-scrollbar">\n  <!-- Your application -->\n</html>'}</Code>
+        </section>
+      </details>
     </>
   );
 };

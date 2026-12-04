@@ -21,8 +21,9 @@ for (const width of [320, 1200]) {
       const copy = playground.locator('.om-clipboard-button');
       await expect(copy).toHaveAccessibleName('Copy code');
       const rect = await copy.boundingBox();
-      expect(rect?.width).toBeGreaterThanOrEqual(44);
-      expect(rect?.height).toBeGreaterThanOrEqual(44);
+      // Native viewport gutters can introduce subpixel rounding in Firefox.
+      expect(rect?.width).toBeGreaterThanOrEqual(44 - 0.001);
+      expect(rect?.height).toBeGreaterThanOrEqual(44 - 0.001);
       await codeTab.press(tabToAllControls(browserName));
       const expand = playground.getByRole('button', { name: 'Expand preview' });
       await expect(expand).toBeFocused();

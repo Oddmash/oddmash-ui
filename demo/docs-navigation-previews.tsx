@@ -1,23 +1,38 @@
 import { useState } from 'react';
 import { Button, DocsNavigation, LocalePicker, ScrollHeader, SiteHeaderInner, TableOfContents } from '@oddmash/ui';
+import './docs-navigation-preview.scss';
 
 type Translate = (text: string) => string;
 
+export const DocsNavigationStage = ({ t, current, onSelect }: {
+  t: Translate;
+  current: string;
+  onSelect?: (id: string) => void;
+}) => (
+  <div className="docs-navigation-preview">
+    <DocsNavigation
+      aria-label={t('Documentation navigation example')}
+      mobileLabel={t('Browse documentation')}
+      currentId={current}
+      groups={[{ id: 'start', label: t('Start here'), items: [
+        { id: 'guide', label: t('Usage guide'), href: '/guide' },
+        { id: 'api', label: t('API reference'), href: '/api' },
+      ] }]}
+      onNavigate={onSelect && ((item, event) => {
+        event.preventDefault();
+        onSelect(item.id);
+      })}
+    />
+    <article className="docs-navigation-preview-article">
+      <h3>{t(current === 'api' ? 'API reference' : 'Usage guide')}</h3>
+      <p>{t(current === 'api' ? 'Check the available props and defaults.' : 'Install the package and load its styles.')}</p>
+    </article>
+  </div>
+);
+
 const DocsNavigationPreview = ({ t }: { t: Translate }) => {
   const [current, setCurrent] = useState('guide');
-  return <DocsNavigation
-    aria-label={t('Documentation navigation example')}
-    mobileLabel={t('Browse documentation')}
-    currentId={current}
-    groups={[{ id: 'start', label: t('Start here'), items: [
-      { id: 'guide', label: t('Usage guide'), href: '/guide' },
-      { id: 'api', label: t('API reference'), href: '/api' },
-    ] }]}
-    onNavigate={(item, event) => {
-      event.preventDefault();
-      setCurrent(item.id);
-    }}
-  />;
+  return <DocsNavigationStage t={t} current={current} onSelect={setCurrent} />;
 };
 
 const ContentsPreview = ({ t }: { t: Translate }) => (

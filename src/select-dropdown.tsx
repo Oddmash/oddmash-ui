@@ -320,7 +320,15 @@ export const Select = /* @__PURE__ */ forwardRef<
             }
           }}
         >
-          {options[selected]?.label ?? placeholder}
+          <span className="om-select-dropdown-label">
+            <span className="om-select-dropdown-value" lang={options[selected]?.lang}>
+              {options[selected]?.label ?? placeholder}
+            </span>
+            {placeholder && <span className="om-select-dropdown-measure" aria-hidden="true" data-label={placeholder} />}
+            {options.map(option => (
+              <span key={option.value} className="om-select-dropdown-measure" aria-hidden="true" lang={option.lang} data-label={option.label} />
+            ))}
+          </span>
         </button>
 
         {name && selected !== -1 && (

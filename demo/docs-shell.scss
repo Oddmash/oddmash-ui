@@ -1,3 +1,5 @@
+@use '../src/generated/breakpoints' as *;
+
 .site-header .docs-search-trigger {
   display: flex;
   flex: 1 1 var(--docs-search-preferred-width);
@@ -70,4 +72,206 @@
   .site-header .wordmark strong {
     display: none;
   }
+}
+
+// The foreground and background must switch together to keep text readable.
+:root[data-om-theme-switching] .docs-app,
+:root[data-om-theme-switching] .docs-app *,
+:root[data-om-theme-switching] .docs-app *::before,
+:root[data-om-theme-switching] .docs-app *::after {
+  transition-duration: 0s !important;
+}
+
+// Header, section navigation and every route use the same content edges.
+.docs-app .docs-frame {
+  inline-size: 100%;
+  max-inline-size: var(--docs-header-measure);
+  margin-inline: auto;
+  padding-inline: var(--docs-inline-padding);
+}
+
+@media (max-width: $compact) {
+  .docs-app .docs-frame {
+    padding-inline: var(--om-semantic-space-md);
+  }
+}
+
+.docs-app .section-article .route-content {
+  max-inline-size: var(--docs-article-measure);
+}
+
+.docs-top {
+  border-block-end: var(--om-semantic-border-width) solid var(--docs-stroke);
+}
+
+.docs-app .docs-section-nav {
+  justify-content: start;
+  border-block-end: 0;
+}
+
+.docs-app .docs-directory-popover {
+  overflow-y: auto;
+}
+
+.docs-app .menu-toggle {
+  display: grid;
+  place-items: center;
+}
+
+.docs-app .docs-directory-popover {
+  position: absolute;
+  inset: 100% var(--om-semantic-space-md) auto auto;
+  z-index: var(--docs-menu-layer);
+  display: block;
+  width: min(var(--docs-directory-measure), calc(100% - 2 * var(--om-semantic-space-md)));
+  max-block-size: calc(100dvh - var(--docs-header-height) - var(--om-semantic-control-height) - var(--om-semantic-space-lg));
+  box-sizing: border-box;
+  padding: var(--om-semantic-space-md);
+  border: var(--om-semantic-border-width) solid var(--docs-stroke);
+  border-radius: var(--om-semantic-radius-lg);
+  background: var(--docs-panel);
+  box-shadow: var(--om-semantic-shadow);
+}
+
+.docs-app .docs-directory-popover[hidden] { display: none; }
+.docs-directory-popover nav { display: block; }
+
+.docs-app .breadcrumb {
+  border: 0;
+  padding-block: var(--om-semantic-space-lg) 0;
+}
+
+.docs-app .breadcrumb a:hover { text-decoration: underline; }
+
+.docs-app .page-heading {
+  padding-block: var(--gallery-intro-top-min) var(--gallery-intro-bottom-min);
+  margin-block-end: var(--om-semantic-space-lg);
+  border-block-end: var(--om-semantic-border-width) solid var(--docs-stroke);
+}
+
+.docs-app .page-heading h1 {
+  font-size: clamp(var(--gallery-title-min), 5vw, var(--gallery-title-max));
+  font-weight: var(--gallery-title-weight);
+  line-height: var(--gallery-title-line);
+  overflow-wrap: anywhere;
+}
+
+.docs-app .section-article .page-heading {
+  padding-block-start: var(--om-semantic-space-lg);
+}
+
+.docs-app .page-heading p {
+  margin-block: var(--om-semantic-space-sm) 0;
+  max-inline-size: var(--docs-heading-copy-measure);
+}
+
+.pattern-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--gallery-column-width)), 1fr));
+  gap: var(--om-semantic-space-md);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pattern-directory > li { display: grid; min-inline-size: 0; }
+
+.pattern-directory a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: baseline;
+  gap: var(--om-semantic-space-sm);
+  min-inline-size: 0;
+  padding: var(--om-semantic-space-lg);
+  border: var(--om-semantic-border-width) solid var(--docs-stroke);
+  border-radius: var(--om-semantic-radius-lg);
+  background: var(--docs-panel);
+  overflow-wrap: anywhere;
+}
+
+.pattern-directory a:hover { background: var(--om-semantic-color-bg); }
+.directory-arrow { color: var(--om-semantic-color-muted); }
+.directory-title { font-weight: var(--gallery-title-weight); }
+.directory-description { grid-column: 1 / -1; color: var(--om-semantic-color-muted); }
+
+.docs-steps {
+  display: grid;
+  gap: var(--om-semantic-space-md);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.docs-steps > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--om-semantic-space-md);
+  counter-increment: step;
+}
+
+.docs-steps > li::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--om-semantic-font-mono-family);
+  color: var(--om-semantic-color-muted);
+  padding-block-start: var(--om-semantic-space-lg);
+}
+
+.docs-steps > li > section,
+.docs-disclosure {
+  min-inline-size: 0;
+  padding: var(--om-semantic-space-md) var(--om-semantic-space-lg);
+  margin-block: 0;
+  border: var(--om-semantic-border-width) solid var(--docs-stroke);
+  border-radius: var(--om-semantic-radius-lg);
+  background: var(--docs-panel);
+}
+
+.docs-disclosure { margin-block: var(--om-semantic-space-lg); }
+.docs-disclosure summary { cursor: pointer; font-weight: var(--gallery-selected-weight); }
+.docs-disclosure[open] summary { margin-block-end: var(--om-semantic-space-md); }
+
+.docs-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
+  color: var(--om-semantic-color-muted);
+}
+
+.docs-main .doc-section h2[tabindex] {
+  scroll-margin-block-start: calc(var(--docs-header-height) + var(--om-semantic-control-height) + var(--om-semantic-space-lg));
+}
+
+.docs-main .doc-section h2[tabindex]:focus {
+  outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
+  outline-offset: var(--om-semantic-focus-offset);
+}
+
+:root.docs-scrollbar-fallback {
+  scrollbar-gutter: auto;
+  overflow-y: scroll;
+}
+
+// Keep the space from the classic scrollbar while locking root scrolling.
+:root.docs-scrollbar-fallback[data-docs-scroll-locked] {
+  padding-inline-end: var(--docs-fallback-gutter);
+  overflow-y: hidden;
+}
+
+:root.docs-scrollbar-fallback > body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
+.docs-main .body-copy {
+  max-inline-size: var(--docs-heading-copy-measure);
+  font-size: var(--docs-body-size);
+}
+
+.docs-section-links + .doc-section {
+  margin-block-start: var(--om-semantic-space-xl);
+}
+
+.docs-api-note {
+  margin-block-start: var(--om-semantic-space-md);
 }

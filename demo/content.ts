@@ -1,4 +1,5 @@
 import { packageVersion } from './package-links';
+import { galleryDescription, galleryTitle } from './motion-gallery/catalog';
 import {
   extendedComponents,
   extendedComponentIds,
@@ -35,6 +36,12 @@ export const pages = [
     title: 'Tokens',
     group: 'Foundations',
     description: 'Browse the design tokens and their CSS variables.',
+  },
+  {
+    id: 'radius',
+    title: 'Corner styles',
+    group: 'Foundations',
+    description: 'Compare the default and soft corners on the same controls.',
   },
   {
     id: 'button',
@@ -78,6 +85,12 @@ export const pages = [
     return { id, title, group, description };
   }),
   {
+    id: 'patterns',
+    title: 'Patterns',
+    group: 'Patterns',
+    description: 'See how components work together in practical examples.',
+  },
+  {
     id: 'interaction-pattern',
     title: 'Interaction monitor',
     group: 'Patterns',
@@ -89,6 +102,18 @@ export const pages = [
     title: 'Timeline filters',
     group: 'Patterns',
     description: 'Filter captured events by type and by the selected element.',
+  },
+  {
+    id: 'mobile-interactions',
+    title: 'Mobile interactions',
+    group: 'Patterns',
+    description: 'Try the Mobile workspace examples and read the component guides.',
+  },
+  {
+    id: 'motion-gallery',
+    title: galleryTitle,
+    group: 'Patterns',
+    description: galleryDescription,
   },
 ] as const;
 export type PageId = (typeof pages)[number]['id'];
@@ -146,14 +171,15 @@ export const details: Record<
     usage:
       'Keep labels visible. Explain constraints before submission and connect error messages to their input.',
     accessibility:
-      'Pair htmlFor and id. Use aria-invalid for errors and aria-describedby for hints. A placeholder is not a replacement for a label.',
+      'Pair htmlFor and id. Use aria-invalid for errors and aria-describedby for hints. A placeholder is not a replacement for a label. Keep leadingIcon decorative. Pass null to remove a dynamic icon while keeping the input focused.',
     props: [
       ['type', 'Native HTML input type', 'text'],
       ['disabled / readOnly', 'boolean', 'false'],
       ['aria-invalid', 'boolean', 'None'],
+      ['leadingIcon', 'ReactNode', 'None'],
       ['ref', 'HTMLInputElement', 'None'],
     ],
-    code: `<label htmlFor="project">Project name</label>\n<Input id="project" placeholder="Your next idea"\n  aria-describedby="project-hint" />\n<p id="project-hint">Use a short, memorable name.</p>`,
+    code: `<label htmlFor="project">Project name</label>\n<Input id="project" placeholder="Your next idea"\n  aria-describedby="project-hint"\n  leadingIcon={\n    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">\n      <path d="M3 6h6l2 2h10v11H3z" />\n    </svg>\n  } />\n<p id="project-hint">Use a short, memorable name.</p>`,
   },
   card: {
     usage:
@@ -183,7 +209,7 @@ export const details: Record<
   },
   tabs: {
     usage:
-      'Switch between related views, not different destinations. Use links for site navigation. Keep tab names short and distinct.',
+      'Use tabs for related views and links for site navigation. Keep tab names short and distinct. Set indicatorMotion="slide" on TabsList to opt into the moving indicator.',
     accessibility:
       'Label TabsList. Arrow keys move between enabled tabs; Home and End jump to the edges. Radix manages selection, focus, and panel relationships.',
     props: [
@@ -191,8 +217,9 @@ export const details: Record<
       ['onValueChange', '(value: string) => void', 'None'],
       ['orientation', 'horizontal | vertical', 'horizontal'],
       ['activationMode', 'automatic | manual', 'automatic'],
+      ['indicatorMotion (TabsList)', "'slide'", 'None'],
     ],
-    code: `<Tabs defaultValue="activity">\n  <TabsList aria-label="Project views">\n    <TabsTrigger value="activity">Activity</TabsTrigger>\n    <TabsTrigger value="settings">Settings</TabsTrigger>\n  </TabsList>\n  <TabsContent value="activity">No new events.</TabsContent>\n  <TabsContent value="settings">Project settings.</TabsContent>\n</Tabs>`,
+    code: `<Tabs defaultValue="activity">\n  <TabsList aria-label="Project views" indicatorMotion="slide">\n    <TabsTrigger value="activity">Activity</TabsTrigger>\n    <TabsTrigger value="settings">Settings</TabsTrigger>\n  </TabsList>\n  <TabsContent value="activity">No new events.</TabsContent>\n  <TabsContent value="settings">Project settings.</TabsContent>\n</Tabs>`,
   },
   dialog: {
     usage:

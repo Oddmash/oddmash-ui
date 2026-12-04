@@ -1,3 +1,4 @@
+@use 'motion-preference' as motion;
 :is(
   .om-textarea,
   .om-select,
@@ -19,10 +20,10 @@
 :is(.om-textarea, .om-select) {
   width: 100%;
   min-width: 0;
-  min-height: var(--om-semantic-control-height);
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
   border: var(--om-semantic-border-width) solid var(--om-semantic-color-border);
-  border-radius: var(--om-semantic-radius-sm);
+  border-radius: var(--om-radius-control, var(--om-semantic-radius-sm));
   background: var(--om-semantic-color-bg);
 
   &:invalid:user-invalid,
@@ -69,7 +70,7 @@ select.om-select {
   color: var(--om-semantic-color-text);
   font: var(--om-semantic-font-size) / var(--om-semantic-font-line) var(--om-semantic-font-family);
 
-  legend {
+  > legend {
     padding: 0;
     margin-block-end: var(--om-semantic-space-sm);
     font-weight: var(--om-semantic-font-weight);
@@ -78,7 +79,7 @@ select.om-select {
   &-parts {
     display: grid;
     gap: var(--om-semantic-space-sm);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--om-semantic-dimension-rem-4) + var(--om-semantic-space-lg))), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--om-semantic-dimension-rem-4)), 1fr));
   }
 
   &-parts label {
@@ -90,7 +91,9 @@ select.om-select {
     overflow-wrap: anywhere;
   }
 
-  &-clear { justify-self: end; }
+  &-parts select { font-variant-numeric: tabular-nums; }
+
+  &-clear { margin-inline-start: auto; }
 }
 
 .om-progress {
@@ -186,7 +189,13 @@ select.om-select {
     border-radius: 50%;
     background: var(--om-semantic-color-muted);
     justify-self: start;
-    transition: transform var(--om-semantic-duration-ms-160) var(--om-semantic-motion-ease), background-color var(--om-semantic-duration-ms-160) ease-out;
+  }
+
+  @include motion.enabled {
+    &::before {
+      transition: transform var(--om-semantic-motion-press-duration) var(--om-semantic-motion-press-ease),
+        background-color var(--om-semantic-duration-ms-160) ease-out;
+    }
   }
 
   &:checked {
@@ -270,7 +279,9 @@ select.om-select {
   border: var(--om-semantic-dimension-px-2) solid var(--om-semantic-color-border-subtle);
   border-block-start-color: var(--om-semantic-color-text);
   border-radius: 50%;
-  animation: om-spinner-turn var(--om-semantic-duration-ms-750) linear infinite;
+  @include motion.enabled {
+    animation: om-spinner-turn var(--om-semantic-duration-ms-750) linear infinite;
+  }
 }
 
 .om-spinner-label {
@@ -282,6 +293,8 @@ select.om-select {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.om-spinner[data-om-spinner-paused]:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation-play-state: paused; }
 
 @keyframes om-spinner-turn {
   to {
@@ -316,7 +329,7 @@ select.om-select {
 
 @media (prefers-reduced-motion: no-preference) {
   @supports selector(::details-content) and (transition-behavior: allow-discrete) {
-    .om-accordion::details-content {
+    .om-accordion:where(:not([data-om-motion='none'], [data-om-motion='none'] *))::details-content {
       display: grid;
       grid-template-rows: minmax(0, 0fr);
       overflow: clip;
@@ -325,7 +338,7 @@ select.om-select {
         content-visibility var(--om-semantic-motion-duration) allow-discrete;
     }
 
-    .om-accordion[open]::details-content {
+    .om-accordion[open]:where(:not([data-om-motion='none'], [data-om-motion='none'] *))::details-content {
       grid-template-rows: minmax(0, 1fr);
     }
   }
@@ -378,8 +391,8 @@ select.om-select {
 .om-pagination > :is(a, button, span) {
   display: inline-grid;
   place-items: center;
-  min-width: var(--om-semantic-control-height);
-  min-height: var(--om-semantic-control-height);
+  min-width: var(--om-profile-control-height, var(--om-semantic-control-height));
+  min-height: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding-inline: var(--om-semantic-space-sm);
   border: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
   border-radius: var(--om-semantic-radius-sm);
@@ -440,6 +453,8 @@ select.om-select {
 
 .om-select-dropdown {
   position: relative;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   min-inline-size: 0;
 
   > [role='listbox'] {
@@ -455,7 +470,7 @@ select.om-select {
     overscroll-behavior: contain;
     list-style: none;
     border: var(--om-semantic-border-width) solid var(--om-semantic-color-border);
-    border-radius: var(--om-semantic-radius-md);
+    border-radius: var(--om-radius-menu, var(--om-semantic-radius-md));
     background: var(--om-semantic-color-surface);
     box-shadow: var(--om-semantic-shadow);
     color: var(--om-semantic-color-text);
@@ -552,6 +567,7 @@ select.om-select {
   gap: var(--om-semantic-space-sm);
   text-align: start;
   overflow-wrap: anywhere;
+  max-inline-size: 100%;
   cursor: pointer;
 
   &:disabled,
@@ -569,6 +585,31 @@ select.om-select {
     border-block-end: var(--om-semantic-border-width) solid currentColor;
     transform: rotate(45deg);
   }
+}
+
+.om-select-dropdown-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+.om-select-dropdown-label > * {
+  grid-area: 1 / 1;
+}
+
+.om-select-dropdown-measure {
+  visibility: hidden;
+  overflow: clip;
+  white-space: nowrap;
+
+  &::before { content: attr(data-label); }
+}
+
+.om-select-dropdown-value {
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .om-toast-region {
@@ -606,7 +647,9 @@ select.om-select {
     display: block;
     overflow: visible;
     block-size: var(--om-toast-stack-height, 0);
-    transition: block-size var(--om-semantic-duration-ms-240) var(--om-semantic-easing-curve-0-22-0-8-0-3-1);
+    @include motion.enabled {
+      transition: block-size var(--om-toast-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1));
+    }
 
     > .om-toast-region {
       position: absolute;
@@ -614,7 +657,9 @@ select.om-select {
       z-index: var(--om-toast-layer, 0);
       transform: translateY(calc(-1 * var(--om-toast-offset, var(--om-semantic-dimension-px-0)))) scale(var(--om-toast-scale, 1));
       transform-origin: center bottom;
-      transition: transform var(--om-semantic-duration-ms-240) var(--om-semantic-easing-curve-0-22-0-8-0-3-1), opacity var(--om-semantic-duration-ms-180) ease-out;
+      @include motion.enabled {
+        transition: transform var(--om-toast-reflow-duration, var(--om-semantic-duration-ms-240)) var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)), opacity var(--om-semantic-duration-ms-180) ease-out;
+      }
     }
 
     > .om-toast-region[data-stack-back='true'][data-state='open'] {
@@ -707,7 +752,9 @@ select.om-select {
     background: transparent;
     color: var(--om-semantic-color-muted);
     cursor: pointer;
-    transition: background-color var(--om-semantic-duration-ms-120) ease-out, color var(--om-semantic-duration-ms-120) ease-out;
+    @include motion.enabled {
+      transition: background-color var(--om-semantic-duration-ms-120) ease-out, color var(--om-semantic-duration-ms-120) ease-out;
+    }
 
     > svg { inline-size: var(--om-semantic-dimension-px-16); block-size: var(--om-semantic-dimension-px-16); }
     &:hover { background: var(--om-semantic-color-bg); color: var(--om-semantic-color-text); }
@@ -721,10 +768,32 @@ select.om-select {
   }
 }
 
+.om-toast [data-om-toast-icon-paused],
+.om-toast-region[data-stack-hidden='true'] .om-toast [data-icon='loading'] {
+  --om-toast-icon-play-state: paused;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .om-toast[data-state='open'] [data-icon='loading'] { animation: om-spinner-turn var(--om-semantic-duration-ms-900) linear infinite; }
-  .om-toast[data-state='open'] { animation: om-toast-in var(--om-semantic-duration-ms-240) var(--om-semantic-easing-curve-0-22-0-8-0-3-1) both; }
-  .om-toast[data-state='closing'] { animation: om-toast-out var(--om-semantic-duration-ms-220) var(--om-semantic-easing-curve-0-4-0-0-2-1) both; }
+  .om-toast[data-state='open'] [data-icon='loading'] {
+    @include motion.enabled {
+      animation: om-spinner-turn var(--om-semantic-duration-ms-900) linear infinite;
+      animation-play-state: var(--om-toast-icon-play-state, running);
+    }
+  }
+  .om-toast[data-state='open'] {
+    @include motion.enabled {
+      animation: om-toast-in
+        var(--om-toast-reflow-duration, var(--om-semantic-duration-ms-240))
+        var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)) both;
+    }
+  }
+  .om-toast[data-state='closing'] {
+    @include motion.enabled {
+      animation: om-toast-out
+        var(--om-toast-exit-duration, var(--om-semantic-duration-ms-220))
+        var(--om-toast-exit-ease, var(--om-semantic-easing-curve-0-4-0-0-2-1)) both;
+    }
+  }
 
   @keyframes om-toast-in {
     from { opacity: 0; transform: translateY(var(--om-semantic-dimension-px-12)) scale(.97); }
@@ -771,15 +840,23 @@ select.om-select {
 
 @media (prefers-reduced-motion: no-preference) {
   .om-alert[role='alert'] {
-    animation: om-enter var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+    @include motion.enabled {
+      animation: om-enter var(--om-semantic-motion-duration) var(--om-semantic-motion-ease) both;
+    }
   }
 
   .om-select-dropdown > [role='listbox']:not([hidden]) {
-    animation: om-dropdown-reveal var(--om-semantic-motion-duration) var(--om-semantic-motion-ease);
+    @include motion.enabled {
+      animation: om-dropdown-reveal var(--om-semantic-motion-duration) var(--om-semantic-motion-ease);
+    }
+  }
+
+  .om-select-dropdown > [role='listbox'][data-placement='above'] {
+    --om-select-reveal-start: inset(100% 0 0 0);
   }
 
   @keyframes om-dropdown-reveal {
-    from { clip-path: inset(0 0 100% 0); }
+    from { clip-path: var(--om-select-reveal-start, inset(0 0 100% 0)); }
     to { clip-path: inset(0); }
   }
 
@@ -811,9 +888,11 @@ select.om-select {
 .om-progress { border: 0; border-radius: var(--om-semantic-radius-pill); overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.om-checkbox, .om-radio, .om-switch, .om-pagination > :is(a, button), .om-breadcrumbs button, .om-accordion > summary) {
-    transition: background-color var(--om-semantic-duration-ms-140) var(--om-semantic-motion-ease), border-color var(--om-semantic-duration-ms-140) var(--om-semantic-motion-ease), color var(--om-semantic-duration-ms-140) var(--om-semantic-motion-ease);
+    @include motion.enabled {
+      transition: background-color var(--om-semantic-duration-ms-140) var(--om-semantic-motion-ease), border-color var(--om-semantic-duration-ms-140) var(--om-semantic-motion-ease), color var(--om-semantic-duration-ms-140) var(--om-semantic-motion-ease);
+    }
   }
-  .om-skeleton { animation: om-skeleton-pulse var(--om-semantic-duration-ms-1600) ease-in-out 2 alternate; }
+  .om-skeleton:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) { animation: om-skeleton-pulse var(--om-semantic-duration-ms-1600) ease-in-out 2 alternate; }
   @keyframes om-skeleton-pulse { from { opacity: var(--om-semantic-number-opacity-0-65); } to { opacity: 1; } }
 }
 @media (prefers-reduced-motion: reduce) {

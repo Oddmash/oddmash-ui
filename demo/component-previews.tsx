@@ -47,18 +47,38 @@ import {
   Separator,
   Skeleton,
   Spinner,
+  InlineLoading,
+  SummaryList,
   Switch,
   Table,
   Textarea,
 } from '@oddmash/ui';
 import type { ExtendedComponentId } from './component-catalog';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from './locale';
 
-const pickerLabels = (t: (text: string) => string, withTime = false) => ({
+export const pickerLabels = (t: (text: string) => string, withTime = false) => ({
   year: t('Year'), month: t('Month'), day: t('Day'), hour: t('Hour'), minute: t('Minute'), second: t('Second'),
   clear: t(withTime ? 'Clear date and time' : 'Clear date'), calendar: t('Calendar'), previousMonth: t('Previous month'), nextMonth: t('Next month'), today: t('Today'),
 });
+
+const InlineLoadingPreview = ({ t }: { t: (text: string) => string }) => {
+  const [state, setState] = useState<'idle' | 'loading' | 'success'>('idle');
+  useEffect(() => {
+    if (state !== 'loading') return;
+    const timer = window.setTimeout(() => setState('success'), 800);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  return (
+    <div className="example-choice">
+      <Button size="sm" aria-disabled={state === 'loading' || undefined}
+        onClick={() => { if (state !== 'loading') setState('loading'); }}>
+        {t('Save project')}
+      </Button>
+      <InlineLoading state={state} label={t(state === 'success' ? 'Project saved' : 'Saving project')} />
+    </div>
+  );
+};
 
 const CodeBlockPreview = ({ t }: { t: (text: string) => string }) => {
   const code = 'pnpm add @oddmash/ui';
@@ -109,6 +129,11 @@ export const getComponentPreviews = (
   locale: Locale,
 ): Record<ExtendedComponentId, ReactNode> => ({
   ...getDocumentationNavigationPreviews(t),
+  'inline-loading': <InlineLoadingPreview t={t} />,
+  'summary-list': <SummaryList items={[
+    { id: 'environment', label: t('Environment'), value: t('Production') },
+    { id: 'project', label: t('Project name'), value: 'Interaction Inspector' },
+  ]} />,
   'clipboard-button': <ClipboardButtonPreview t={t} />,
   'toast-provider': <ToastProviderPreview t={t} />,
   "link-controls": (
@@ -188,10 +213,10 @@ export const getComponentPreviews = (
       />
     </div>
   ),
-  'date-select': <DateSelect label={t('Date and time')} defaultValue="2026-11-25T14:30:42" labels={{year: t('Year'), month: t('Month'), day: t('Day'), hour: t('Hour'), minute: t('Minute'), second: t('Second'), clear: t('Clear date and time')}} />,
-  'date-calendar': <DateCalendar locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-17" minDate="2026-10-15" maxDate="2026-12-20" />,
-  'date-picker': <DatePicker label={t('Date and time')} mode="date-time" locale={locale} labels={pickerLabels(t, true)} defaultValue="2026-11-25T14:30:42" />,
-  'date-range-picker': <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} locale={locale} labels={pickerLabels(t, true)} withTime defaultValue={{ start: '2026-11-01T00:00:00', end: '2026-11-25T23:59:59' }} invalidMessage={t('End date must not precede start date.')} />,
+  'date-select': <DateSelect label={t('Date and time')} minYear={2025} maxYear={2027} defaultValue="2026-11-25T14:30:42" labels={pickerLabels(t, true)} />,
+  'date-calendar': <DateCalendar locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-17" minDate="2025-10-15" maxDate="2027-12-20" />,
+  'date-picker': <DatePicker label={t('Date')} minYear={2025} maxYear={2027} locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-25" />,
+  'date-range-picker': <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} minYear={2025} maxYear={2027} locale={locale} labels={pickerLabels(t)} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} invalidMessage={t('End date must not precede start date.')} />,
   checkbox: (
     <label className="example-choice">
       <Checkbox name="events" value="keyboard" defaultChecked />{' '}
@@ -234,7 +259,7 @@ export const getComponentPreviews = (
     <LoadingPreview>
       <label>
         {t('Exporting events (65%)')}
-        <Progress value={65} max={100} />
+        <Progress value={65} max={100} data-om-progress-motion />
       </label>
     </LoadingPreview>
   ),

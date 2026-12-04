@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--om-semantic-space-sm);
-  min-block-size: var(--om-semantic-control-height);
+  min-block-size: var(--om-profile-control-height, var(--om-semantic-control-height));
   padding: var(--om-semantic-space-xs) var(--om-semantic-space-md);
   border: var(--om-semantic-border-default);
   border-radius: var(--om-semantic-radius-sm);
@@ -60,5 +60,16 @@
     border-width: calc(var(--om-semantic-border-width) + var(--om-semantic-focus-width));
     // Preserve the normal button dimensions with the thicker pressed border.
     padding: calc(var(--om-semantic-space-xs) - var(--om-semantic-focus-width)) calc(var(--om-semantic-space-md) - var(--om-semantic-focus-width));
+  }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .om-toggle-group-item:where(:not([data-om-motion='none'], [data-om-motion='none'] *)) {
+    transition:
+      background-color var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease)),
+      border-color var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease)),
+      color var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease)),
+      box-shadow var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease));
   }
 }

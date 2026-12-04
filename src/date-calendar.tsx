@@ -1,8 +1,9 @@
-import { forwardRef, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent } from 'react';
+import { forwardRef, useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent } from 'react';
 import { Button } from './button';
 import { cx } from './cx';
+import { Select } from './select';
 
-export type DateCalendarLabels = { previousMonth: string; nextMonth: string; today: string };
+export type DateCalendarLabels = { previousMonth: string; nextMonth: string; today: string; year?: string };
 export type DateCalendarProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'defaultValue' | 'onChange'> & {
   value?: string;
   defaultValue?: string;
@@ -68,6 +69,20 @@ export const DateCalendar = forwardRef<HTMLDivElement, DateCalendarProps>(({
   const selectedKey = selected ? iso(selected) : '';
   const strings = { ...defaults, ...labels };
   const monthFormatter = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', timeZone: 'UTC', calendar: 'gregory' });
+  const year = active.getUTCFullYear();
+  const firstYear = minimum.getUTCFullYear();
+  const lastYear = maximum.getUTCFullYear();
+  const { years, yearSuffix } = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC', calendar: 'gregory' });
+    const parts = formatter.formatToParts(utc(firstYear, 0, 1));
+    const yearIndex = parts.findIndex(part => part.type === 'year');
+    const suffix = parts.slice(yearIndex + 1).map(part => part.value).join('');
+    const options = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => {
+      const optionYear = firstYear + index;
+      return { value: String(optionYear), label: formatter.format(utc(optionYear, 0, 1)) };
+    });
+    return { years: options, yearSuffix: suffix };
+  }, [firstYear, lastYear, locale]);
   const weekdayFormatter = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC', calendar: 'gregory' });
   const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC', calendar: 'gregory' });
   const totalDays = addMonths(first, 1).getTime() - first.getTime();
@@ -121,7 +136,19 @@ export const DateCalendar = forwardRef<HTMLDivElement, DateCalendarProps>(({
   return <div {...props} ref={ref} className={cx('om-date-calendar', className)}>
     <div className="om-date-calendar-header">
       <Button size="sm" variant="ghost" aria-label={strings.previousMonth} disabled={disabled || first.getTime() <= monthStart(minimum).getTime()} onClick={() => move(addMonths(active, -1))}><span aria-hidden="true">‹</span></Button>
-      <span id={monthId} aria-live="polite">{monthFormatter.format(first)}</span>
+      <div className="om-date-calendar-period">
+        <span id={monthId} className="om-date-calendar-announcement" aria-live="polite">{monthFormatter.format(first)}</span>
+        {monthFormatter.formatToParts(first).map((part, index, parts) => {
+          if (part.type === 'year' && years.length > 1) {
+            return <Select key={index} className="om-date-calendar-year" aria-label={strings.year ?? 'Year'} aria-describedby={monthId}
+              options={years} value={String(year)} disabled={disabled}
+              onValueChange={next => move(addMonths(active, (Number(next) - year) * 12))} />;
+          }
+          const followsYear = years.length > 1 && part.type === 'literal' && parts[index - 1]?.type === 'year';
+          const text = followsYear && part.value.startsWith(yearSuffix) ? part.value.slice(yearSuffix.length) : part.value;
+          return <span key={index} aria-hidden="true">{text}</span>;
+        })}
+      </div>
       <Button size="sm" variant="ghost" aria-label={strings.nextMonth} disabled={disabled || first.getTime() >= monthStart(maximum).getTime()} onClick={() => move(addMonths(active, 1))}><span aria-hidden="true">›</span></Button>
     </div>
     <table ref={grid} role="grid" aria-labelledby={monthId} className="om-date-calendar-grid">
@@ -132,12 +159,21 @@ export const DateCalendar = forwardRef<HTMLDivElement, DateCalendarProps>(({
         const date = utc(first.getUTCFullYear(), first.getUTCMonth(), day);
         const key = iso(date);
         const current = today !== null && key === iso(today);
+        const parts = dateFormatter.formatToParts(date);
+        const dayLabel = parts.find(part => part.type === 'day')?.value ?? String(day);
+        // Keep the visible day a distinct token for voice control in locales with attached date units.
+        const dateLabel = parts.map((part, index) => {
+          if (part.type !== 'day') return part.value;
+          const before = /[\p{L}\p{N}\p{M}]$/u.test(parts[index - 1]?.value ?? '') ? ' ' : '';
+          const after = /^[\p{L}\p{N}\p{M}]/u.test(parts[index + 1]?.value ?? '') ? ' ' : '';
+          return before + part.value + after;
+        }).join('');
         return <td key={column} aria-selected={key === selectedKey}>
-          <button type="button" className="om-date-calendar-day" aria-label={dateFormatter.format(date)} aria-current={current ? 'date' : undefined} data-selected={key === selectedKey || undefined} tabIndex={key === iso(active) ? 0 : -1} disabled={disabled || !isSelectable(date)} onClick={() => select(date)} onKeyDown={onGridKey}>{day}</button>
+          <button type="button" className="om-date-calendar-day" aria-label={dateLabel} aria-current={current ? 'date' : undefined} data-selected={key === selectedKey || undefined} tabIndex={key === iso(active) ? 0 : -1} disabled={disabled || !isSelectable(date)} onClick={() => select(date)} onKeyDown={onGridKey}>{dayLabel}</button>
         </td>;
       })}</tr>)}</tbody>
     </table>
-    <Button size="sm" variant="ghost" disabled={disabled || !today || !isSelectable(today)} onClick={() => { if (today) select(today); }}>{strings.today}</Button>
+    <Button className="om-date-calendar-today" size="sm" variant="ghost" disabled={disabled || !today || !isSelectable(today)} onClick={() => { if (today) select(today); }}>{strings.today}</Button>
   </div>;
 });
 DateCalendar.displayName = 'DateCalendar';

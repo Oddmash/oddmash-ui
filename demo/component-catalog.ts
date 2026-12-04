@@ -4,6 +4,29 @@ import { notificationComponents } from './notification-catalog';
 export const extendedComponents = {
   ...documentationNavigationComponents,
   ...notificationComponents,
+  'summary-list': {
+    title: 'Summary List',
+    group: 'Data display',
+    description: 'Review labeled values with optional row actions.',
+    usage: 'Use a summary list for settings, record details, or a review step. Give each item a stable ID and supply an action link or button when editing is available.',
+    accessibility: 'Terms and values use native description-list semantics. Give repeated actions a distinct accessible name.',
+    props: [['items', 'readonly SummaryListItem[]', 'Required']],
+    exports: 'SummaryList',
+    code: `<SummaryList items={[
+  { id: 'environment', label: 'Environment', value: 'Production' },
+  { id: 'project', label: 'Project name', value: 'Interaction Inspector' },
+]} />`,
+  },
+  'inline-loading': {
+    title: 'Inline Loading',
+    group: 'Feedback',
+    description: 'Show the status of an operation beside its trigger.',
+    usage: 'Keep the status mounted while idle. Supply a short label for loading, success, and error as the operation changes state.',
+    accessibility: 'The live region announces text politely. Decorative indicators stay hidden from assistive technology.',
+    props: [['state', 'idle | loading | success | error', 'loading'], ['label', 'string', 'Required']],
+    exports: 'InlineLoading',
+    code: '<InlineLoading state="loading" label="Saving project" />',
+  },
   "link-controls": {
     "title": "Link Controls",
     "group": "Documentation",
@@ -214,19 +237,19 @@ export const extendedComponents = {
   },
   'date-calendar': {
     title: 'Date Calendar', group: 'Forms', description: 'Choose a day in a monthly calendar.',
-    usage: 'Use a local YYYY-MM-DD value. Exact minDate and maxDate bounds intersect the optional year bounds and include both endpoints.',
+    usage: 'Choose the year in the calendar heading to jump directly to it. The selected date changes when you choose a day. Exact minDate and maxDate bounds intersect the optional year bounds and include both endpoints.',
     accessibility: 'Arrow keys move by day or week. Home and End move within a week, Page Up and Down change month, and Enter selects.',
     props: [['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['minYear / maxYear', 'number', '1900 / 2100'], ['minDate / maxDate', 'YYYY-MM-DD', 'Year bounds'], ['locale', 'string', 'en'], ['labels', 'Partial<DateCalendarLabels>', 'English'], ['disabled', 'boolean', 'false']],
     exports: 'DateCalendar',
-    code: '<DateCalendar defaultValue="2026-11-17" minDate="2026-10-15" maxDate="2026-12-20" />',
+    code: '<DateCalendar defaultValue="2026-11-17" minDate="2025-10-15" maxDate="2027-12-20" />',
   },
   'date-picker': {
-    title: 'Date Picker', group: 'Forms', description: 'Select a date, month, or precise date and time.',
+    title: 'Date Picker', group: 'Forms', description: 'Pick a single date with an optional calendar.',
     usage: 'Use date for YYYY-MM-DD, year-month for YYYY-MM, or date-time for YYYY-MM-DDTHH:mm:ss. The calendar is optional.',
     accessibility: 'Native selects and a calendar disclosure provide keyboard and touch selection. Escape closes the calendar and restores focus.',
     props: [['label', 'ReactNode', 'Required'], ['mode', 'date | year-month | date-time', 'date'], ['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['labels', 'Partial<DatePickerLabels>', 'English'], ['locale', 'string', 'en'], ['showCalendar', 'boolean', 'true'], ['minYear / maxYear', 'number', '1900 / 2100'], ['required / disabled', 'boolean', 'false'], ['name', 'string', 'None']],
     exports: 'DatePicker',
-    code: '<DatePicker label="Date and time" mode="date-time" defaultValue="2026-11-25T14:30:42" />',
+    code: '<DatePicker label="Date" defaultValue="2026-11-25" />',
   },
   'date-range-picker': {
     title: 'Date Range Picker', group: 'Forms', description: 'Choose independent start and end dates.',
@@ -234,14 +257,14 @@ export const extendedComponents = {
     accessibility: 'Each bound has a named group. An invalid range has visible feedback and blocks native form submission.',
     props: [['label / startLabel / endLabel', 'ReactNode', 'Required / Start date / End date'], ['value / defaultValue', 'DateRange', '{ start: "", end: "" }'], ['onValueChange', '(value: DateRange) => void', 'None'], ['withTime', 'boolean', 'false'], ['labels', 'Partial<DatePickerLabels>', 'English'], ['locale', 'string', 'en'], ['startName / endName', 'string', 'None'], ['required / disabled', 'boolean', 'false'], ['invalidMessage', 'string', 'English'], ['minYear / maxYear', 'number', '1900 / 2100'], ['showCalendar', 'boolean', 'true']],
     exports: 'DateRangePicker',
-    code: '<DateRangePicker label="Date range" withTime defaultValue={{ start: "2026-11-01T00:00:00", end: "2026-11-25T23:59:59" }} />',
+    code: '<DateRangePicker label="Date range" defaultValue={{ start: "2026-11-01", end: "2026-11-25" }} />',
   },
   select: {
     title: 'Select',
     group: 'Forms',
     description: 'Choose from a compact list of options.',
     usage:
-      'Use Select for a styled single choice. Use the HTML select element for native validation, optgroups, or multiple selection.',
+      'Select reserves width for the widest option or placeholder. Set a CSS width when the layout needs a fixed size. Use native select for optgroups, multiple selection, or native validation.',
     accessibility:
       'Provide a visible label. Use arrow keys to move, type to search by label, Enter to select, and Escape to dismiss.',
     props: [
@@ -292,7 +315,7 @@ export const extendedComponents = {
     title: 'Switch',
     group: 'Forms',
     description: 'Toggle a setting on or off.',
-    usage: 'Use a switch for settings that take effect immediately.',
+    usage: 'Use a switch for settings that take effect immediately. Set data-om-motion="fold" on the switch or an ancestor for the optional Fold thumb and press feedback.',
     accessibility:
       'Keep the accessible name stable as the value changes. Space toggles the native control.',
     props: [['checked', 'boolean', 'None']],
@@ -408,7 +431,7 @@ export const SaveNotice = () => (
       'Use an accessible name. Show the percentage in visible text when progress is determinate.',
     props: [['value', 'number', 'None']],
     exports: 'Progress',
-    code: '<label>Exporting events (65%)\n  <Progress value={65} max={100} />\n</label>',
+    code: '<label>Exporting events (65%)\n  <Progress value={65} max={100} data-om-progress-motion />\n</label>',
   },
   spinner: {
     title: 'Spinner',

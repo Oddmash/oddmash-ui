@@ -1,0 +1,7 @@
+{
+  "columnMinimum": "14rem",
+  "toastHeightLimit": "20rem",
+  "indicatorLayer": 1,
+  "previewMinimum": "10rem",
+  "mobileColumnMinimum": "16rem"
+}

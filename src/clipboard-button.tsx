@@ -121,7 +121,21 @@ export const ClipboardButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, Cli
           aria-label={props['aria-label'] ?? labels[state]}
           data-copy-state={state}
         >
-          {typeof children === 'function' ? children(state) : children ?? labels[state]}
+          {typeof children === 'function' ? children(state) : children ?? (
+            <>
+              <svg className="om-clipboard-fold-mark" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                {state === 'copied'
+                  ? <path d="m3 8 3 3 7-7" />
+                  : <path d="M4 10H2.5V3H10V4.5M6 6h7.5v7.5H6z" />}
+              </svg>
+              <span className="om-clipboard-fold-label">
+                <span>{labels[state]}</span>
+                {(['idle', 'pending', 'copied'] as const).map(phase => (
+                  <span key={phase} className="om-clipboard-fold-measure" data-label={labels[phase]} aria-hidden="true" />
+                ))}
+              </span>
+            </>
+          )}
         </Button>
         {announce && (
           <span className="om-clipboard-announcement" role="status" aria-atomic="true">

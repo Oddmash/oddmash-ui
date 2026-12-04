@@ -2,42 +2,48 @@ import { test, expect } from '@playwright/test';
 import { chooseDocsTheme } from './docs-test-helpers';
 import AxeBuilder from '@axe-core/playwright';
 import { pages } from '../../demo/content';
+import { tokens } from '../../src/generated/tokens';
 import { packageVersion, packageMinorVersion } from '../../demo/package-links';
 import { tabToAllControls } from './keyboard';
 
+const pagesPerAccessibilityTest = 12;
+
 for (const theme of ['light', 'dark']) {
-  test(`${theme}: document pages, examples, contrast and mobile layout`, async ({
-    page,
-    browserName,
-  }) => {
-    test.setTimeout(75_000);
-    await page.goto('/');
-    await expect(page.locator('.version-label')).toHaveText(`v${packageMinorVersion}`);
-    await chooseDocsTheme(page, theme === 'dark' ? 'Dark' : 'Light');
-    await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
-    for (const { id } of pages) {
-      await page.goto(`/#/${id}`);
-      await expect(page.locator('#page-title')).toBeVisible();
-      expect(
-        (
-          await new AxeBuilder({ page })
-            .setLegacyMode(browserName === 'firefox')
-            .analyze()
-        ).violations,
-        `${theme}/${id}`,
-      ).toEqual([]);
-      await page.setViewportSize({ width: 320, height: 780 });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        `${id} overflows`,
-      ).toBe(true);
-      await page.setViewportSize({ width: 1280, height: 800 });
-    }
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
-  });
+  for (let start = 0; start < pages.length; start += pagesPerAccessibilityTest) {
+    const batch = pages.slice(start, start + pagesPerAccessibilityTest);
+    test(`${theme}: document pages, examples, contrast and mobile layout (${batch[0].id})`, async ({
+      page,
+      browserName,
+    }) => {
+      test.setTimeout(75_000);
+      await page.goto(`/#/${batch[0].id}`);
+      await expect(page.locator('.version-label')).toHaveText(`v${packageMinorVersion}`);
+      await chooseDocsTheme(page, theme === 'dark' ? 'Dark' : 'Light');
+      await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
+      for (const { id } of batch) {
+        await page.goto(`/#/${id}`);
+        await expect(page.locator('#page-title')).toBeVisible();
+        expect(
+          (
+            await new AxeBuilder({ page })
+              .setLegacyMode(browserName === 'firefox')
+              .analyze()
+          ).violations,
+          `${theme}/${id}`,
+        ).toEqual([]);
+        await page.setViewportSize({ width: 320, height: 780 });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          `${id} overflows`,
+        ).toBe(true);
+        await page.setViewportSize({ width: 1280, height: 800 });
+      }
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-om-theme', theme);
+    });
+  }
   test(`${theme}: modal focus, contrast and return`, async ({
     page,
     browserName,
@@ -129,8 +135,9 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   const copy = page.locator('.playground .om-clipboard-button');
   await expect(copy).toHaveAccessibleName('Copy code');
   const copySize = await copy.boundingBox();
-  expect(copySize?.width).toBeGreaterThanOrEqual(44);
-  expect(copySize?.height).toBeGreaterThanOrEqual(44);
+  // Native viewport gutters can introduce subpixel rounding in Firefox.
+  expect(copySize?.width).toBeGreaterThanOrEqual(44 - 0.001);
+  expect(copySize?.height).toBeGreaterThanOrEqual(44 - 0.001);
   await copy.press('Enter');
   await expect(copy).toBeFocused();
   await expect(page.locator('.playground [role="status"]')).toHaveText(
@@ -139,6 +146,7 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   expect(await page.locator('html').getAttribute('data-copied')).toContain(
     'variant="secondary"',
   );
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await navigation.getByRole('link', { name: 'Tabs', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity' }).focus();
   await page.keyboard.press('ArrowRight');
@@ -148,6 +156,7 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   );
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Activity' })).toBeFocused();
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await navigation.getByRole('link', { name: 'Tokens', exact: true }).click();
   const tokenTable = page.getByRole('table');
   await expect(
@@ -173,9 +182,14 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
       .evaluate((swatch) => getComputedStyle(swatch).backgroundColor),
   );
   await page.getByRole('textbox', { name: 'Filter tokens' }).fill('motion');
-  await expect(page.locator('tbody tr')).toHaveCount(2);
+  const motionTokens = Object.entries(tokens).filter(([name]) => name.startsWith('motion.'));
+  const motionRows = tokenTable.getByRole('rowgroup').last().getByRole('row');
+  await expect(motionRows).toHaveCount(motionTokens.length);
+  for (const [, token] of motionTokens) {
+    await expect(tokenTable.getByText(token.slice(4, -1), { exact: true })).toBeVisible();
+  }
   await page.reload();
-  await expect(page.locator('#page-title')).toHaveText('Tokens');
+  await expect(page.locator('#page-title')).toHaveText('Design tokens');
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(navigation).toBeHidden();
   await searchTrigger.click();
@@ -275,6 +289,7 @@ test('installation links distinguish the published package from source', async (
   await expect(
     content.getByRole('link', { name: 'npm', exact: true }),
   ).toHaveAttribute('href', 'https://www.npmjs.com/package/@oddmash/ui');
+  await content.getByText('More setup options', { exact: true }).click();
   await expect(
     content.getByRole('link', { name: 'GitHub repository' }),
   ).toHaveAttribute('href', 'https://github.com/Oddmash/oddmash-ui');
@@ -457,7 +472,7 @@ test('language switch translates docs and persists across reloads', async ({
   await expect(language).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('wide layouts center docs within the space beyond the sidebar', async ({
+test('wide layouts center both the gallery and the article without a permanent sidebar', async ({
   page,
 }) => {
   for (const width of [1440, 1920, 2560]) {
@@ -465,13 +480,12 @@ test('wide layouts center docs within the space beyond the sidebar', async ({
     for (const path of ['overview', 'button']) {
       await page.goto(`/#/${path}`);
       await expect(page.locator('#page-title')).toBeVisible();
-      const sidebar = await page.locator('#docs-sidebar').boundingBox();
-      const breadcrumb = await page.locator('.breadcrumb').boundingBox();
-      expect(sidebar).not.toBeNull();
+      await expect(page.locator('#docs-sidebar')).toBeHidden();
+      const breadcrumb = await page.locator(path === 'overview' ? '.gallery-heading' : '.breadcrumb').boundingBox();
       expect(breadcrumb).not.toBeNull();
-      const laneStart = sidebar!.x + sidebar!.width;
-      const leftSpace = breadcrumb!.x - laneStart;
-      const rightSpace = width - breadcrumb!.x - breadcrumb!.width;
+      const leftSpace = breadcrumb!.x;
+      const layoutRight = await page.locator('body').evaluate(element => element.getBoundingClientRect().right);
+      const rightSpace = layoutRight - breadcrumb!.x - breadcrumb!.width;
       expect(Math.abs(leftSpace - rightSpace)).toBeLessThanOrEqual(1);
     }
   }
@@ -482,25 +496,13 @@ test('route navigation is static while components keep their motion', async ({ p
   await page.goto('/#/button');
   const content = page.locator('.route-content');
   await expect(content).toHaveCSS('animation-name', 'none');
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await page.locator('#docs-sidebar').getByRole('link', { name: 'Select', exact: true }).click();
   await expect(page).toHaveURL(/#\/select$/);
   await expect(content).toHaveCSS('animation-name', 'none');
   const select = page.getByRole('combobox', { name: 'Environment' });
   await select.press('Enter');
   await expect(page.getByRole('listbox')).toHaveCSS('animation-name', 'om-dropdown-reveal');
-});
-
-test('overview links lead to the actual pattern and component previews', async ({ page }) => {
-  await page.goto('/#/overview');
-  const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Oddmash UI');
-  for (const id of ['interaction-pattern', 'timeline-filters', 'select', 'colors']) {
-    await expect(main.locator(`a[href="#/${id}"]`)).toBeVisible();
-  }
-  await expect(main.locator('.preview')).toHaveCount(0);
-  await main.getByRole('link', { name: /Getting started/ }).click();
-  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Installation');
-  await expect(main.getByRole('heading', { level: 2 }).first()).toHaveText('Install from npm');
 });
 
 test('form focus uses a single outline and preserves the invalid border', async ({ page }) => {
@@ -549,25 +551,6 @@ test('accordion expands and collapses with native disclosure motion', async ({ p
   await expect.poll(() => accordion.evaluate((element) =>
     getComputedStyle(element, '::details-content').transitionDuration,
   )).toBe('0s');
-});
-
-test('overview exposes a working demo and primary documentation links', async ({ page }, testInfo) => {
-  await page.goto('/#/overview');
-  await expect(page.getByRole('heading', { name: 'Oddmash UI', exact: true })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath('landing-light.png'), fullPage: true, animations: 'disabled' });
-  const lab = page.locator('.overview .interaction-lab');
-  await lab.getByLabel('Project name', { exact: true }).fill('Demo project');
-  await lab.getByRole('button', { name: 'Save project' }).click();
-  await expect(lab.getByRole('status')).toHaveText('Saved Demo project');
-  await chooseDocsTheme(page, 'Dark');
-  await page.screenshot({ path: testInfo.outputPath('landing-dark.png'), fullPage: true, animations: 'disabled' });
-  await page.setViewportSize({ width: 320, height: 780 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath('landing-mobile.png'), fullPage: true, animations: 'disabled' });
-  await page.getByRole('link', { name: 'Browse components', exact: true }).click();
-  await expect(page.locator('#page-title')).toHaveText('Button');
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.screenshot({ path: testInfo.outputPath('component-docs.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('toast stack expands on hover and focus, then dismisses without losing keyboard position', async ({ page }) => {

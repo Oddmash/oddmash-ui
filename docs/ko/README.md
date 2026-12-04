@@ -6,7 +6,7 @@ Oddmash UI는 Oddmash 제품이 함께 사용하는 인터페이스 기반입니
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/playground-dark.png">
-  <img alt="제품 패턴과 컴포넌트 목록이 보이는 Oddmash UI 문서" src="../assets/playground.png">
+  <img alt="컴포넌트 갤러리가 보이는 Oddmash UI 문서" src="../assets/playground.png">
 </picture>
 
 ## 무엇을 제공하나요?
@@ -14,9 +14,11 @@ Oddmash UI는 Oddmash 제품이 함께 사용하는 인터페이스 기반입니
 - 폼, 상태 표시, 탐색, 오버레이, 데이터 표시에 쓰는 접근 가능한 React 컴포넌트
 - 색상, 타이포그래피, 간격, 모서리, 그림자, 테두리, 모션을 정의하는 JSON 디자인 토큰
 - 앱 전체 또는 일부 영역에 적용할 수 있는 라이트·다크 테마
-- 실시간 예제, API 안내, 접근성 설명, 토큰 탐색기를 갖춘 문서 사이트
+- 카드에서 직접 조작할 수 있는 컴포넌트 갤러리, API 안내, 접근성 설명, 토큰 탐색기를 갖춘 문서 사이트
 - 컴포넌트를 조합한 개발자 도구 UI에서 포커스, 키 입력, 클릭을 직접 확인할 수 있는 Interaction Lab
 - 링크 카드, 코드 예제, 사이트 탐색, 렌더링된 Markdown, 플랫폼·아이콘 링크, 복사 피드백, 알림 관리, 언어 선택, 스크롤 방향 헤더, 그룹 검색 구성 요소 및 정적 HTML 클래스 계약
+- 동일한 UI 패키지 소스에 포함된 실험적 모바일 인터랙션: Bottom Sheet, Adaptive Dialog, Swipe Action, Pull to Refresh, Action Sheet, Bottom Navigation
+- [네이티브 프론트엔드 기반](../native-frontends.ko.md)에서 SwiftUI, Jetpack Compose, Flutter용 공통 토큰과 실행 예제를 제공합니다.
 
 ## 누구를 위한 시스템인가요?
 
@@ -32,6 +34,6 @@ Interaction Inspector처럼 명확한 조작과 안정적인 동작이 필요하
 
 ## 현재 범위
 
-Oddmash UI는 1.0 이전 단계에서 개발 중입니다. npm 0.11.0에는 접근성을 지원하는 React Tooltip과 정적 HTML에서 사용할 수 있는 프레임워크 독립 DOM 컨트롤러가 추가되었습니다. 기존 컴포넌트와 호환되며 React 18.3.1 및 React 19를 계속 지원합니다.
+Oddmash UI는 1.0 이전 단계에서 개발 중입니다. 0.12.0부터 Input의 시작 부분에 장식용 아이콘을 선택적으로 넣을 수 있습니다. 기본 입력 및 폼 동작을 유지하며 React 18.3.1과 React 19를 계속 지원합니다.
 
 [Docs](https://oddmash.github.io/oddmash-ui/) · [npm](https://www.npmjs.com/package/@oddmash/ui) · [GitHub](https://github.com/Oddmash/oddmash-ui) · [기여 안내](../../CONTRIBUTING.md) · [MIT 라이선스](../../LICENSE)

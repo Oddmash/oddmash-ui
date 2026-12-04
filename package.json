@@ -1,9 +1,18 @@
 {
   "name": "@oddmash/ui",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Small, themeable React foundations for Oddmash tools.",
   "homepage": "https://oddmash.github.io/oddmash-ui/",
-  "keywords": ["react", "component-library", "design-system", "design-tokens", "accessibility", "scss", "dark-mode", "ui-components"],
+  "keywords": [
+    "react",
+    "component-library",
+    "design-system",
+    "design-tokens",
+    "accessibility",
+    "scss",
+    "dark-mode",
+    "ui-components"
+  ],
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "license": "MIT",
@@ -109,6 +118,10 @@
       "types": "./dist/table.d.ts",
       "import": "./dist/table.js"
     },
+    "./summary-list": {
+      "types": "./dist/summary-list.d.ts",
+      "import": "./dist/summary-list.js"
+    },
     "./field": {
       "types": "./dist/field.d.ts",
       "import": "./dist/field.js"
@@ -128,6 +141,10 @@
     "./spinner": {
       "types": "./dist/spinner.d.ts",
       "import": "./dist/spinner.js"
+    },
+    "./inline-loading": {
+      "types": "./dist/inline-loading.d.ts",
+      "import": "./dist/inline-loading.js"
     },
     "./breadcrumbs": {
       "types": "./dist/breadcrumbs.d.ts",
@@ -208,6 +225,30 @@
     "./toast-provider": {
       "types": "./dist/toast-provider.d.ts",
       "import": "./dist/toast-provider.js"
+    },
+    "./bottom-sheet": {
+      "types": "./dist/bottom-sheet.d.ts",
+      "import": "./dist/bottom-sheet.js"
+    },
+    "./adaptive-dialog": {
+      "types": "./dist/adaptive-dialog.d.ts",
+      "import": "./dist/adaptive-dialog.js"
+    },
+    "./swipe-action": {
+      "types": "./dist/swipe-action.d.ts",
+      "import": "./dist/swipe-action.js"
+    },
+    "./pull-to-refresh": {
+      "types": "./dist/pull-to-refresh.d.ts",
+      "import": "./dist/pull-to-refresh.js"
+    },
+    "./action-sheet": {
+      "types": "./dist/action-sheet.d.ts",
+      "import": "./dist/action-sheet.js"
+    },
+    "./bottom-navigation": {
+      "types": "./dist/bottom-navigation.d.ts",
+      "import": "./dist/bottom-navigation.js"
     }
   },
   "engines": {
@@ -221,7 +262,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "demo": "vite --config demo/vite.config.ts",
-    "build:demo": "vite build --config demo/vite.config.ts",
+    "build:demo": "vite build --config demo/vite.config.ts && node scripts/build-mobile-docs.mjs",
     "check": "pnpm run tokens:check && pnpm run build && pnpm run typecheck && pnpm run lint && pnpm test && pnpm run test:bundle && pnpm run build:demo",
     "test:browser": "playwright test",
     "test:a11y": "playwright test --grep \"accessibility|contrast\"",

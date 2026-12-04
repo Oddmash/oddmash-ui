@@ -35,7 +35,10 @@ export const PreviewFrame = ({ children, view, onViewChange }: {
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          requestAnimationFrame(() => expand.current?.focus({ preventScroll: true }));
+          requestAnimationFrame(() => {
+            const { activeElement, body } = host.ownerDocument;
+            if (activeElement === body) expand.current?.focus({ preventScroll: true });
+          });
         }}
         onInteractOutside={(event) => {
           const target = event.target;
