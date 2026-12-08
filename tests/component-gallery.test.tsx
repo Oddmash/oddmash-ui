@@ -82,3 +82,24 @@ it('recovers from malformed per-card preferences', () => {
   const { getByRole } = renderGallery();
   expect(getByRole('button', { name: 'Pause Button preview' })).toBeEnabled();
 });
+
+it('keeps focus on the live entry when hiding and restoring the document', () => {
+  const { container, getByRole } = renderGallery();
+  const stage = container.querySelector('[data-preview="button"]')!;
+  const replay = () => stage.querySelector('.gallery-replay-frame');
+  const tryButton = getByRole('button', { name: 'Try it — Button' });
+  act(() => tryButton.focus());
+  expect(tryButton).toHaveFocus();
+
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  fireEvent(document, new Event('visibilitychange'));
+  expect(replay()).not.toBeInTheDocument();
+  expect(tryButton).toHaveFocus();
+
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  fireEvent(document, new Event('visibilitychange'));
+  expect(tryButton).toHaveFocus();
+  fireEvent.click(tryButton);
+  expect(stage.querySelector('[data-gallery-stage]')).toHaveFocus();
+  expect(getByRole('button', { name: 'Create project' })).toHaveAttribute('aria-busy', 'false');
+});

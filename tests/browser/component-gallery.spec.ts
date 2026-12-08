@@ -282,7 +282,20 @@ test('hover leaves playback running and each card can freeze and resume its own 
   const create = preview.getByRole('button', { name: 'Create project' });
   const status = preview.getByRole('status');
   await expect(status).toBeEmpty();
-  await preview.getByRole('button', { name: 'Try it — Button' }).click();
+  const tryButton = preview.getByRole('button', { name: 'Try it — Button' });
+  await tryButton.focus();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(frame).toHaveCount(0);
+  await expect(tryButton).toBeFocused();
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, 'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(tryButton).toBeFocused();
+  await tryButton.press('Enter');
   await expect(preview).toHaveAttribute('data-mode', 'interactive');
   await expect(create).toHaveAttribute('aria-busy', 'false');
   await expect(status).toBeEmpty();
