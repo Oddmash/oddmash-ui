@@ -14,6 +14,17 @@ export const matchesDirectoryQuery = (query: string, terms: readonly string[], l
   return normalize(query).trim().split(/\s+/).every((word) => index.includes(word));
 };
 
+export const revealDirectoryLink = (panel: HTMLElement, link: HTMLAnchorElement) => {
+  const viewport = panel.getBoundingClientRect();
+  const item = link.getBoundingClientRect();
+  const stickyHeader = panel.querySelector('.docs-directory-header')?.getBoundingClientRect();
+  const scrollportTop = viewport.top + panel.clientTop;
+  const top = Math.max(scrollportTop, stickyHeader?.bottom ?? scrollportTop);
+  const bottom = scrollportTop + panel.clientHeight;
+  if (item.bottom >= bottom) panel.scrollTop += Math.ceil(item.bottom - bottom) + 1;
+  else if (item.top <= top) panel.scrollTop -= Math.ceil(top - item.top) + 1;
+};
+
 export const DocsDirectoryContent = ({
   page,
   onClose,

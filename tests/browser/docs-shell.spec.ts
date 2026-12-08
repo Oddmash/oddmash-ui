@@ -116,6 +116,23 @@ test('the documentation directory remains scrollable in a short viewport', async
   })).toBeLessThanOrEqual(1);
 });
 
+test('previous directory links stay below the sticky filter during keyboard traversal', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 560 });
+  await page.goto('/#/timeline-filters');
+  await page.getByRole('button', { name: 'Toggle navigation' }).press('Enter');
+  const directory = page.locator('#docs-sidebar');
+  await expect(directory.getByRole('link', { name: 'Timeline filters' })).toBeFocused();
+
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press('Shift+Tab');
+    const focused = directory.locator('a:focus');
+    await expect(focused).toHaveCount(1);
+    const header = await directory.locator('.docs-directory-header').boundingBox();
+    const link = await focused.boundingBox();
+    expect(link!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
+  }
+});
+
 test('named package icon links use shared motion controls and fit compact translated headers', async ({ page }) => {
   await page.goto('/');
   const github = page.locator('.site-header').getByRole('link', { name: 'GitHub' });

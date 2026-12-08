@@ -27,7 +27,7 @@ import { readThemePreference, readSystemTheme, themeOptions, type ThemePreferenc
 import { ComponentGallery, componentSearchKeywords, type GalleryFilters } from './component-gallery';
 import { getMobileGalleryHref, getMobileGalleryTitle, mobileGalleryItems } from './gallery-mobile-examples';
 import docsShellTokens from './docs-shell-tokens.json';
-import { DocsDirectoryContent } from './docs-directory';
+import { DocsDirectoryContent, revealDirectoryLink } from './docs-directory';
 
 const readPage = (hash = location.hash): PageId => {
   const candidate = hash.slice(2);
@@ -162,14 +162,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     const active = container?.querySelector<HTMLElement>('a[aria-current="page"]');
     if (!menu || !container || !active || !container.clientHeight) return;
     active.focus({ preventScroll: true });
-    const viewport = container.getBoundingClientRect();
-    const item = active.getBoundingClientRect();
-    const stickyHeader = container.querySelector('.docs-directory-header')?.getBoundingClientRect();
-    const scrollportTop = viewport.top + container.clientTop;
-    const top = Math.max(scrollportTop, stickyHeader?.bottom ?? scrollportTop);
-    const bottom = scrollportTop + container.clientHeight;
-    if (item.bottom >= bottom) container.scrollTop += Math.ceil(item.bottom - bottom) + 1;
-    else if (item.top <= top) container.scrollTop -= Math.ceil(top - item.top) + 1;
   }, [page, menu, locale]);
   useEffect(() => {
     const navigate = (event: HashChangeEvent) => {
@@ -431,6 +423,9 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
           id="docs-sidebar"
           className="sidebar docs-directory-popover"
           hidden={!menu}
+          onFocus={(event) => {
+            if (event.target instanceof HTMLAnchorElement) revealDirectoryLink(event.currentTarget, event.target);
+          }}
         >
           {menu && <DocsDirectoryContent
             page={page}
