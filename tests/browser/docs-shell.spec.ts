@@ -62,6 +62,77 @@ test('global search opens a modal from shortcut or trigger, navigates and opens 
   await expect(trigger).toBeFocused();
 });
 
+test('the narrow directory filters localized pages and restores focus on dismissal', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 520 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?lang=ko#/button');
+
+  const toggle = page.locator('button[aria-controls="docs-sidebar"]');
+  const directory = page.locator('#docs-sidebar');
+  const filter = directory.getByRole('searchbox', { name: '문서 목록에서 찾기' });
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(directory.getByRole('heading', { name: '문서 목차', level: 2 })).toBeVisible();
+  await expect(directory.locator('[aria-current="page"]')).toBeFocused();
+  await expect(toggle.locator('svg path').first()).toHaveCSS('transition-duration', '0s');
+
+  await filter.fill('없음12345');
+  await expect(directory.getByRole('status')).toHaveText('검색 결과가 없습니다.');
+  await filter.press('Escape');
+  await expect(directory).toBeHidden();
+  await expect(toggle).toBeFocused();
+
+  await toggle.press('Enter');
+  await expect(filter).toHaveValue('');
+  await directory.getByRole('button', { name: '문서 탐색 닫기' }).press('Enter');
+  await expect(toggle).toBeFocused();
+
+  await toggle.press('Enter');
+  await filter.fill('타임라인 필터');
+  const result = directory.getByRole('link', { name: '타임라인 필터', exact: true });
+  await expect(result).toBeVisible();
+  const box = await directory.boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(521);
+  await result.press('Enter');
+  await expect(directory).toBeHidden();
+  await expect(page.locator('#page-title')).toBeFocused();
+  await expect(page).toHaveURL(/#\/timeline-filters$/);
+});
+
+test('the documentation directory remains scrollable in a short viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 340 });
+  await page.goto('/#/timeline-filters');
+  await page.getByRole('button', { name: 'Toggle navigation' }).press('Enter');
+  const directory = page.locator('#docs-sidebar');
+  const active = directory.getByRole('link', { name: 'Timeline filters', exact: true });
+  await expect(active).toBeFocused();
+  await expect(active).toBeInViewport({ ratio: 1 });
+  expect(await directory.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+  await expect.poll(() => page.locator('.docs-app').evaluate(element => {
+    const measured = Number.parseFloat(getComputedStyle(element).getPropertyValue('--docs-sticky-inset'));
+    return Math.abs(measured - element.querySelector('.docs-top')!.getBoundingClientRect().height);
+  })).toBeLessThanOrEqual(1);
+});
+
+test('previous directory links stay below the sticky filter during keyboard traversal', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 560 });
+  await page.goto('/#/timeline-filters');
+  await page.getByRole('button', { name: 'Toggle navigation' }).press('Enter');
+  const directory = page.locator('#docs-sidebar');
+  await expect(directory.getByRole('link', { name: 'Timeline filters' })).toBeFocused();
+
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press('Shift+Tab');
+    const focused = directory.locator('a:focus');
+    await expect(focused).toHaveCount(1);
+    const header = await directory.locator('.docs-directory-header').boundingBox();
+    const link = await focused.boundingBox();
+    expect(link!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
+  }
+});
+
 test('named package icon links use shared motion controls and fit compact translated headers', async ({ page }) => {
   await page.goto('/');
   const github = page.locator('.site-header').getByRole('link', { name: 'GitHub' });

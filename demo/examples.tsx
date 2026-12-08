@@ -14,6 +14,7 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
+  Table,
   Dialog,
   DialogTrigger,
   DialogContent,
@@ -22,10 +23,18 @@ import {
   DialogClose,
   type ButtonProps,
 } from '@oddmash/ui';
-import { details, type ComponentId } from './content';
+import { details, getGuideExampleImports, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
 import type { ExtendedComponentId } from './component-catalog';
 import { PreviewFrame } from './preview-frame';
+import './component-guide.scss';
+
+const guideSections = [
+  ['playground-heading', 'Playground'],
+  ['usage-heading', 'Usage'],
+  ['accessibility-heading', 'Accessibility'],
+  ['api-heading', 'API reference'],
+] as const;
 
 const projectIcon = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
@@ -238,15 +247,10 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
   const info = details[id];
   const buttonCode = `<Button variant="${variant}" size="${size}"${disabled ? ' disabled' : ''}>\n  Create project\n</Button>`;
   const code = info.code || buttonCode;
-  const exports =
-    info.exports ??
-    (id === 'tabs'
-      ? 'Tabs, TabsList, TabsTrigger, TabsContent'
-      : id === 'dialog'
-        ? 'Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose, Button, Input'
-        : id === 'card'
-          ? 'Card, Badge'
-          : id[0].toUpperCase() + id.slice(1));
+  const exports = getGuideExampleImports(id);
+  const sections = id === 'tooltip'
+    ? [...guideSections, ['static-tooltip-heading', staticTooltipHeading] as const]
+    : guideSections;
   const reactImport = info.reactImports
     ? `import { ${info.reactImports.join(', ')} } from 'react';\n`
     : '';
@@ -254,12 +258,7 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
     <>
       <nav className="docs-section-links" aria-label={t('Component guide sections')}>
         <span aria-hidden="true">{t('On this page')}</span>
-        {[
-          ['playground-heading', 'Playground'],
-          ['usage-heading', 'Usage'],
-          ['accessibility-heading', 'Accessibility'],
-          ['api-heading', 'API reference'],
-        ].map(([target, label]) => (
+        {sections.map(([target, label]) => (
           <Button key={target} variant="secondary" size="sm" onClick={() => {
             const heading = document.getElementById(target);
             heading?.focus({ preventScroll: true });
@@ -330,39 +329,39 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
           )}
         </PreviewFrame>
       </section>
-      <section className="doc-section" id="usage">
+      <section className="doc-section" id="usage" aria-labelledby="usage-heading">
         <h2 id="usage-heading" tabIndex={-1}>{t('Usage')}</h2>
         <p className="body-copy">{t(info.usage)}</p>
       </section>
-      <section className="doc-section" id="accessibility">
+      <section className="doc-section" id="accessibility" aria-labelledby="accessibility-heading">
         <h2 id="accessibility-heading" tabIndex={-1}>{t('Accessibility')}</h2>
         <p className="body-copy">{t(info.accessibility)}</p>
       </section>
-      <section className="doc-section" id="api">
+      <section className="doc-section" id="api" aria-labelledby="api-heading">
         <h2 id="api-heading" tabIndex={-1}>{t('API reference')}</h2>
         {id === 'dialog' && <p className="body-copy">
           {t('Dialog controls state. Put native attributes, className, style, and refs on DialogContent or the other rendered parts.')}
         </p>}
         <div
-          className="table-scroll"
+          className="table-scroll component-guide-api"
           tabIndex={0}
           role="region"
           aria-label={t('API reference table')}
         >
-          <table>
+          <Table aria-labelledby="api-heading">
             <thead>
               <tr>
-                <th>{t('Prop')}</th>
-                <th>{t('Type')}</th>
-                <th>{t('Default')}</th>
+                <th scope="col">{t('Prop')}</th>
+                <th scope="col">{t('Type')}</th>
+                <th scope="col">{t('Default')}</th>
               </tr>
             </thead>
             <tbody>
               {info.props.map(([name, type, value]) => (
                 <tr key={name}>
-                  <td>
+                  <th scope="row">
                     <code>{name}</code>
-                  </td>
+                  </th>
                   <td>{type}</td>
                   <td>
                     <code>{value}</code>
@@ -370,13 +369,16 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         </div>
-        {id !== 'dialog' && <p className="body-copy docs-api-note">
-          {t('Native attributes, className, style, and refs pass through to the underlying element.')}
-        </p>}
       </section>
-      {id === "tooltip" && <section className="doc-section" id="static-tooltip"><h2>{t(staticTooltipHeading)}</h2><p className="body-copy">{t(staticTooltipUsage)}</p><Code>{staticTooltipCode}</Code></section>}
+      {id === 'tooltip' && (
+        <section className="doc-section" id="static-tooltip" aria-labelledby="static-tooltip-heading">
+          <h2 id="static-tooltip-heading" tabIndex={-1}>{t(staticTooltipHeading)}</h2>
+          <p className="body-copy">{t(staticTooltipUsage)}</p>
+          <Code label="Example.html">{staticTooltipCode}</Code>
+        </section>
+      )}
     </>
   );
 };

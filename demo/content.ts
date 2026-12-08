@@ -149,6 +149,7 @@ export const details: Record<
 > = {
   ...extendedComponents,
   tooltip: {
+    exports: 'Tooltip, Button',
     usage: 'Keep essential information in the page and use a tooltip for a short supplementary description.',
     accessibility: 'Show on hover and keyboard focus; Escape dismisses it without changing focus.',
     props: [['content', 'ReactNode', 'Required'], ['children', 'ReactElement', 'Required']],
@@ -182,6 +183,7 @@ export const details: Record<
     code: `<label htmlFor="project">Project name</label>\n<Input id="project" placeholder="Your next idea"\n  aria-describedby="project-hint"\n  leadingIcon={\n    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">\n      <path d="M3 6h6l2 2h10v11H3z" />\n    </svg>\n  } />\n<p id="project-hint">Use a short, memorable name.</p>`,
   },
   card: {
+    exports: 'Card, Badge',
     usage:
       'Group related content with a subtle boundary. Cards are div elements: add your own heading hierarchy and explicit actions.',
     accessibility:
@@ -208,6 +210,7 @@ export const details: Record<
     code: `<Badge>Draft</Badge>\n<Badge tone="accent">Active</Badge>\n<Badge tone="active">Running</Badge>\n<Badge>Waiting</Badge>\n<Badge tone="success">Succeeded</Badge>\n<Badge tone="danger">Failed</Badge>\n<Badge tone="warning">Attention required</Badge>\n<Badge>Unknown</Badge>\n<Badge>v${packageVersion}</Badge>`,
   },
   tabs: {
+    exports: 'Tabs, TabsList, TabsTrigger, TabsContent',
     usage:
       'Use tabs for related views and links for site navigation. Keep tab names short and distinct. Set indicatorMotion="slide" on TabsList to opt into the moving indicator.',
     accessibility:
@@ -222,6 +225,7 @@ export const details: Record<
     code: `<Tabs defaultValue="activity">\n  <TabsList aria-label="Project views" indicatorMotion="slide">\n    <TabsTrigger value="activity">Activity</TabsTrigger>\n    <TabsTrigger value="settings">Settings</TabsTrigger>\n  </TabsList>\n  <TabsContent value="activity">No new events.</TabsContent>\n  <TabsContent value="settings">Project settings.</TabsContent>\n</Tabs>`,
   },
   dialog: {
+    exports: 'Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose, Button, Input',
     usage:
       'Use a dialog for a focused task that needs the current page as context. Keep the title specific and provide a clear way to leave.',
     accessibility:
@@ -235,3 +239,6 @@ export const details: Record<
     code: `<Dialog>\n  <DialogTrigger asChild><Button>Edit project</Button></DialogTrigger>\n  <DialogContent>\n    <DialogTitle>Project settings</DialogTitle>\n    <DialogDescription>Give your project a name.</DialogDescription>\n    <label htmlFor="name">Name</label>\n    <Input id="name" defaultValue="Interaction Inspector" />\n    <DialogClose asChild><Button>Done</Button></DialogClose>\n  </DialogContent>\n</Dialog>`,
   },
 };
+
+export const getGuideExampleImports = (id: ComponentId) =>
+  details[id].exports ?? id[0].toUpperCase() + id.slice(1);
