@@ -2,17 +2,12 @@ import { useState, type MouseEvent } from 'react';
 import { IconButton, Input } from '@oddmash/ui';
 import { pages, type PageId } from './content';
 import { useLocale } from './locale';
+import { documentationAliases, matchesDocumentationQuery } from './docs-search';
 
 const groups = [...new Set(pages.map(({ group }) => group))].map((group) => ({
   group,
   entries: pages.filter((page) => page.group === group),
 }));
-
-export const matchesDirectoryQuery = (query: string, terms: readonly string[], locale: string) => {
-  const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase(locale);
-  const index = normalize(terms.join(' '));
-  return normalize(query).trim().split(/\s+/).every((word) => index.includes(word));
-};
 
 export const revealDirectoryLink = (panel: HTMLElement, link: HTMLAnchorElement) => {
   const viewport = panel.getBoundingClientRect();
@@ -39,7 +34,11 @@ export const DocsDirectoryContent = ({
   const filtered = groups.map(({ group, entries }) => ({
     group,
     entries: entries.filter(({ id, title, description }) =>
-      matchesDirectoryQuery(query, [id, id.replaceAll('-', ' '), title, t(title), t(group), t(description)], locale),
+      matchesDocumentationQuery(
+        query,
+        [id, title, t(title), group, t(group), description, t(description), ...documentationAliases(id, t)],
+        locale,
+      ),
     ),
   })).filter(({ entries }) => entries.length > 0);
 
