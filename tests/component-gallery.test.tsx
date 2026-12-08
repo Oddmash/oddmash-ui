@@ -1,0 +1,84 @@
+import { act, fireEvent, render } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { ComponentGallery } from '../demo/component-gallery';
+import previewTokens from '../demo/preview-tokens.json';
+
+afterEach(() => {
+  sessionStorage.clear();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+const renderGallery = (reducedMotion = false) => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({
+    matches: reducedMotion,
+    addEventListener() {},
+    removeEventListener() {},
+  })));
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(private callback: IntersectionObserverCallback) {}
+    observe(target: Element) {
+      this.callback([{ target, isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+    }
+    disconnect() {}
+  });
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  return render(<ComponentGallery filters={{ query: '', category: 'forms' }} onFilters={() => {}} />);
+};
+
+it('keeps hover passive and freezes just the chosen frame until resumed', () => {
+  vi.useFakeTimers();
+  const { container, getByRole } = renderGallery();
+  const buttonStage = container.querySelector('[data-preview="button"]')!;
+  const inputStage = container.querySelector('[data-preview="input"]')!;
+  const step = (stage: Element) => stage.querySelector('.gallery-replay-frame')?.getAttribute('data-step');
+
+  expect(step(buttonStage)).toBe('0');
+  fireEvent.pointerEnter(buttonStage);
+  act(() => vi.advanceTimersByTime(previewTokens.galleryStepDurations[0]));
+  expect(step(buttonStage)).toBe('1');
+
+  fireEvent.click(getByRole('button', { name: 'Pause Button preview' }));
+  act(() => vi.advanceTimersByTime(previewTokens.galleryStepDurations[1]));
+  expect(step(buttonStage)).toBe('1');
+  expect(step(inputStage)).toBe('2');
+
+  fireEvent.click(getByRole('button', { name: 'Resume Button preview' }));
+  expect(step(buttonStage)).toBe('1');
+  act(() => vi.advanceTimersByTime(previewTokens.galleryStepDurations[1]));
+  expect(step(buttonStage)).toBe('2');
+});
+
+it('does not start previews when reduced motion is enabled', () => {
+  const { container, getByRole } = renderGallery(true);
+  expect(getByRole('button', { name: 'Button preview paused by reduced motion' })).toBeDisabled();
+  expect(container.querySelector('[data-preview="button"] .gallery-replay-frame')).not.toBeInTheDocument();
+});
+
+it('reveals the working example without activating the simulated control', () => {
+  const { getByRole, container } = renderGallery();
+  const stage = container.querySelector('[data-preview="button"]')!;
+  fireEvent.click(getByRole('button', { name: 'Try it — Button' }));
+  expect(stage).toHaveAttribute('data-mode', 'interactive');
+  expect(stage.querySelector('[data-gallery-stage]')).toHaveFocus();
+  expect(getByRole('button', { name: 'Create project' })).toHaveAttribute('aria-busy', 'false');
+});
+
+it('keeps a legacy session pause until the selected card is resumed', () => {
+  sessionStorage.setItem('om-docs-previews-paused', 'true');
+  const { container, getByRole } = renderGallery();
+  const button = container.querySelector('[data-preview="button"]');
+  const input = container.querySelector('[data-preview="input"]');
+  expect(button).toHaveAttribute('data-mode', 'paused');
+  expect(input).toHaveAttribute('data-mode', 'paused');
+  fireEvent.click(getByRole('button', { name: 'Resume Button preview' }));
+  expect(button).toHaveAttribute('data-mode', 'loop');
+  expect(input).toHaveAttribute('data-mode', 'paused');
+});
+
+it('recovers from malformed per-card preferences', () => {
+  sessionStorage.setItem('om-docs-paused-gallery-previews', 'not json');
+  const { getByRole } = renderGallery();
+  expect(getByRole('button', { name: 'Pause Button preview' })).toBeEnabled();
+});

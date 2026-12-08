@@ -150,9 +150,31 @@
   pointer-events: none;
 }
 
-.gallery-sample[data-replaying]:not(:focus-within) {
+.gallery-sample[data-replaying] {
   .gallery-playback { visibility: visible; }
-  .gallery-sample-content { opacity: 0; }
+  .gallery-sample-content { opacity: 0; pointer-events: none; }
+}
+
+.gallery-sample > .gallery-live-toggle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: start;
+  padding: var(--om-semantic-space-xs);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+
+  span {
+    padding: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
+    border: var(--om-semantic-border-width) solid var(--docs-stroke);
+    border-radius: var(--om-semantic-radius-sm);
+    background: var(--docs-panel);
+    font-size: var(--om-semantic-font-small);
+  }
+
+  &:hover span { border-color: var(--om-semantic-color-muted); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -213,12 +235,19 @@
   text-underline-offset: var(--gallery-link-underline-offset);
 }
 
-.gallery-motion-icon, .gallery-tools > .gallery-compact-filter { display: none; }
+.gallery-sample > .gallery-motion-toggle {
+  position: absolute;
+  inset-block-start: var(--om-semantic-space-xs);
+  inset-inline-end: var(--om-semantic-space-xs);
+  z-index: var(--om-semantic-number-layer-2);
+}
+
+.gallery-tools > .gallery-compact-filter { display: none; }
 
 @media (max-width: $compact) {
   .docs-section-nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 0;
     font-size: var(--om-semantic-font-small);
     text-align: center;
@@ -227,14 +256,11 @@
   .docs-section-nav a { padding-inline: 0; }
   .gallery-tools {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--om-semantic-space-sm);
     min-inline-size: 0;
   }
 
-  .gallery-motion-toggle { min-inline-size: var(--om-semantic-control-height); }
-  .gallery-motion-label { display: none; }
-  .gallery-motion-icon { display: inline; }
   .gallery-filters { display: none; }
   .gallery-tools > .gallery-compact-filter {
     display: block;

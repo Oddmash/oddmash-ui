@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { Button, Input, Select } from '@oddmash/ui';
+import { Button, IconButton, Input, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
-import { GalleryPlayback, hasStaticReplay } from './gallery-playback';
+import { GalleryPlayback, hasStaticReplay, useGalleryReplayStep } from './gallery-playback';
 import { GalleryLiveExample } from './gallery-live-examples';
 import {
   GalleryMobileExample,
@@ -80,44 +80,87 @@ const makeReplayInert = (element: HTMLDivElement | null) => {
   if (element) element.inert = true;
 };
 
+const pauseStorageKey = 'om-docs-paused-gallery-previews';
+
+const readPausedPreviews = (): ReadonlySet<string> => {
+  try {
+    const stored = sessionStorage.getItem(pauseStorageKey);
+    if (stored === null && sessionStorage.getItem('om-docs-previews-paused') === 'true') {
+      return new Set([
+        ...components.filter(({ id }) => !dateGuideIds.has(id)).map(({ id }) => id),
+        ...mobileGalleryItems.map(({ id }) => id),
+      ]);
+    }
+    const saved: unknown = JSON.parse(stored ?? '[]');
+    if (Array.isArray(saved)) return new Set(saved.filter((value): value is string => typeof value === 'string'));
+  } catch {}
+  return new Set();
+};
+
 const GalleryStage = ({
   id,
+  label,
   paused,
+  reduced,
+  onToggle,
   inView,
   documentVisible,
-  touched,
+  interacting,
   caption,
   children,
 }: {
   id: ComponentProps<typeof GalleryPlayback>['id'];
+  label: string;
   paused: boolean;
+  reduced: boolean;
+  onToggle: () => void;
   inView: boolean;
   documentVisible: boolean;
-  touched: boolean;
+  interacting: boolean;
   caption: ReactNode;
   children: ReactNode;
 }) => {
-  const [hovered, setHovered] = useState(false);
+  const { t } = useLocale();
   const [focused, setFocused] = useState(false);
-  const mode = hovered || focused || touched ? 'interactive' : paused ? 'paused' : 'loop';
-  const playing = mode === 'loop' && inView && documentVisible;
-  const showingReplay = playing || (mode === 'paused' && inView && documentVisible && hasStaticReplay(id));
+  const liveStage = useRef<HTMLDivElement>(null);
+  const mode = focused || interacting ? 'interactive' : paused || reduced ? 'paused' : 'loop';
+  const showingReplay = mode !== 'interactive' && inView && documentVisible && (!reduced || hasStaticReplay(id));
+  const running = mode === 'loop' && showingReplay;
+  const step = useGalleryReplayStep(running);
+  const motionLabel = t(reduced ? '{component} preview paused by reduced motion' : paused ? 'Resume {component} preview' : 'Pause {component} preview')
+    .replace('{component}', label);
+
   return (
-    <li
-      data-gallery-shape={galleryShapes[id]}
-      onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true); }}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-      }}
-    >
+    <li data-gallery-shape={galleryShapes[id]}>
       <div className="gallery-sample" data-preview={id} data-mode={mode} data-in-view={inView || undefined}
         data-replaying={showingReplay || undefined} data-om-motion={foldSamples.has(id) ? 'fold' : undefined}>
-        <div className="gallery-sample-content" data-gallery-stage>{children}</div>
+        <IconButton className="gallery-motion-toggle" variant="secondary" size="sm"
+          aria-label={motionLabel} title={motionLabel} disabled={reduced} onClick={onToggle}>
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+            {paused || reduced ? <path d="M5 3v10l8-5z" /> : <path d="M4 3h3v10H4zm5 0h3v10H9z" />}
+          </svg>
+        </IconButton>
+        <div
+          className="gallery-sample-content"
+          data-gallery-stage
+          ref={liveStage}
+          tabIndex={-1}
+          onFocus={() => setFocused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+          }}
+        >{children}</div>
         <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
-          {showingReplay && <GalleryPlayback id={id} running={playing} />}
+          {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
         </div>
+        {showingReplay && <Button
+          className="gallery-live-toggle"
+          variant="ghost"
+          aria-label={`${t('Try it')} — ${label}`}
+          onClick={() => liveStage.current?.focus({ preventScroll: true })}
+        >
+          <span>{t('Try it')}</span>
+        </Button>}
       </div>
       {caption}
     </li>
@@ -127,43 +170,50 @@ const GalleryStage = ({
 export const ComponentGallery = ({
   filters,
   onFilters,
-  paused,
-  onPause,
 }: {
   filters: GalleryFilters;
   onFilters: (filters: GalleryFilters) => void;
-  paused: boolean;
-  onPause: () => void;
 }) => {
   const { t, locale } = useLocale();
   const query = normalize(filters.query);
   const previews = useMemo(() => getComponentPreviews(t, locale), [t, locale]);
   const grid = useRef<HTMLUListElement>(null);
-  const [touchTarget, setTouchTarget] = useState('');
+  const [pausedPreviews, setPausedPreviews] = useState(readPausedPreviews);
+  const [interactionTarget, setInteractionTarget] = useState('');
   const [inView, setInView] = useState<ReadonlySet<string>>(() => new Set());
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => reducedMotion().matches);
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
-  const motionLabel = t(prefersReducedMotion ? 'Previews paused' : paused ? 'Resume previews' : 'Pause previews');
+
+  const togglePreview = (id: string) => {
+    const next = new Set(pausedPreviews);
+    if (!next.delete(id)) next.add(id);
+    setPausedPreviews(next);
+    try {
+      sessionStorage.setItem(pauseStorageKey, JSON.stringify([...next]));
+    } catch {}
+  };
 
   useEffect(() => {
     const media = reducedMotion();
     const synchronizeMotion = () => setPrefersReducedMotion(media.matches);
     const synchronizeVisibility = () => {
       setDocumentVisible(!document.hidden);
-      if (document.hidden) setTouchTarget('');
+      if (document.hidden) setInteractionTarget('');
     };
-    const rememberTouch = (event: PointerEvent) => {
-      if (event.pointerType !== 'touch') return;
-      const stage = (event.target as Element).closest<HTMLElement>('[data-preview]');
-      setTouchTarget(stage?.dataset.preview ?? '');
+    const rememberInteraction = (event: Event) => {
+      const target = event.target;
+      const stage = target instanceof Element ? target.closest('[data-gallery-stage]') : null;
+      setInteractionTarget(stage?.closest<HTMLElement>('[data-preview]')?.dataset.preview ?? '');
     };
     media.addEventListener('change', synchronizeMotion);
     document.addEventListener('visibilitychange', synchronizeVisibility);
-    document.addEventListener('pointerdown', rememberTouch, true);
+    document.addEventListener('pointerdown', rememberInteraction, true);
+    document.addEventListener('focusin', rememberInteraction, true);
     return () => {
       media.removeEventListener('change', synchronizeMotion);
       document.removeEventListener('visibilitychange', synchronizeVisibility);
-      document.removeEventListener('pointerdown', rememberTouch, true);
+      document.removeEventListener('pointerdown', rememberInteraction, true);
+      document.removeEventListener('focusin', rememberInteraction, true);
     };
   }, []);
 
@@ -212,7 +262,7 @@ export const ComponentGallery = ({
     <>
       <header className="gallery-heading">
         <h1 id="page-title" tabIndex={-1}>{t('Components')}</h1>
-        <p>{t('Watch components change state, then try them in the cards. Open a component guide for its props and usage.')}</p>
+        <p>{t('Pause or resume each preview in its top-right corner. Try the controls in each card, or open its guide for props and usage.')}</p>
       </header>
       <div className="gallery-tools">
         <Input
@@ -222,10 +272,6 @@ export const ComponentGallery = ({
           value={filters.query}
           onChange={(event) => onFilters({ ...filters, query: event.target.value })}
         />
-        <Button className="gallery-motion-toggle" variant="secondary" onClick={onPause} disabled={prefersReducedMotion} aria-label={motionLabel} title={motionLabel}>
-          <span className="gallery-motion-icon" aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
-          <span className="gallery-motion-label">{motionLabel}</span>
-        </Button>
         <div className="gallery-compact-filter">
           <Select
             aria-label={t('Component categories')}
@@ -258,10 +304,13 @@ export const ComponentGallery = ({
             <GalleryStage
               key={item.id}
               id={item.id}
+              label={item.label}
               inView={inView.has(item.id)}
               documentVisible={documentVisible}
-              touched={touchTarget === item.id}
-              paused={paused || prefersReducedMotion || !documentVisible}
+              interacting={interactionTarget === item.id}
+              reduced={prefersReducedMotion}
+              paused={pausedPreviews.has(item.id)}
+              onToggle={() => togglePreview(item.id)}
               caption={
                 <div className="gallery-caption">
                   <h2>
