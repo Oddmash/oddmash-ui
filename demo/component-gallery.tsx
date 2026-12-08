@@ -156,7 +156,7 @@ const GalleryStage = ({
         {showingReplay && <Button
           className="gallery-live-toggle"
           variant="ghost"
-          aria-label={t('Try the {component} example').replace('{component}', label)}
+          aria-label={`${t('Try it')} — ${label}`}
           onClick={() => liveStage.current?.focus({ preventScroll: true })}
         >
           <span>{t('Try it')}</span>

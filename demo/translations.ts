@@ -41,7 +41,6 @@ export const translations: Record<string, Translation> = {
   'Documentation sections': ['문서 섹션', 'ドキュメントのセクション', '文档分区'],
   'Design tokens': ['디자인 토큰', 'デザイントークン', '设计令牌'],
   'Pause or resume each preview in its top-right corner. Try the controls in each card, or open its guide for props and usage.': ['미리보기 오른쪽 위에서 각각 멈추거나 다시 재생할 수 있어요. 카드에서 직접 조작하고, 자세한 사용법은 가이드에서 확인하세요.', '各プレビューの右上で一時停止や再生ができます。カードで直接操作するか、ガイドで使い方を確認できます。', '在每个预览的右上角暂停或继续播放。在卡片中试用控件，或打开指南查看用法。'],
-  'Try the {component} example': ['{component} 예제 직접 조작', '{component} の例を試す', '试用{component}示例'],
   'Try it': ['직접 조작', '試す', '试用'],
   'Pause {component} preview': ['{component} 미리보기 일시정지', '{component} のプレビューを一時停止', '暂停{component}预览'],
   'Resume {component} preview': ['{component} 미리보기 재개', '{component} のプレビューを再開', '继续播放{component}预览'],

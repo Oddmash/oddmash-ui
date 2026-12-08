@@ -59,7 +59,7 @@ it('does not start previews when reduced motion is enabled', () => {
 it('reveals the working example without activating the simulated control', () => {
   const { getByRole, container } = renderGallery();
   const stage = container.querySelector('[data-preview="button"]')!;
-  fireEvent.click(getByRole('button', { name: 'Try the Button example' }));
+  fireEvent.click(getByRole('button', { name: 'Try it — Button' }));
   expect(stage).toHaveAttribute('data-mode', 'interactive');
   expect(stage.querySelector('[data-gallery-stage]')).toHaveFocus();
   expect(getByRole('button', { name: 'Create project' })).toHaveAttribute('aria-busy', 'false');

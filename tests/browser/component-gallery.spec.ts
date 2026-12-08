@@ -104,6 +104,7 @@ test('a gallery visit remembers scrolling before using browser history', async (
   await expect(page).toHaveURL(/#\/overview$/);
   await expect(page.getByRole('searchbox', { name: 'Search components' })).toBeVisible();
 
+  await page.evaluate(async () => { await document.fonts.ready; });
   const scrollY = () => page.evaluate(() => window.scrollY);
   await page.evaluate(() => new Promise<void>((resolve) => {
     window.addEventListener('scroll', () => resolve(), { once: true });
@@ -281,7 +282,7 @@ test('hover leaves playback running and each card can freeze and resume its own 
   const create = preview.getByRole('button', { name: 'Create project' });
   const status = preview.getByRole('status');
   await expect(status).toBeEmpty();
-  await preview.getByRole('button', { name: 'Try the Button example' }).click();
+  await preview.getByRole('button', { name: 'Try it — Button' }).click();
   await expect(preview).toHaveAttribute('data-mode', 'interactive');
   await expect(create).toHaveAttribute('aria-busy', 'false');
   await expect(status).toBeEmpty();
@@ -518,7 +519,8 @@ test.describe('touch gallery', () => {
     const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
     const checked = await toggle.isChecked();
 
-    await preview.getByRole('button', { name: 'Try the Switch example' }).tap();
+    await preview.scrollIntoViewIfNeeded();
+    await preview.getByRole('button', { name: 'Try it — Switch' }).tap();
     await expect(toggle).toBeChecked({ checked });
     await toggle.tap();
     await expect(toggle).toBeChecked({ checked: !checked });
