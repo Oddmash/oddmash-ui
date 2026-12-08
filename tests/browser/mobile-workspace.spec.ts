@@ -148,10 +148,10 @@ for (const [locale, names] of Object.entries(mobileControlNames)) {
     await expect(refresh.getByRole('status')).toHaveText(names.success);
 
     await page.goto(`/?lang=${locale}#/overview`);
-    const refreshPreview = page.locator('.gallery-sample[data-preview="pull-to-refresh"]');
+    const refreshPreview = page.locator('[data-preview="pull-to-refresh"] [data-gallery-stage]');
     await refreshPreview.getByRole('button').click();
     await expect(refreshPreview.getByRole('status')).toHaveText(names.success);
-    const sheetPreview = page.locator('.gallery-sample[data-preview="bottom-sheet"]');
+    const sheetPreview = page.locator('[data-preview="bottom-sheet"] [data-gallery-stage]');
     await sheetPreview.getByRole('button').click();
     await expect(page.getByRole('dialog').getByRole('button', { name: names.resize })).toBeVisible();
     await page.getByRole('dialog').getByRole('button', { name: names.close }).click();
