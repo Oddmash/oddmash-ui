@@ -84,7 +84,14 @@ const pauseStorageKey = 'om-docs-paused-gallery-previews';
 
 const readPausedPreviews = (): ReadonlySet<string> => {
   try {
-    const saved: unknown = JSON.parse(sessionStorage.getItem(pauseStorageKey) ?? '[]');
+    const stored = sessionStorage.getItem(pauseStorageKey);
+    if (stored === null && sessionStorage.getItem('om-docs-previews-paused') === 'true') {
+      return new Set([
+        ...components.filter(({ id }) => !dateGuideIds.has(id)).map(({ id }) => id),
+        ...mobileGalleryItems.map(({ id }) => id),
+      ]);
+    }
+    const saved: unknown = JSON.parse(stored ?? '[]');
     if (Array.isArray(saved)) return new Set(saved.filter((value): value is string => typeof value === 'string'));
   } catch {}
   return new Set();
@@ -115,6 +122,7 @@ const GalleryStage = ({
 }) => {
   const { t } = useLocale();
   const [focused, setFocused] = useState(false);
+  const liveStage = useRef<HTMLDivElement>(null);
   const mode = focused || interacting ? 'interactive' : paused || reduced ? 'paused' : 'loop';
   const showingReplay = mode !== 'interactive' && inView && documentVisible && (!reduced || hasStaticReplay(id));
   const running = mode === 'loop' && showingReplay;
@@ -135,6 +143,8 @@ const GalleryStage = ({
         <div
           className="gallery-sample-content"
           data-gallery-stage
+          ref={liveStage}
+          tabIndex={-1}
           onFocus={() => setFocused(true)}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
@@ -143,6 +153,14 @@ const GalleryStage = ({
         <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
           {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
         </div>
+        {showingReplay && <Button
+          className="gallery-live-toggle"
+          variant="ghost"
+          aria-label={t('Try the {component} example').replace('{component}', label)}
+          onClick={() => liveStage.current?.focus({ preventScroll: true })}
+        >
+          <span>{t('Try it')}</span>
+        </Button>}
       </div>
       {caption}
     </li>

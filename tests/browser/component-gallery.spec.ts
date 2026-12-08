@@ -281,6 +281,10 @@ test('hover leaves playback running and each card can freeze and resume its own 
   const create = preview.getByRole('button', { name: 'Create project' });
   const status = preview.getByRole('status');
   await expect(status).toBeEmpty();
+  await preview.getByRole('button', { name: 'Try the Button example' }).click();
+  await expect(preview).toHaveAttribute('data-mode', 'interactive');
+  await expect(create).toHaveAttribute('aria-busy', 'false');
+  await expect(status).toBeEmpty();
   await create.click();
   await expect(preview).toHaveAttribute('data-mode', 'interactive');
   await expect(preview.locator('.gallery-playback')).toBeEmpty();
@@ -480,6 +484,7 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
   const inbox = preview.getByRole('link', { name: 'Inbox' });
   const projects = preview.getByRole('link', { name: 'Projects' });
   await expect(inbox).toHaveAttribute('aria-current', 'page');
+  await projects.focus();
   await projects.click();
   await expect(projects).toHaveAttribute('aria-current', 'page');
   await expect(inbox).not.toHaveAttribute('aria-current', 'page');
@@ -506,13 +511,15 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
 test.describe('touch gallery', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('the first tap changes the live control without navigating', async ({ page }) => {
+  test('the first tap reveals the live control without activating it or navigating', async ({ page }) => {
     await page.goto('/#/overview');
     await page.getByRole('searchbox', { name: 'Search components' }).fill('switch');
     const preview = page.locator('.gallery-sample[data-preview="switch"]');
     const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
     const checked = await toggle.isChecked();
 
+    await preview.getByRole('button', { name: 'Try the Switch example' }).tap();
+    await expect(toggle).toBeChecked({ checked });
     await toggle.tap();
     await expect(toggle).toBeChecked({ checked: !checked });
     await expect(page).toHaveURL(/#\/overview$/);

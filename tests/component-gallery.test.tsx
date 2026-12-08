@@ -55,3 +55,30 @@ it('does not start previews when reduced motion is enabled', () => {
   expect(getByRole('button', { name: 'Button preview paused by reduced motion' })).toBeDisabled();
   expect(container.querySelector('[data-preview="button"] .gallery-replay-frame')).not.toBeInTheDocument();
 });
+
+it('reveals the working example without activating the simulated control', () => {
+  const { getByRole, container } = renderGallery();
+  const stage = container.querySelector('[data-preview="button"]')!;
+  fireEvent.click(getByRole('button', { name: 'Try the Button example' }));
+  expect(stage).toHaveAttribute('data-mode', 'interactive');
+  expect(stage.querySelector('[data-gallery-stage]')).toHaveFocus();
+  expect(getByRole('button', { name: 'Create project' })).toHaveAttribute('aria-busy', 'false');
+});
+
+it('keeps a legacy session pause until the selected card is resumed', () => {
+  sessionStorage.setItem('om-docs-previews-paused', 'true');
+  const { container, getByRole } = renderGallery();
+  const button = container.querySelector('[data-preview="button"]');
+  const input = container.querySelector('[data-preview="input"]');
+  expect(button).toHaveAttribute('data-mode', 'paused');
+  expect(input).toHaveAttribute('data-mode', 'paused');
+  fireEvent.click(getByRole('button', { name: 'Resume Button preview' }));
+  expect(button).toHaveAttribute('data-mode', 'loop');
+  expect(input).toHaveAttribute('data-mode', 'paused');
+});
+
+it('recovers from malformed per-card preferences', () => {
+  sessionStorage.setItem('om-docs-paused-gallery-previews', 'not json');
+  const { getByRole } = renderGallery();
+  expect(getByRole('button', { name: 'Pause Button preview' })).toBeEnabled();
+});
