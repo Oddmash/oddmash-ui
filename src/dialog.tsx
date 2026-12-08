@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { cx } from './cx';
+import { dialogEscapeGuards } from './dialog-escape-guards';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 
 export const Dialog = DialogPrimitive.Root;
@@ -29,6 +30,7 @@ export const DialogContent = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogCo
             target instanceof HTMLElement &&
             target.closest('[data-om-select-trigger][aria-expanded="true"]')
           ) {
+            dialogEscapeGuards.add(event);
             event.preventDefault();
           }
         }}

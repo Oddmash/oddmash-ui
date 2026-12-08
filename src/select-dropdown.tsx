@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { cx } from './cx';
+import { dialogEscapeGuards } from './dialog-escape-guards';
 
 export type SelectOption = {
   value: string;
@@ -207,11 +208,29 @@ export const Select = /* @__PURE__ */ forwardRef<
     };
 
     const handleKeys = (event: KeyboardEvent<HTMLButtonElement>) => {
-      onKeyDown?.(event);
       const { key } = event;
+      const nativeEvent = event.nativeEvent;
+      const guarded = key === 'Escape' && expanded && dialogEscapeGuards.has(nativeEvent);
+      let consumerCanceled = false;
+
+      if (guarded && onKeyDown) {
+        // Radix has already canceled Dialog dismissal in capture. Detect a separate consumer cancellation.
+        const preventDefault = nativeEvent.preventDefault;
+        nativeEvent.preventDefault = () => {
+          consumerCanceled = true;
+          preventDefault.call(nativeEvent);
+        };
+        try {
+          onKeyDown(event);
+        } finally {
+          nativeEvent.preventDefault = preventDefault;
+        }
+      } else {
+        onKeyDown?.(event);
+      }
 
       if (
-        (event.defaultPrevented && !(key === 'Escape' && expanded)) ||
+        (guarded ? consumerCanceled : event.defaultPrevented) ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||

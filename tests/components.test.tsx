@@ -135,6 +135,35 @@ it('keeps a dialog open when Escape closes a nested select', async () => {
   expect(dialogTrigger).toHaveFocus();
   expect(selectTrigger).toHaveTextContent('Option One');
 });
+it.each([false, true])('honors canceled Select Escape (in Dialog: %s)', async (inDialog) => {
+  const select = (
+    <Select
+      aria-label="Choose option"
+      options={[{ value: 'one', label: 'Option One' }]}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') event.preventDefault();
+      }}
+    />
+  );
+  render(inDialog ? (
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogTitle>Settings</DialogTitle>
+        <DialogDescription>Local preferences</DialogDescription>
+        {select}
+      </DialogContent>
+    </Dialog>
+  ) : select);
+
+  const trigger = screen.getByRole('combobox', { name: 'Choose option' });
+  await userEvent.click(trigger);
+  await userEvent.keyboard('{Escape}');
+
+  expect(screen.getByRole('listbox')).toBeInTheDocument();
+  expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  expect(trigger).toHaveFocus();
+  if (inDialog) expect(screen.getByRole('dialog')).toBeInTheDocument();
+});
 it('supports controlled dialog state and an explicit portal container', async () => {
   const portal = document.createElement('div');
   portal.dataset.omTheme = 'dark';
