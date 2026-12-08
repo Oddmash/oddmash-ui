@@ -87,16 +87,6 @@ const persistGalleryVisit = (visit: GalleryVisit) => {
   } catch {}
 };
 
-const previewsPauseKey = 'om-docs-previews-paused';
-
-const readPreviewsPaused = () => {
-  try {
-    return sessionStorage.getItem(previewsPauseKey) === 'true';
-  } catch {
-    return false;
-  }
-};
-
 const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const { locale, t } = useLocale();
   const [page, setPage] = useState<PageId>(readPage);
@@ -104,7 +94,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const [systemTheme, setSystemTheme] = useState(readSystemTheme);
   const theme = themePreference === 'system' ? systemTheme : themePreference;
   const [filters, setFilters] = useState<GalleryFilters>(() => readPersistedGalleryVisit()?.filters ?? { query: '', category: 'all' });
-  const [previewsPaused, setPreviewsPaused] = useState(readPreviewsPaused);
   const [galleryPosition, setGalleryPosition] = useState<GalleryPosition>(() => readPersistedGalleryVisit() ?? { scroll: 0, href: '' });
   const latestGalleryPosition = useRef(galleryPosition);
   const galleryVisits = useRef(new Map<string, GalleryVisit>());
@@ -119,13 +108,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const updateGalleryFilters = (nextFilters: GalleryFilters) => {
     trackGallery(nextFilters);
     setFilters(nextFilters);
-  };
-  const togglePreviews = () => {
-    const next = !previewsPaused;
-    setPreviewsPaused(next);
-    try {
-      sessionStorage.setItem(previewsPauseKey, String(next));
-    } catch {}
   };
   const [menu, setMenu] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
@@ -417,7 +399,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
           </PlatformLinks>
         </header>
         <nav className="docs-section-nav docs-frame" aria-label={t('Documentation sections')}>
-          {sections.map(({ id, label }) => (
+          {sections.filter(({ id }) => id !== 'patterns').map(({ id, label }) => (
             <a
               key={id}
               href={`#/${id}`}
@@ -477,8 +459,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             <ComponentGallery
               filters={filters}
               onFilters={updateGalleryFilters}
-              paused={previewsPaused}
-              onPause={togglePreviews}
             />
           ) : (
             <>
