@@ -28,6 +28,7 @@ import { ComponentGallery, componentSearchKeywords, type GalleryFilters } from '
 import { getMobileGalleryHref, getMobileGalleryTitle, mobileGalleryItems } from './gallery-mobile-examples';
 import docsShellTokens from './docs-shell-tokens.json';
 import { DocsDirectoryContent, revealDirectoryLink } from './docs-directory';
+import { documentationAliases, matchesDocumentationItem } from './docs-search';
 
 const readPage = (hash = location.hash): PageId => {
   const candidate = hash.slice(2);
@@ -264,7 +265,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     label: t(item.title),
     group: t(item.group),
     description: t(item.description),
-    keywords: [item.id, item.title, item.group, item.description, ...componentSearchKeywords(item.id, t)],
+    keywords: [item.id, item.title, item.group, item.description, ...componentSearchKeywords(item.id, t), ...documentationAliases(item.id, t)],
     onSelect: () => {
       setMenu(false);
       if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
@@ -278,7 +279,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     label: getMobileGalleryTitle(id, locale),
     group: t('Components'),
     description: t(description),
-    keywords: [id, title, 'Mobile interactions', t('Mobile interactions')],
+    keywords: [id, title, description, 'Mobile interactions', t('Mobile interactions'), ...documentationAliases(id, t)],
     onSelect: () => {
       if (page === 'overview') rememberGallery();
       location.assign(getMobileGalleryHref(id, locale));
@@ -362,6 +363,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             emptyLabel={t('No pages found.')}
             dismissLabel={t('Close search')}
             items={searchItems}
+            filter={(item, query) => matchesDocumentationItem(item, query, locale)}
             theme={theme}
             shortcut
             onOpenChange={(open) => { if (open) setMenu(false); }}
