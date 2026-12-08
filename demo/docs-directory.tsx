@@ -42,7 +42,7 @@ export const DocsDirectoryContent = ({
     <>
       <div className="docs-directory-header">
         <div className="docs-directory-title">
-          <h2>{t('Documentation')}</h2>
+          <h2>{t('Browse documentation')}</h2>
           <IconButton size="sm" variant="ghost" aria-label={t('Close navigation')} onClick={onClose}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
               <path d="m4 4 8 8m0-8-8 8" />

@@ -307,6 +307,7 @@ export const translations: Record<string, Translation> = {
     '切换导航',
   ],
   Documentation: ['문서 탐색', 'ドキュメントのナビゲーション', '文档导航'],
+  'Browse documentation': ['문서 목차', 'ドキュメント一覧', '文档目录'],
   'Close navigation': ['문서 탐색 닫기', 'ナビゲーションを閉じる', '关闭文档导航'],
   'Filter documentation pages': ['문서 목록에서 찾기', 'ドキュメント一覧を絞り込む', '筛选文档页面'],
   'No pages found.': [

@@ -72,7 +72,7 @@ test('the narrow directory filters localized pages and restores focus on dismiss
   const filter = directory.getByRole('searchbox', { name: '문서 목록에서 찾기' });
   await toggle.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(directory.getByRole('heading', { name: '문서 탐색' })).toBeVisible();
+  await expect(directory.getByRole('heading', { name: '문서 목차', level: 2 })).toBeVisible();
   await expect(directory.locator('[aria-current="page"]')).toBeFocused();
   await expect(toggle.locator('svg path').first()).toHaveCSS('transition-duration', '0s');
 

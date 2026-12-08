@@ -165,9 +165,11 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     const viewport = container.getBoundingClientRect();
     const item = active.getBoundingClientRect();
     const stickyHeader = container.querySelector('.docs-directory-header')?.getBoundingClientRect();
-    const top = Math.max(viewport.top, stickyHeader?.bottom ?? viewport.top);
-    if (item.bottom > viewport.bottom) container.scrollTop += item.bottom - viewport.bottom;
-    else if (item.top < top) container.scrollTop -= top - item.top;
+    const scrollportTop = viewport.top + container.clientTop;
+    const top = Math.max(scrollportTop, stickyHeader?.bottom ?? scrollportTop);
+    const bottom = scrollportTop + container.clientHeight;
+    if (item.bottom >= bottom) container.scrollTop += Math.ceil(item.bottom - bottom) + 1;
+    else if (item.top <= top) container.scrollTop -= Math.ceil(top - item.top) + 1;
   }, [page, menu, locale]);
   useEffect(() => {
     const navigate = (event: HashChangeEvent) => {
