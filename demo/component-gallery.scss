@@ -155,6 +155,10 @@
   .gallery-sample-content { opacity: 0; pointer-events: none; }
 }
 
+.gallery-sample:not([data-replaying]) > .gallery-live-toggle:not(:focus) {
+  visibility: hidden;
+}
+
 .gallery-sample > .gallery-live-toggle {
   position: absolute;
   inset: 0;

@@ -153,14 +153,14 @@ const GalleryStage = ({
         <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
           {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
         </div>
-        {showingReplay && <Button
+        <Button
           className="gallery-live-toggle"
           variant="ghost"
           aria-label={`${t('Try it')} — ${label}`}
           onClick={() => liveStage.current?.focus({ preventScroll: true })}
         >
           <span>{t('Try it')}</span>
-        </Button>}
+        </Button>
       </div>
       {caption}
     </li>
