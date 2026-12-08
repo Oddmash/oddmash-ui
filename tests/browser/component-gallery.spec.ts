@@ -104,6 +104,7 @@ test('a gallery visit remembers scrolling before using browser history', async (
   await expect(page).toHaveURL(/#\/overview$/);
   await expect(page.getByRole('searchbox', { name: 'Search components' })).toBeVisible();
 
+  await page.evaluate(async () => { await document.fonts.ready; });
   const scrollY = () => page.evaluate(() => window.scrollY);
   await page.evaluate(() => new Promise<void>((resolve) => {
     window.addEventListener('scroll', () => resolve(), { once: true });
@@ -140,7 +141,9 @@ test('compact localized gallery opens details, and section navigation reaches th
   await page.goBack();
   await expect(search).toHaveValue('날짜 범위');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('navigation', { name: '문서 섹션' }).getByRole('link', { name: '패턴', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: '문서 섹션' }).getByRole('link', { name: '패턴', exact: true })).toHaveCount(0);
+  await page.locator('button[aria-controls="docs-sidebar"]').click();
+  await page.locator('#docs-sidebar').getByRole('link', { name: '패턴', exact: true }).click();
   await expect(page).toHaveURL(/#\/patterns$/);
   await page.getByRole('main').locator('a[href="#/interaction-pattern"]').click();
   const lab = page.locator('.pattern-content .interaction-lab');
@@ -236,43 +239,77 @@ test('gallery fits all supported languages at 320px and passes accessibility che
 
 const hasRunningLoop = (preview: Locator) => preview.locator('.gallery-replay-frame').count().then(count => count > 0);
 
-test('idle motion stops on hover, resumes on exit, and can be paused across the gallery', async ({ page }) => {
+test('hover leaves playback running and each card can freeze and resume its own frame', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
   await page.goto('/#/overview');
   const preview = page.locator('.gallery-sample[data-preview="button"]');
+  const other = page.locator('.gallery-sample[data-preview="input"]');
   await preview.scrollIntoViewIfNeeded();
-  await expect(preview).toHaveAttribute('data-mode', 'loop');
-  await expect.poll(() => hasRunningLoop(preview)).toBe(true);
-  const replay = preview.locator('.gallery-playback');
-  await expect(replay.locator('[aria-busy="true"]')).toBeVisible();
-  await expect(replay.getByText('Project created')).toBeVisible();
+  const frame = preview.locator('.gallery-replay-frame');
+  const otherFrame = other.locator('.gallery-replay-frame');
+  await expect(frame).toBeVisible();
+  await expect(otherFrame).toBeVisible();
+  await expect(page.locator('.gallery-tools .gallery-motion-toggle')).toHaveCount(0);
 
   await preview.hover();
-  await expect(preview).toHaveAttribute('data-mode', 'interactive');
-  await expect.poll(() => hasRunningLoop(preview)).toBe(false);
-  await expect(replay).toBeEmpty();
+  const hoverStep = await frame.getAttribute('data-step');
+  await page.clock.runFor(1600);
+  await expect(frame).not.toHaveAttribute('data-step', hoverStep!);
+  await expect(preview).toHaveAttribute('data-mode', 'loop');
+
+  const pause = preview.getByRole('button', { name: 'Pause Button preview', exact: true });
+  const [cardBox, buttonBox] = await Promise.all([preview.boundingBox(), pause.boundingBox()]);
+  expect(buttonBox!.x + buttonBox!.width / 2).toBeGreaterThan(cardBox!.x + cardBox!.width / 2);
+  expect(buttonBox!.y + buttonBox!.height / 2).toBeLessThan(cardBox!.y + cardBox!.height / 2);
+  await pause.click();
+  await expect(preview).toHaveAttribute('data-mode', 'paused');
+  await expect(frame).toHaveAttribute('data-om-motion', 'none');
+  const pausedStep = await frame.getAttribute('data-step');
+  const otherStep = await otherFrame.getAttribute('data-step');
+  await page.clock.runFor(1600);
+  await expect(frame).toHaveAttribute('data-step', pausedStep!);
+  await expect(otherFrame).not.toHaveAttribute('data-step', otherStep!);
+
+  const resume = preview.getByRole('button', { name: 'Resume Button preview', exact: true });
+  await resume.press('Enter');
+  await expect(pause).toBeFocused();
+  await expect(frame).toHaveAttribute('data-step', pausedStep!);
+  await page.clock.runFor(1600);
+  await expect(frame).not.toHaveAttribute('data-step', pausedStep!);
+
   const create = preview.getByRole('button', { name: 'Create project' });
   const status = preview.getByRole('status');
   await expect(status).toBeEmpty();
+  const tryButton = preview.getByRole('button', { name: 'Try it — Button' });
+  await tryButton.focus();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(frame).toHaveCount(0);
+  await expect(tryButton).toBeFocused();
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, 'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(tryButton).toBeFocused();
+  await tryButton.press('Enter');
+  await expect(preview).toHaveAttribute('data-mode', 'interactive');
+  await expect(create).toHaveAttribute('aria-busy', 'false');
+  await expect(status).toBeEmpty();
   await create.click();
+  await expect(preview).toHaveAttribute('data-mode', 'interactive');
+  await expect(preview.locator('.gallery-playback')).toBeEmpty();
   await expect(create).toHaveAttribute('aria-busy', 'true');
-  await expect(preview.getByRole('button', { name: 'Project created' })).toBeVisible();
+  await page.clock.runFor(1600);
   await expect(status).toHaveText('Project created');
-  await expect(create).toBeVisible();
   await expect(page).toHaveURL(/#\/overview$/);
 
-  const search = page.getByRole('searchbox', { name: 'Search components' });
-  await search.focus();
-  await page.mouse.move(0, 0);
+  await page.getByRole('searchbox', { name: 'Search components' }).focus();
   await expect(preview).toHaveAttribute('data-mode', 'loop');
-  await expect.poll(() => hasRunningLoop(preview)).toBe(true);
-
-  await page.getByRole('button', { name: 'Pause previews', exact: true }).click();
-  await expect(preview).toHaveAttribute('data-mode', 'paused');
-  await expect.poll(() => hasRunningLoop(preview)).toBe(false);
-  await page.getByRole('button', { name: 'Resume previews', exact: true }).click();
-  await expect(preview).toHaveAttribute('data-mode', 'loop');
-  await expect.poll(() => hasRunningLoop(preview)).toBe(true);
+  await expect(frame).toBeVisible();
 });
 
 test('notification stacks and overlay states are visible without activating their controls', async ({ page }) => {
@@ -461,13 +498,14 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
   const inbox = preview.getByRole('link', { name: 'Inbox' });
   const projects = preview.getByRole('link', { name: 'Projects' });
   await expect(inbox).toHaveAttribute('aria-current', 'page');
+  await projects.focus();
   await projects.click();
   await expect(projects).toHaveAttribute('aria-current', 'page');
   await expect(inbox).not.toHaveAttribute('aria-current', 'page');
   await expect(page).toHaveURL(/#\/overview$/);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.getByRole('button', { name: 'Pause previews', exact: true }).click();
+  await preview.getByRole('button', { name: 'Pause Bottom Navigation preview', exact: true }).click();
   await expect(preview).toHaveAttribute('data-mode', 'paused');
   await page.getByRole('link', { name: 'Bottom Navigation', exact: true }).click();
   await expect(page).toHaveURL(/\/mobile\/guide\/bottom-navigation\/$/);
@@ -475,25 +513,28 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
 
   await page.goBack();
   await expect(page.getByRole('searchbox', { name: 'Search components' })).toHaveValue('bottom navigation');
-  const resume = page.getByRole('button', { name: 'Resume previews', exact: true });
+  const resume = preview.getByRole('button', { name: 'Resume Bottom Navigation preview', exact: true });
   await expect(resume).toBeVisible();
   await page.reload();
   await expect(resume).toBeVisible();
   await resume.click();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Pause previews', exact: true })).toBeVisible();
+  await expect(preview.getByRole('button', { name: 'Pause Bottom Navigation preview', exact: true })).toBeVisible();
 });
 
 test.describe('touch gallery', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('the first tap changes the live control without navigating', async ({ page }) => {
+  test('the first tap reveals the live control without activating it or navigating', async ({ page }) => {
     await page.goto('/#/overview');
     await page.getByRole('searchbox', { name: 'Search components' }).fill('switch');
     const preview = page.locator('.gallery-sample[data-preview="switch"]');
     const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
     const checked = await toggle.isChecked();
 
+    await preview.scrollIntoViewIfNeeded();
+    await preview.getByRole('button', { name: 'Try it — Switch' }).tap();
+    await expect(toggle).toBeChecked({ checked });
     await toggle.tap();
     await expect(toggle).toBeChecked({ checked: !checked });
     await expect(page).toHaveURL(/#\/overview$/);
