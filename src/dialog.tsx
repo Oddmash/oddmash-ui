@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { cx } from './cx';
+import { dialogEscapeGuards } from './dialog-escape-guards';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 
 export const Dialog = DialogPrimitive.Root;
@@ -11,10 +12,36 @@ export type DialogContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive
   container?: ComponentPropsWithoutRef<typeof DialogPrimitive.Portal>['container'];
   theme?: 'light' | 'dark';
 };
-export const DialogContent = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogContentProps>(({ className, children, container, theme, ...props }, ref) => (
-  <DialogPrimitive.Portal container={container}>
-    <DialogPrimitive.Overlay className="om-dialog-overlay" data-om-theme={theme} />
-    <DialogPrimitive.Content {...props} ref={ref} data-om-theme={theme} className={cx('om-dialog-content', className)}>{children}</DialogPrimitive.Content>
-  </DialogPrimitive.Portal>
-));
+
+export const DialogContent = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogContentProps>(
+  ({ className, children, container, theme, onEscapeKeyDown, ...props }, ref) => (
+    <DialogPrimitive.Portal container={container}>
+      <DialogPrimitive.Overlay className="om-dialog-overlay" data-om-theme={theme} />
+      <DialogPrimitive.Content
+        {...props}
+        onEscapeKeyDown={(event) => {
+          const wasPrevented = event.defaultPrevented;
+          onEscapeKeyDown?.(event);
+
+          if (wasPrevented) return;
+
+          const target = event.target;
+
+          if (
+            target instanceof HTMLElement &&
+            target.closest('[data-om-select-trigger][aria-expanded="true"]')
+          ) {
+            dialogEscapeGuards.add(event);
+            if (!event.defaultPrevented) event.preventDefault();
+          }
+        }}
+        ref={ref}
+        data-om-theme={theme}
+        className={cx('om-dialog-content', className)}
+      >
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  ),
+);
 DialogContent.displayName = 'DialogContent';

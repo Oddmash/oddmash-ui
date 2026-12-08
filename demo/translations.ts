@@ -6,6 +6,15 @@ import { previewTranslations } from './preview-translations';
 type Translation = [ko: string, ja: string, simplifiedChinese: string];
 
 export const translations: Record<string, Translation> = {
+  'Summary List': ['요약 목록', '概要リスト', '摘要列表'],
+  'Inline Loading': ['인라인 로딩', 'インライン読み込み', '行内加载'],
+  'Review labeled values with optional row actions.': ['레이블과 값을 확인하고 필요한 행에 작업을 추가합니다.', 'ラベルと値を確認し、必要に応じて行に操作を追加します。', '查看带标签的值，可按行添加操作。'],
+  'Use a summary list for settings, record details, or a review step. Give each item a stable ID and supply an action link or button when editing is available.': ['설정, 기록 상세, 검토 단계에서 요약 목록을 사용하세요. 각 항목에 고유한 ID를 지정하고 편집할 수 있는 항목에는 링크나 버튼을 추가하세요.', '設定、記録の詳細、確認画面で概要リストを使います。項目には安定した ID を与え、編集できる場合はリンクやボタンを添えます。', '在设置、记录详情或确认步骤中使用摘要列表。为每项提供稳定的 ID，可编辑时添加链接或按钮。'],
+  'Terms and values use native description-list semantics. Give repeated actions a distinct accessible name.': ['용어와 값은 HTML 설명 목록으로 연결됩니다. 반복되는 작업마다 구분할 수 있는 접근성 이름을 지정하세요.', '用語と値は HTML の説明リストで関連付けます。同じ操作が繰り返される場合は、区別できるアクセシブルな名前を付けます。', '用 HTML 描述列表关联术语和值。为重复操作提供可区分的无障碍名称。'],
+  'Show the status of an operation beside its trigger.': ['작업을 시작한 컨트롤 옆에 상태를 표시합니다.', '操作を開始したコントロールの横に状態を表示します。', '在触发控件旁显示操作状态。'],
+  'Keep the status mounted while idle. Supply a short label for loading, success, and error as the operation changes state.': ['대기 중에도 상태 영역을 유지하세요. 작업 상태에 따라 진행, 성공, 오류를 설명하는 짧은 레이블을 전달하세요.', '待機中も状態領域を維持します。操作の状態に合わせて処理中、成功、エラーの短いラベルを渡します。', '空闲时保留状态区域。按操作状态提供简短的加载、成功和错误标签。'],
+  'The live region announces text politely. Decorative indicators stay hidden from assistive technology.': ['라이브 영역은 현재 읽기를 방해하지 않고 텍스트를 알립니다. 장식용 표시를 보조 기술에서 숨깁니다.', 'ライブ領域は読み上げを妨げずにテキストを通知します。装飾インジケーターは支援技術から隠します。', '实时区域以礼貌方式播报文本。装饰性指示符对辅助技术隐藏。'],
+  'Select reserves width for the widest option or placeholder. Set a CSS width when the layout needs a fixed size. Use native select for optgroups, multiple selection, or native validation.': ['Select는 가장 넓은 옵션이나 안내 문구에 맞춰 너비를 확보합니다. 고정 크기가 필요하면 CSS에서 너비를 지정하세요. 옵션 그룹, 다중 선택, 브라우저 기본 검증에는 HTML select를 사용하세요.', 'Select は最も幅の広い選択肢またはプレースホルダーに合わせます。固定幅が必要なら CSS で指定します。選択肢のグループ化、複数選択、標準の検証には HTML の select を使います。', 'Select 为最宽的选项或占位文本保留宽度。需要固定尺寸时用 CSS 指定宽度。分组、多选或原生验证请使用 HTML select。'],
   'Component guide sections': ["컴포넌트 문서 섹션", "コンポーネントガイドのセクション", "组件指南章节"],
   'Watch components change state, then try them in the cards. Open a component guide for its props and usage.': ['컴포넌트의 상태 변화를 보고 카드에서 직접 조작해 보세요. Props와 사용법은 각 가이드에서 확인할 수 있습니다.', 'コンポーネントの状態変化を見て、カードで実際に操作できます。Props と使い方は各ガイドを確認してください。', '查看组件的状态变化，并在卡片中直接操作。打开组件指南查看 Props 和用法。'],
   'Native setup for SwiftUI, Compose, and Flutter': ['SwiftUI·Compose·Flutter 설치 가이드', 'SwiftUI・Compose・Flutter のセットアップ', 'SwiftUI、Compose 和 Flutter 安装指南'],

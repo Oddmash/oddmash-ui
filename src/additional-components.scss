@@ -453,6 +453,8 @@ select.om-select {
 
 .om-select-dropdown {
   position: relative;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   min-inline-size: 0;
 
   > [role='listbox'] {
@@ -565,6 +567,7 @@ select.om-select {
   gap: var(--om-semantic-space-sm);
   text-align: start;
   overflow-wrap: anywhere;
+  max-inline-size: 100%;
   cursor: pointer;
 
   &:disabled,
@@ -582,6 +585,31 @@ select.om-select {
     border-block-end: var(--om-semantic-border-width) solid currentColor;
     transform: rotate(45deg);
   }
+}
+
+.om-select-dropdown-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+.om-select-dropdown-label > * {
+  grid-area: 1 / 1;
+}
+
+.om-select-dropdown-measure {
+  visibility: hidden;
+  overflow: clip;
+  white-space: nowrap;
+
+  &::before { content: attr(data-label); }
+}
+
+.om-select-dropdown-value {
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .om-toast-region {

@@ -4,6 +4,29 @@ import { notificationComponents } from './notification-catalog';
 export const extendedComponents = {
   ...documentationNavigationComponents,
   ...notificationComponents,
+  'summary-list': {
+    title: 'Summary List',
+    group: 'Data display',
+    description: 'Review labeled values with optional row actions.',
+    usage: 'Use a summary list for settings, record details, or a review step. Give each item a stable ID and supply an action link or button when editing is available.',
+    accessibility: 'Terms and values use native description-list semantics. Give repeated actions a distinct accessible name.',
+    props: [['items', 'readonly SummaryListItem[]', 'Required']],
+    exports: 'SummaryList',
+    code: `<SummaryList items={[
+  { id: 'environment', label: 'Environment', value: 'Production' },
+  { id: 'project', label: 'Project name', value: 'Interaction Inspector' },
+]} />`,
+  },
+  'inline-loading': {
+    title: 'Inline Loading',
+    group: 'Feedback',
+    description: 'Show the status of an operation beside its trigger.',
+    usage: 'Keep the status mounted while idle. Supply a short label for loading, success, and error as the operation changes state.',
+    accessibility: 'The live region announces text politely. Decorative indicators stay hidden from assistive technology.',
+    props: [['state', 'idle | loading | success | error', 'loading'], ['label', 'string', 'Required']],
+    exports: 'InlineLoading',
+    code: '<InlineLoading state="loading" label="Saving project" />',
+  },
   "link-controls": {
     "title": "Link Controls",
     "group": "Documentation",
@@ -241,7 +264,7 @@ export const extendedComponents = {
     group: 'Forms',
     description: 'Choose from a compact list of options.',
     usage:
-      'Use Select for a styled single choice. Use the HTML select element for native validation, optgroups, or multiple selection.',
+      'Select reserves width for the widest option or placeholder. Set a CSS width when the layout needs a fixed size. Use native select for optgroups, multiple selection, or native validation.',
     accessibility:
       'Provide a visible label. Use arrow keys to move, type to search by label, Enter to select, and Escape to dismiss.',
     props: [

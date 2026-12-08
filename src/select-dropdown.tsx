@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { cx } from './cx';
+import { dialogEscapeGuards } from './dialog-escape-guards';
 
 export type SelectOption = {
   value: string;
@@ -207,17 +208,37 @@ export const Select = /* @__PURE__ */ forwardRef<
     };
 
     const handleKeys = (event: KeyboardEvent<HTMLButtonElement>) => {
-      onKeyDown?.(event);
+      const { key } = event;
+      const nativeEvent = event.nativeEvent;
+      const guarded = key === 'Escape' && expanded && dialogEscapeGuards.has(nativeEvent);
+      let consumerCanceled = false;
+
+      if (guarded && onKeyDown) {
+        // Radix has already canceled Dialog dismissal in capture. Detect a separate consumer cancellation.
+        const preventDefault = nativeEvent.preventDefault;
+        nativeEvent.preventDefault = () => {
+          consumerCanceled = true;
+          preventDefault.call(nativeEvent);
+        };
+        try {
+          onKeyDown(event);
+        } finally {
+          nativeEvent.preventDefault = preventDefault;
+        }
+      } else {
+        onKeyDown?.(event);
+      }
+
       if (
-        event.defaultPrevented ||
+        (guarded ? consumerCanceled : event.defaultPrevented) ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||
         !enabled.length
-      )
+      ) {
         return;
+      }
 
-      const { key } = event;
       if (key === 'Escape' && expanded) {
         event.preventDefault();
         event.stopPropagation();
@@ -290,6 +311,7 @@ export const Select = /* @__PURE__ */ forwardRef<
           ref={ref}
           type="button"
           role="combobox"
+          data-om-select-trigger=""
           form={form}
           disabled={disabled}
           aria-disabled={!enabled.length || undefined}
@@ -317,8 +339,17 @@ export const Select = /* @__PURE__ */ forwardRef<
             }
           }}
         >
-          {options[selected]?.label ?? placeholder}
+          <span className="om-select-dropdown-label">
+            <span className="om-select-dropdown-value" lang={options[selected]?.lang}>
+              {options[selected]?.label ?? placeholder}
+            </span>
+            {placeholder && <span className="om-select-dropdown-measure" aria-hidden="true" data-label={placeholder} />}
+            {options.map(option => (
+              <span key={option.value} className="om-select-dropdown-measure" aria-hidden="true" lang={option.lang} data-label={option.label} />
+            ))}
+          </span>
         </button>
+
         {name && selected !== -1 && (
           <input
             type="hidden"
@@ -344,7 +375,9 @@ export const Select = /* @__PURE__ */ forwardRef<
               aria-disabled={option.disabled || undefined}
               lang={option.lang}
               data-active={activeIndex === index || undefined}
-              data-keyboard-active={keyboardActive && activeIndex === index || undefined}
+              data-keyboard-active={
+                keyboardActive && activeIndex === index || undefined
+              }
               onPointerMove={(event) => {
                 if (option.disabled || event.pointerType === 'touch') return;
                 setKeyboardActive(false);
