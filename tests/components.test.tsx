@@ -136,12 +136,13 @@ it('keeps a dialog open when Escape closes a nested select', async () => {
   expect(selectTrigger).toHaveTextContent('Option One');
 });
 it.each([false, true])('honors canceled Select Escape (in Dialog: %s)', async (inDialog) => {
+  let cancelEscape = true;
   const select = (
     <Select
       aria-label="Choose option"
       options={[{ value: 'one', label: 'Option One' }]}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') event.preventDefault();
+        if (event.key === 'Escape' && cancelEscape) event.preventDefault();
       }}
     />
   );
@@ -162,7 +163,34 @@ it.each([false, true])('honors canceled Select Escape (in Dialog: %s)', async (i
   expect(screen.getByRole('listbox')).toBeInTheDocument();
   expect(trigger).toHaveAttribute('aria-expanded', 'true');
   expect(trigger).toHaveFocus();
+
+  cancelEscape = false;
+  await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  expect(trigger).toHaveFocus();
   if (inDialog) expect(screen.getByRole('dialog')).toBeInTheDocument();
+});
+it('closes a nested Select even when the Dialog consumer cancels its own dismissal', async () => {
+  render(
+    <Dialog defaultOpen>
+      <DialogContent onEscapeKeyDown={(event) => event.preventDefault()}>
+        <DialogTitle>Settings</DialogTitle>
+        <DialogDescription>Local preferences</DialogDescription>
+        <Select aria-label="Choose option" options={[{ value: 'one', label: 'Option One' }]} />
+      </DialogContent>
+    </Dialog>,
+  );
+
+  const trigger = screen.getByRole('combobox', { name: 'Choose option' });
+  await userEvent.click(trigger);
+  expect(screen.getByRole('listbox')).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  expect(trigger).toHaveFocus();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
 });
 it('supports controlled dialog state and an explicit portal container', async () => {
   const portal = document.createElement('div');

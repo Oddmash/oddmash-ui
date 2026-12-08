@@ -20,9 +20,10 @@ export const DialogContent = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogCo
       <DialogPrimitive.Content
         {...props}
         onEscapeKeyDown={(event) => {
+          const wasPrevented = event.defaultPrevented;
           onEscapeKeyDown?.(event);
 
-          if (event.defaultPrevented) return;
+          if (wasPrevented) return;
 
           const target = event.target;
 
@@ -31,7 +32,7 @@ export const DialogContent = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogCo
             target.closest('[data-om-select-trigger][aria-expanded="true"]')
           ) {
             dialogEscapeGuards.add(event);
-            event.preventDefault();
+            if (!event.defaultPrevented) event.preventDefault();
           }
         }}
         ref={ref}
