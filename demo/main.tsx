@@ -7,7 +7,7 @@ import {
   type Locale,
 } from './locale';
 import { createRoot } from 'react-dom/client';
-import { Button, CommandPalette, Kbd, PlatformLink, PlatformLinks, Select } from '@oddmash/ui';
+import { Button, CommandPalette, IconButton, Kbd, PlatformLink, PlatformLinks, Select } from '@oddmash/ui';
 import { pages, componentIds, type PageId, type ComponentId } from './content';
 import { Arrow, ComponentPage } from './examples';
 import { Colors, Typography, TokenExplorer, Installation } from './foundations';
@@ -27,8 +27,7 @@ import { readThemePreference, readSystemTheme, themeOptions, type ThemePreferenc
 import { ComponentGallery, componentSearchKeywords, type GalleryFilters } from './component-gallery';
 import { getMobileGalleryHref, getMobileGalleryTitle, mobileGalleryItems } from './gallery-mobile-examples';
 import docsShellTokens from './docs-shell-tokens.json';
-
-const navigationGroups = [...new Set(pages.map((page) => page.group))];
+import { DocsDirectoryContent } from './docs-directory';
 
 const readPage = (hash = location.hash): PageId => {
   const candidate = hash.slice(2);
@@ -113,6 +112,21 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const menuToggle = useRef<HTMLButtonElement>(null);
   const sidebar = useRef<HTMLElement>(null);
   const main = useRef<HTMLElement>(null);
+  const docsTop = useRef<HTMLDivElement>(null);
+  const closeDirectory = () => {
+    setMenu(false);
+    menuToggle.current?.focus();
+  };
+  useLayoutEffect(() => {
+    const header = docsTop.current;
+    const shell = header?.parentElement;
+    if (!header || !shell) return;
+    const measure = () => shell.style.setProperty('--docs-sticky-inset', `${header.getBoundingClientRect().height}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   useLayoutEffect(() => {
     const heading = main.current?.querySelector<HTMLElement>('h1');
     const returnLink = page === 'overview' && galleryPosition.href
@@ -150,8 +164,10 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     active.focus({ preventScroll: true });
     const viewport = container.getBoundingClientRect();
     const item = active.getBoundingClientRect();
-    if (item.top < viewport.top) container.scrollTop -= viewport.top - item.top;
-    else if (item.bottom > viewport.bottom) container.scrollTop += item.bottom - viewport.bottom;
+    const stickyHeader = container.querySelector('.docs-directory-header')?.getBoundingClientRect();
+    const top = Math.max(viewport.top, stickyHeader?.bottom ?? viewport.top);
+    if (item.bottom > viewport.bottom) container.scrollTop += item.bottom - viewport.bottom;
+    else if (item.top < top) container.scrollTop -= top - item.top;
   }, [page, menu, locale]);
   useEffect(() => {
     const navigate = (event: HashChangeEvent) => {
@@ -228,21 +244,16 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     };
   }, [menu]);
   useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      if (
-        !event.defaultPrevented &&
-        event.key === 'Escape' &&
-        (sidebar.current?.contains(document.activeElement) ||
-          document.activeElement === menuToggle.current) &&
-        menuToggle.current?.offsetWidth
-      ) {
-        setMenu(false);
-        menuToggle.current.focus();
-      }
+    if (!menu) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.key !== 'Escape') return;
+      event.preventDefault();
+      setMenu(false);
+      menuToggle.current?.focus();
     };
-    document.addEventListener('keydown', shortcut);
-    return () => document.removeEventListener('keydown', shortcut);
-  }, []);
+    document.addEventListener('keydown', dismiss);
+    return () => document.removeEventListener('keydown', dismiss);
+  }, [menu]);
   const current = pages.find((item) => item.id === page)!;
   const component = componentIds.includes(page as ComponentId);
   const activeSection = page === 'overview' || component ? 'overview'
@@ -326,7 +337,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       >
         {t('Skip to content')}
       </a>
-      <div className="docs-top" onClickCapture={(event) => {
+      <div className="docs-top" ref={docsTop} onClickCapture={(event) => {
         if (page !== 'overview') return;
         const link = (event.target as Element).closest('a[href^="#/"]');
         if (link) rememberGallery();
@@ -382,16 +393,22 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
               options={themeOptions.map(({ value, label }) => ({ value, label: t(label) }))}
               onValueChange={(value) => setThemePreference(value as ThemePreference)}
             />
-            <button
+            <IconButton
               ref={menuToggle}
-              className="icon-button menu-toggle"
+              className="menu-toggle"
+              variant="secondary"
               aria-expanded={menu}
               aria-controls="docs-sidebar"
               onClick={() => setMenu((open) => !open)}
               aria-label={t('Toggle navigation')}
+              title={t('Documentation')}
             >
-              ☰
-            </button>
+              <svg className="docs-menu-glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" focusable="false">
+                <path d="M3.5 7h13" />
+                <path d="M3.5 13h13" />
+              </svg>
+            </IconButton>
           </div>
           <PlatformLinks className="header-package-links" role="group" aria-label={t('Platform links')}>
             <PlatformLink platform="github" href={repositoryUrl} aria-label="GitHub" title="GitHub" />
@@ -413,27 +430,14 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
           className="sidebar docs-directory-popover"
           hidden={!menu}
         >
-          <nav aria-label={t('Documentation')}>
-            {navigationGroups.map((group) => (
-              <div className="nav-group" key={group}>
-                <h2>{t(group)}</h2>
-                {pages.filter((item) => item.group === group).map((item) => (
-                  <a
-                    key={item.id}
-                    href={`#/${item.id}`}
-                    aria-current={page === item.id ? 'page' : undefined}
-                    onClick={() => {
-                      if (page !== item.id) return;
-                      setMenu(false);
-                      main.current?.querySelector('h1')?.focus({ preventScroll: true });
-                    }}
-                  >
-                    <span>{t(item.title)}</span>
-                  </a>
-                ))}
-              </div>
-            ))}
-          </nav>
+          {menu && <DocsDirectoryContent
+            page={page}
+            onClose={closeDirectory}
+            onCurrentPage={() => {
+              setMenu(false);
+              main.current?.querySelector('h1')?.focus({ preventScroll: true });
+            }}
+          />}
         </aside>
       </div>
       <main
