@@ -22,8 +22,9 @@ test('accepts localized aliases, route syntax, and nonadjacent terms without los
   await expect(timeline).toHaveAttribute('aria-selected', 'true');
   await expect(search).toBeFocused();
   await search.press('Enter');
-  await expect(page).toHaveURL(/\?lang=ko#\/timeline-filters$/);
-  await expect(page.locator('#page-title')).toBeFocused();
+  await expect(page).toHaveURL(/#\/timeline-filters$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
+  await expect(page.locator('#page-title')).toHaveText('타임라인 필터');
 });
 
 test('preserves distinct Mobile and web results and the Japanese guide URL', async ({ page }) => {
