@@ -117,7 +117,7 @@ test('Checkbox paints both transition directions independently of native state',
 
   await control.evaluate((input: HTMLInputElement) => { input.indeterminate = true; });
   expect(await control.evaluate(input => getComputedStyle(input, '::before').opacity)).toBe('1');
-  expect(await control.evaluate(input => getComputedStyle(input, '::before').blockSize)).toBe('0px');
+  expect(await control.evaluate(input => getComputedStyle(input, '::before').clipPath)).toContain('94% 42%');
 
   await page.emulateMedia({ forcedColors: 'active' });
   if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) {

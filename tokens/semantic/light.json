@@ -51,7 +51,7 @@
       },
       "focus": {
         "$type": "color",
-        "$value": "{primitive.color.focusBlue}"
+        "$value": "{semantic.color.text}"
       },
       "border-subtle": {
         "$type": "color",
@@ -268,7 +268,7 @@
       "height": {
         "$type": "dimension",
         "$value": {
-          "value": 36,
+          "value": 40,
           "unit": "px"
         }
       },

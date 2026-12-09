@@ -58,7 +58,7 @@ test('switch reverses while the thumb is still travelling', async ({ page }) => 
   await page.goto('/#/switch');
   const toggle = page.locator('.playground .preview .om-switch');
   await expect(toggle).toBeChecked();
-  await toggle.evaluate(element => { element.style.setProperty('--om-semantic-motion-press-duration', '1s'); });
+  await toggle.evaluate(element => { element.style.setProperty('--om-switch-travel-duration', '1s'); });
   const thumbPosition = () => toggle.evaluate(element => {
     const transform = getComputedStyle(element, '::before').transform;
     return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;

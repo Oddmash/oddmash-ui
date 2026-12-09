@@ -60,7 +60,7 @@ export const PreviewFrame = ({ preview, code, controls }: {
         <Tabs value={view} onValueChange={(value) => setView(value === 'code' ? 'code' : 'preview')}
           className="playground" style={{ '--preview-control-layer': previewTokens.controlLayer } as CSSProperties}>
           <div className="playground-toolbar">
-            <TabsList className="view-switch" aria-label={t('Playground')}>
+            <TabsList indicatorMotion="static" className="view-switch" aria-label={t('Playground')}>
               <TabsTrigger value="preview">{t('Preview')}</TabsTrigger>
               <TabsTrigger value="code">{t('Code')}</TabsTrigger>
             </TabsList>
