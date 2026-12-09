@@ -13,3 +13,5 @@ This is the first package slice of the wider component audit. The baseline is de
 | Tabs | The existing marker was opt-in. Lists such as the Interaction Lab used one border per trigger while the guide opted into a moving marker. Default lists now reuse the 240 ms marker. Preview/Code keeps its segmented treatment. | Click and use arrow keys in the Tabs guide, then resize. Verify that the active panel changes while the indicator travels. |
 
 The common minimum height is 40 px and ordinary Button and Input corners are 8 px. Compact and touch profiles still set their own heights. Checkbox and Switch keep their control-specific shapes. The outline uses the theme foreground and the first five controls use system Highlight in forced colors. Touch tests are emulation, not physical-device checks.
+
+The `db4a2de` Linux Chromium CI candidate also shows the 40 px controls and neutral focus in the Select and Dialog fixtures. Its first and retry captures matched byte for byte. The committed baselines were refreshed from those reviewed renders without changing their tolerances.
