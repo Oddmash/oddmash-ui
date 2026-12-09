@@ -1112,12 +1112,11 @@ export const translations: Record<string, Translation> = {
     '階層内の現在位置を示します。',
     '显示当前页面在层级中的位置。',
   ],
-  'Render list items with links to parent pages. Use aria-current on the current item.':
-    [
-      '상위 페이지를 링크로 표시하고 현재 항목에 aria-current를 설정하세요.',
-      '親ページにリンクを置き、現在の項目に aria-current を設定します。',
-      '为上级页面添加链接，并给当前项设置 aria-current。',
-    ],
+  'Use links to parent pages in a site hierarchy. Set aria-current="page" on the current item. The demo uses buttons to let you change the current crumb on this page.': [
+    '사이트 계층에서 상위 페이지는 링크로 연결하고 현재 항목에 aria-current="page"를 설정하세요. 예제에서는 버튼으로 이 페이지 안에서 현재 경로 항목을 바꿀 수 있습니다.',
+    'サイト階層の上位ページにはリンクを使い、現在の項目に aria-current="page" を設定します。デモではボタンを使って、このページ内で現在の項目を切り替えます。',
+    '使用链接指向网站层级中的上级页面，在当前项设置 aria-current="page"。演示使用按钮，让你在此页面内切换当前面包屑项。',
+  ],
   'Give the landmark a distinct accessible name when the page has multiple navigation regions.':
     [
       '탐색 영역이 여러 개라면 각각 고유한 이름을 지정하세요.',
