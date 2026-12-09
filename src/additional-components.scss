@@ -138,12 +138,25 @@ select.om-select {
 
   &::before {
     content: '';
+    grid-area: 1 / 1;
     opacity: 0;
-    inline-size: var(--om-semantic-dimension-rem-0-5);
-    block-size: var(--om-semantic-dimension-rem-0-28);
-    border-inline-start: var(--om-semantic-dimension-px-2) solid currentColor;
-    border-block-end: var(--om-semantic-dimension-px-2) solid currentColor;
-    transform: translateY(calc(-1 * var(--om-semantic-dimension-px-1))) rotate(-45deg);
+    inline-size: var(--om-semantic-dimension-rem-0-75);
+    block-size: var(--om-semantic-dimension-rem-0-75);
+    background: currentColor;
+    // The same vertices form a straight stroke and a bent one. Unchecked uses
+    // the check geometry at zero opacity, never an intermediate mixed state.
+    clip-path: polygon(8% 49%, 22% 35%, 40% 53%, 80% 14%, 94% 28%, 40% 82%, 22% 64%);
+  }
+
+  // Keep the entire native input surface hit-testable in Gecko, which
+  // otherwise uses the clipped decoration when deciding the :active state.
+  @media (forced-colors: none) {
+    &::after {
+      content: '';
+      grid-area: 1 / 1;
+      inline-size: 100%;
+      block-size: 100%;
+    }
   }
 
   &:is(:checked, :indeterminate)::before {
@@ -153,7 +166,8 @@ select.om-select {
   @media (prefers-reduced-motion: no-preference) {
     @include motion.enabled {
       &::before {
-        transition: opacity var(--om-semantic-duration-ms-140) var(--om-semantic-motion-ease);
+        transition: opacity var(--om-semantic-duration-ms-160) ease-out,
+          clip-path var(--om-semantic-duration-ms-160) ease-out;
       }
     }
   }
@@ -164,9 +178,7 @@ select.om-select {
   }
 
   &:indeterminate::before {
-    border-inline-start: 0;
-    block-size: 0;
-    transform: none;
+    clip-path: polygon(8% 42%, 22% 42%, 40% 42%, 80% 42%, 94% 42%, 94% 58%, 8% 58%);
   }
 }
 
@@ -204,7 +216,7 @@ select.om-select {
 
   @include motion.enabled {
     &::before {
-      transition: transform var(--om-semantic-motion-press-duration) var(--om-semantic-motion-press-ease),
+      transition: transform var(--om-switch-travel-duration, var(--om-semantic-duration-ms-160)) ease-out,
         background-color var(--om-semantic-duration-ms-160) ease-out;
     }
   }
@@ -426,16 +438,22 @@ select.om-select {
   text-align: center;
 }
 
+// A selected Radio can lose :focus-visible after native arrow-key navigation
+// in WebKit. Keep focus visible on the selected control in that case too.
 :is(
-  .om-checkbox,
-  .om-radio,
-  .om-switch,
-  .om-accordion > summary,
-  .om-breadcrumbs a,
-  .om-pagination > :is(a, button)
-):focus-visible {
+  .om-radio:focus-visible,
+  .om-radio:checked:focus,
+  .om-accordion > summary:focus-visible,
+  .om-breadcrumbs :is(a, button):focus-visible,
+  .om-pagination > :is(a, button):focus-visible,
+  .om-toast > button:focus-visible
+) {
   outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
-  outline-offset: calc(-1 * var(--om-semantic-dimension-px-1));
+  outline-offset: var(--om-semantic-focus-offset);
+
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -769,7 +787,6 @@ select.om-select {
 
     > svg { inline-size: var(--om-semantic-dimension-px-16); block-size: var(--om-semantic-dimension-px-16); }
     &:hover { background: var(--om-semantic-color-bg); color: var(--om-semantic-color-text); }
-    &:focus-visible { outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus); outline-offset: calc(-1 * var(--om-semantic-dimension-px-1)); }
   }
 
   &[data-state='closing'] {
@@ -892,7 +909,6 @@ select.om-select {
   cursor: pointer;
 }
 .om-breadcrumbs button:hover:not(:disabled) { background: var(--om-semantic-color-surface); }
-.om-breadcrumbs button:focus-visible { outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus); outline-offset: calc(-1 * var(--om-semantic-dimension-px-1)); }
 .om-breadcrumbs button[aria-current='page'] { font-weight: var(--om-semantic-number-weight-600); }
 .om-breadcrumbs button:disabled { opacity: var(--om-semantic-number-opacity-0-5); cursor: not-allowed; }
 .om-accordion > summary:hover { background: var(--om-semantic-color-surface); }

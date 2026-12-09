@@ -863,11 +863,11 @@ export const translations: Record<string, Translation> = {
     '同じページ内でパネルを切り替えます。',
     '在同一页面切换面板。',
   ],
-  'Use tabs for related views and links for site navigation. Keep tab names short and distinct. Set indicatorMotion="slide" on TabsList to opt into the moving indicator.':
+  'Use tabs for related views and links for site navigation. Keep tab names short and distinct. TabsList moves the underline by default. Set indicatorMotion="static" for a fixed underline.':
     [
-      '관련 화면을 전환할 때는 탭을, 사이트 내 이동에는 링크를 쓰세요. 탭 이름은 짧고 명확하게 지으세요. 움직이는 표시선을 사용하려면 TabsList에 indicatorMotion="slide"를 설정하세요.',
-      '関連するビューの切り替えにはタブ、サイト内の移動にはリンクを使います。タブ名は短く明確にします。動くインジケーターを使うには、TabsList に indicatorMotion="slide" を設定します。',
-      '使用标签页切换相关视图，使用链接进行站点导航。请给标签页取简短明确的名称。要启用滑动指示条，请在 TabsList 上设置 indicatorMotion="slide"。',
+      '관련 화면을 전환할 때는 탭을, 사이트 내 이동에는 링크를 쓰세요. 탭 이름은 짧고 명확하게 지으세요. TabsList의 밑줄은 기본적으로 이동합니다. 고정 밑줄이 필요하면 indicatorMotion="static"을 설정하세요.',
+      '関連するビューの切り替えにはタブ、サイト内の移動にはリンクを使います。タブ名は短く明確にします。TabsList の下線は既定で移動します。固定するには indicatorMotion="static" を設定します。',
+      '使用标签页切换相关视图，使用链接进行站点导航。请给标签页取简短明确的名称。TabsList 的下划线默认会移动。如需固定下划线，请设置 indicatorMotion="static"。',
     ],
   'Label TabsList. Arrow keys move between enabled tabs; Home and End jump to the edges. Radix manages selection, focus, and panel relationships.':
     [
@@ -1112,12 +1112,11 @@ export const translations: Record<string, Translation> = {
     '階層内の現在位置を示します。',
     '显示当前页面在层级中的位置。',
   ],
-  'Render list items with links to parent pages. Use aria-current on the current item.':
-    [
-      '상위 페이지를 링크로 표시하고 현재 항목에 aria-current를 설정하세요.',
-      '親ページにリンクを置き、現在の項目に aria-current を設定します。',
-      '为上级页面添加链接，并给当前项设置 aria-current。',
-    ],
+  'Use links to parent pages in a site hierarchy. Set aria-current="page" on the current item. The demo uses buttons to let you change the current crumb on this page.': [
+    '사이트 계층에서 상위 페이지는 링크로 연결하고 현재 항목에 aria-current="page"를 설정하세요. 예제에서는 버튼으로 이 페이지 안에서 현재 경로 항목을 바꿀 수 있습니다.',
+    'サイト階層の上位ページにはリンクを使い、現在の項目に aria-current="page" を設定します。デモではボタンを使って、このページ内で現在の項目を切り替えます。',
+    '使用链接指向网站层级中的上级页面，在当前项设置 aria-current="page"。演示使用按钮，让你在此页面内切换当前面包屑项。',
+  ],
   'Give the landmark a distinct accessible name when the page has multiple navigation regions.':
     [
       '탐색 영역이 여러 개라면 각각 고유한 이름을 지정하세요.',

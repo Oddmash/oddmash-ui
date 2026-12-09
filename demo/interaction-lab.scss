@@ -51,6 +51,13 @@
   font-size: 12px;
 }
 
+.lab-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--om-semantic-space-sm);
+  cursor: pointer;
+}
+
 .lab-targets .om-input {
   width: 100%;
   min-width: 0;

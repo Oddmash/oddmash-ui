@@ -471,7 +471,7 @@ export const GalleryLiveExample = ({ id, children, playing = false }: {
     case 'tabs':
       return (
         <Tabs defaultValue="activity" className="gallery-compact-tabs">
-          <TabsList aria-label={t('Project views')} indicatorMotion="slide">
+          <TabsList aria-label={t('Project views')}>
             <TabsTrigger value="activity">{t('Activity')}</TabsTrigger>
             <TabsTrigger value="settings">{t('Settings')}</TabsTrigger>
           </TabsList>

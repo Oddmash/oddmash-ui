@@ -11,7 +11,8 @@ $tile-column-threshold: math.div($compact, 3);
   --gallery-tile-columns: 1;
   --gallery-tile-gap: var(--om-semantic-space-md);
   --gallery-tile-unit: calc((100cqi - (var(--gallery-tile-columns) - 1) * var(--gallery-tile-gap)) / var(--gallery-tile-columns));
-  --gallery-tile-height: var(--gallery-tile-unit);
+  // Let a one-column tile grow with its contents without forcing a square row.
+  --gallery-tile-height: min(var(--gallery-tile-unit), var(--gallery-single-column-tile-height));
   display: grid;
   grid-template-columns: repeat(var(--gallery-tile-columns), minmax(0, 1fr));
   grid-auto-rows: minmax(var(--gallery-tile-height), auto);
@@ -25,7 +26,10 @@ $tile-column-threshold: math.div($compact, 3);
 }
 
 @container gallery-tiles (min-width: #{$tile-column-threshold * 2}) {
-  .gallery-tiles { --gallery-tile-columns: 2; }
+  .gallery-tiles {
+    --gallery-tile-columns: 2;
+    --gallery-tile-height: var(--gallery-tile-unit);
+  }
   .gallery-tiles > [data-gallery-shape='wide'] { grid-column: span 2; }
   .gallery-tiles > [data-gallery-shape='tall'] {
     grid-row: span 2;

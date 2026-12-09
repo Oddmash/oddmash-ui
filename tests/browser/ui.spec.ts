@@ -219,7 +219,7 @@ test('nested themes and project overrides stay scoped', async ({ page }) => {
       '#b42318',
     );
     (preview as HTMLElement).style.setProperty(
-      '--om-semantic-radius-sm',
+      '--om-radius-control',
       '2px',
     );
   });
@@ -248,10 +248,15 @@ test('interaction lab captures keyboard events and keeps a bounded history', asy
   const input = page.getByLabel('Project name', { exact: true });
   await input.focus();
   await input.fill('A new tool');
+  for (const choice of ['checkbox', 'switch'] as const) {
+    await page.keyboard.press(tabToAllControls(browserName));
+    await expect(page.locator('.interaction-lab').getByRole(choice)).toBeFocused();
+    if (choice === 'checkbox') await page.keyboard.press('Space');
+  }
   await page.keyboard.press(tabToAllControls(browserName));
   const submit = page.getByRole('button', { name: 'Save project' });
   await expect(submit).toBeFocused();
-  await expect(submit).toHaveCSS('outline-color', 'rgb(36, 89, 211)');
+  await expect(submit).toHaveCSS('outline-color', 'rgb(23, 23, 23)');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('status')).toHaveText('Saved A new tool');
   const history = page.getByRole('list', { name: 'Recent interactions' });
@@ -446,7 +451,7 @@ test('language switch translates docs and persists across reloads', async ({
     ['en', 'English', 'Colors', 'Monochrome palette'],
   ]) {
     await language.press('Enter');
-    await expect(language).toHaveCSS('outline-offset', '-1px');
+    await expect(language).toHaveCSS('outline-offset', '2px');
     const list = page.getByRole('listbox');
     await expect(list).toBeVisible();
     await list.getByRole('option', { name: label }).click();
@@ -505,11 +510,11 @@ test('form focus uses a single outline and preserves the invalid border', async 
   const name = page.getByRole('textbox', { name: 'Project name' });
   await name.focus();
   await expect(name).toHaveCSS('outline-style', 'solid');
-  await expect(name).toHaveCSS('outline-offset', '-1px');
+  await expect(name).toHaveCSS('outline-offset', '2px');
   const invalid = page.getByRole('textbox', { name: 'Repository URL' });
   await name.press('Tab');
   await expect(invalid).toBeFocused();
-  await expect(invalid).toHaveCSS('outline-offset', '-3px');
+  await expect(invalid).toHaveCSS('outline-offset', '2px');
   await expect(invalid).toHaveAttribute('aria-invalid', 'true');
 });
 

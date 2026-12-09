@@ -27,13 +27,15 @@ export const DialogContent = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogCo
 
           const target = event.target;
 
-          if (
-            target instanceof HTMLElement &&
-            target.closest('[data-om-select-trigger][aria-expanded="true"]')
-          ) {
-            dialogEscapeGuards.add(event);
-            if (!event.defaultPrevented) event.preventDefault();
-          }
+          if (!(target instanceof HTMLElement)) return;
+
+          const openSelect = target.closest('[data-om-select-trigger][aria-expanded="true"]');
+          const calendarPanel = target.closest('[data-om-calendar-panel]');
+
+          // Radix handles Escape in capture. Veto only the outer dismissal so
+          // the nested control can handle the same event and restore focus.
+          if (openSelect) dialogEscapeGuards.add(event);
+          if ((openSelect || calendarPanel) && !event.defaultPrevented) event.preventDefault();
         }}
         ref={ref}
         data-om-theme={theme}

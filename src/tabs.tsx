@@ -5,7 +5,7 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 export const Tabs = TabsPrimitive.Root;
 
 type TabsListProps = ComponentPropsWithoutRef<typeof TabsPrimitive.List> & {
-  indicatorMotion?: 'slide';
+  indicatorMotion?: 'slide' | 'static';
 };
 
 function offsetInList(tab: HTMLElement, list: HTMLElement, vertical: boolean) {
@@ -25,7 +25,7 @@ function offsetInList(tab: HTMLElement, list: HTMLElement, vertical: boolean) {
 }
 
 export const TabsList = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps>(
-  ({ className, indicatorMotion, ...props }, ref) => {
+  ({ className, indicatorMotion = 'slide', ...props }, ref) => {
     const [element, setElement] = useState<HTMLDivElement | null>(null);
     const slidingRef = useCallback((node: HTMLDivElement | null) => {
       setElement(node);
