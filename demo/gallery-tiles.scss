@@ -34,7 +34,8 @@ $tile-column-threshold: math.div($compact, 3);
 }
 
 @container gallery-tiles (min-width: #{$tile-column-threshold * 3}) {
-  .gallery-tiles { --gallery-tile-columns: 3; --gallery-tile-height: calc(var(--gallery-tile-unit) * 0.86); }
+  .gallery-tiles { --gallery-tile-columns: 3; }
+  .gallery-grid.gallery-tiles { --gallery-tile-height: calc(var(--gallery-tile-unit) * 0.86); }
 }
 
 @container gallery-tiles (min-width: #{$tile-column-threshold * 4}) {

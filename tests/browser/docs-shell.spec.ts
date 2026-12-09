@@ -220,7 +220,7 @@ test('component section navigation exposes the selected heading below the sticky
     expect(await heading.evaluate(element => element.getBoundingClientRect().top >=
       document.querySelector('.docs-top')!.getBoundingClientRect().bottom - 1)).toBe(true);
   }
-  await expect(page).toHaveURL(/#\/button$/);
+  await expect(page).toHaveURL(/#\/button#api-heading$/);
 });
 
 
