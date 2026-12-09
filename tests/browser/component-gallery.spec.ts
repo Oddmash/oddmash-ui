@@ -107,6 +107,10 @@ test('a gallery visit remembers scrolling before using browser history', async (
   }));
   const position = await scrollY();
   expect(position).toBeGreaterThan(500);
+  await expect.poll(() => page.evaluate(() => {
+    const visit = history.state?.componentGallery;
+    return visit?.id ? JSON.parse(sessionStorage.getItem(`om-docs-gallery-visit:${visit.id}`) ?? '{}').scroll : undefined;
+  })).toBe(position);
 
   await page.goBack();
   await expect(page).toHaveURL(/#\/button$/);
@@ -482,6 +486,10 @@ test('showing a focused toast again starts a full dismissal timer', async ({ pag
 test('a Mobile card keeps its navigation interactive and links to its canonical guide', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/overview');
+  const category = page.getByRole('combobox', { name: 'Component categories' });
+  await category.click();
+  await page.getByRole('option', { name: 'Navigation', exact: true }).click();
+  await expect(category).toHaveText('Navigation');
   const preview = page.locator('.gallery-sample[data-preview="bottom-navigation"]');
   await preview.scrollIntoViewIfNeeded();
   const inbox = preview.getByRole('link', { name: 'Inbox' });
@@ -501,7 +509,7 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
   await expect(page.getByRole('heading', { name: 'Bottom Navigation' }).first()).toBeVisible();
 
   await page.goBack();
-  await expect(page.getByRole('searchbox', { name: 'Search components' })).toHaveValue('bottom navigation');
+  await expect(category).toHaveText('Navigation');
   const resume = preview.getByRole('button', { name: 'Resume Bottom Navigation preview', exact: true });
   await expect(resume).toBeVisible();
   await page.reload();
