@@ -78,19 +78,28 @@ test('a slider drag pauses immediately and retains the live thumb outside the ca
 });
 
 
-test('display-only cards remain stable without playback controls', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.clock.install();
-  await page.goto('/#/overview');
-  for (const id of ['card', 'badge', 'summary-list', 'avatar', 'separator', 'table']) {
-    const stage = page.locator(`[data-preview="${id}"]`);
-    await stage.scrollIntoViewIfNeeded();
-    const content = stage.locator('[data-gallery-stage]');
-    await expect(content).toBeVisible();
-    await expect(stage).toHaveAttribute('data-mode', 'static');
-    await expect(stage.locator('.gallery-motion-toggle')).toHaveCount(0);
-    const markup = await content.innerHTML();
-    await page.clock.runFor(2000);
-    expect(await content.innerHTML()).toBe(markup);
-  }
-});
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`display-only cards remain stable without playback controls in ${colorScheme}`, async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/#/overview');
+    for (const id of ['card', 'badge', 'summary-list', 'avatar', 'separator', 'table']) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
+      const stage = page.locator(`[data-preview="${id}"]`);
+      const content = stage.locator('[data-gallery-stage]');
+      const details = stage.locator('..').locator('.gallery-caption').getByRole('link');
+      await stage.scrollIntoViewIfNeeded();
+      await expect(content).toBeVisible();
+      await expect(details).toHaveAttribute('href', `#/${id}`);
+      await expect(stage).toHaveAttribute('data-mode', 'static');
+      await expect(stage.locator('.gallery-motion-toggle')).toHaveCount(0);
+      const markup = await content.innerHTML();
+      await page.clock.runFor(2000);
+      expect(await content.innerHTML()).toBe(markup);
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await expect(stage).toHaveAttribute('data-mode', 'static');
+      await expect(stage.locator('.gallery-motion-toggle')).toHaveCount(0);
+      await expect(details).toBeVisible();
+      expect(await content.innerHTML()).toBe(markup);
+    }
+  });
+}
