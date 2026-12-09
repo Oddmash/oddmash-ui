@@ -43,8 +43,10 @@ for (const surface of ['guide', 'gallery'] as const) {
     await expect(control).toHaveAttribute('data-changes', '010');
 
     await control.evaluate((input: HTMLInputElement) => { input.disabled = true; });
+    await expect(control).toBeDisabled();
     await expect(label).toHaveCSS('cursor', 'not-allowed');
-    await label.click();
+    const disabledLabel = (await label.boundingBox())!;
+    await page.mouse.click(disabledLabel.x + disabledLabel.width / 2, disabledLabel.y + disabledLabel.height / 2);
     await expect(control).toHaveAttribute('data-changes', '010');
   });
 }
@@ -59,9 +61,17 @@ test.describe('emulated touch', () => {
     const label = preview.getByText(name, { exact: true });
     await watchChanges(control);
     await label.tap();
+    await expect(control).toHaveAttribute('data-changes', '0');
     await control.tap();
+    await expect(control).toHaveAttribute('data-changes', '01');
     const bounds = (await label.locator('..').boundingBox())!;
-    await page.touchscreen.tap(bounds.x + bounds.width + 4, bounds.y + bounds.height / 2);
+    // Allow native touch target adjustment and stay inside the preview, away from its label.
+    const blank = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height + 28 };
+    expect(await page.evaluate(({ x, y }) => {
+      const hit = document.elementFromPoint(x, y);
+      return Boolean(hit?.closest('.preview')) && !hit?.closest('label');
+    }, blank)).toBe(true);
+    await page.touchscreen.tap(blank.x, blank.y);
     await expect(control).toHaveAttribute('data-changes', '01');
   });
 });
