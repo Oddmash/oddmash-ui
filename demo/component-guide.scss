@@ -46,10 +46,6 @@
 
 .guide-skeleton-example {
   inline-size: min(100%, var(--om-semantic-dimension-rem-12));
-
-  @media (prefers-reduced-motion: no-preference) {
-    .om-skeleton { animation-iteration-count: infinite; }
-  }
 }
 
 .guide-contents-example {
