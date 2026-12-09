@@ -236,8 +236,6 @@ test('gallery fits all supported languages at 320px and passes accessibility che
   }
 });
 
-const hasRunningLoop = (preview: Locator) => preview.locator('.gallery-replay-frame').count().then(count => count > 0);
-
 test('hover leaves playback running and each card can freeze and resume its own frame', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1100 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -247,9 +245,9 @@ test('hover leaves playback running and each card can freeze and resume its own 
   const other = page.locator('.gallery-sample[data-preview="input"]');
   await preview.scrollIntoViewIfNeeded();
   const frame = preview.locator('.gallery-replay-frame');
-  const otherFrame = other.locator('.gallery-replay-frame');
   await expect(frame).toBeVisible();
-  await expect(otherFrame).toBeVisible();
+  await expect(other.getByRole('textbox', { name: 'Project name' })).toBeVisible();
+  await expect(other).toHaveAttribute('data-in-view', 'true');
   await expect(page.locator('.gallery-tools .gallery-motion-toggle')).toHaveCount(0);
 
   await preview.hover();
@@ -266,10 +264,10 @@ test('hover leaves playback running and each card can freeze and resume its own 
   await expect(preview).toHaveAttribute('data-mode', 'paused');
   await expect(frame).toHaveAttribute('data-om-motion', 'none');
   const pausedStep = await frame.getAttribute('data-step');
-  const otherStep = await otherFrame.getAttribute('data-step');
+  const otherStep = await other.getAttribute('data-live-step');
   await page.clock.runFor(1600);
   await expect(frame).toHaveAttribute('data-step', pausedStep!);
-  await expect(otherFrame).not.toHaveAttribute('data-step', otherStep!);
+  await expect(other).not.toHaveAttribute('data-live-step', otherStep!);
 
   const resume = preview.getByRole('button', { name: 'Resume Button preview', exact: true });
   await resume.press('Enter');
@@ -345,15 +343,21 @@ test('notification stacks and overlay states are visible without activating thei
 
 test('controlled replay shows distinct prop values and stops when the card leaves view', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
   await page.goto('/#/overview');
   const slider = page.locator('[data-preview="slider"]');
-  await expect(slider.locator('.gallery-playback')).toBeEmpty();
-  await slider.scrollIntoViewIfNeeded();
-  const range = slider.locator('.gallery-playback input[type="range"]');
+  const range = slider.getByRole('slider', { name: 'Width' });
   await expect(range).toHaveValue('220');
+  await slider.scrollIntoViewIfNeeded();
+  await expect(slider).toHaveAttribute('data-in-view', 'true');
+  await page.clock.runFor(previewTokens.galleryStepDurations[0] + 10);
   await expect(range).toHaveValue('380');
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(slider.locator('.gallery-playback')).toBeEmpty();
+  await expect(slider).not.toHaveAttribute('data-in-view');
+  const lastValue = await range.inputValue();
+  await page.clock.runFor(2800);
+  await expect(range).toHaveValue(lastValue);
 });
 
 test('a gallery link updates its existing status region without leaving the page', async ({ page }) => {
@@ -375,7 +379,7 @@ test('reduced motion leaves previews still until keyboard interaction and preser
   const preview = page.locator('.gallery-sample[data-preview="switch"]');
   await preview.scrollIntoViewIfNeeded();
   await expect(preview).toHaveAttribute('data-mode', 'paused');
-  await expect.poll(() => hasRunningLoop(preview)).toBe(false);
+  await expect(preview).toHaveAttribute('data-live-step', '0');
 
   const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
   await expect(toggle).toBeVisible();
@@ -522,15 +526,17 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
 test.describe('touch gallery', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('the first tap reveals the live control without activating it or navigating', async ({ page }) => {
+  test('the first tap activates the live Switch without navigating', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
     await page.goto('/#/overview');
     const preview = page.locator('.gallery-sample[data-preview="switch"]');
     const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
     const checked = await toggle.isChecked();
 
     await preview.scrollIntoViewIfNeeded();
-    await preview.getByRole('button', { name: 'Try it — Switch' }).tap();
-    await expect(toggle).toBeChecked({ checked });
+    await expect(preview.getByRole('button', { name: 'Try it — Switch' })).toHaveCount(0);
     await toggle.tap();
     await expect(toggle).toBeChecked({ checked: !checked });
     await expect(page).toHaveURL(/#\/overview$/);

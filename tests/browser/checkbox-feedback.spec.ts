@@ -17,10 +17,13 @@ for (const surface of ['guide', 'gallery'] as const) {
       : page.locator('.gallery-sample[data-preview="checkbox"]');
     if (surface === 'gallery') {
       await preview.scrollIntoViewIfNeeded();
-      await preview.getByRole('button', { name: 'Try it — Checkbox' }).click();
+      await expect(preview.getByRole('button', { name: 'Try it — Checkbox' })).toHaveCount(0);
+      await preview.getByRole('button', { name: 'Pause Checkbox preview' }).click();
     }
     const control = preview.getByRole('checkbox', { name });
     const label = preview.getByText(name, { exact: true });
+    const initial = await control.isChecked();
+    const expected = initial ? '010' : '101';
     await watchChanges(control);
     await label.hover();
     await expect(label).toHaveCSS('cursor', 'pointer');
@@ -31,23 +34,23 @@ for (const surface of ['guide', 'gallery'] as const) {
     { x: bounds.x + bounds.width + 4, y: bounds.y + bounds.height / 2 })).not.toBe('pointer');
 
     await label.click();
-    await expect(control).not.toBeChecked();
+    await expect(control).toBeChecked({ checked: !initial });
     await control.click();
-    await expect(control).toBeChecked();
+    await expect(control).toBeChecked({ checked: initial });
     await page.mouse.click(bounds.x + bounds.width + 4, bounds.y + bounds.height / 2);
-    await expect(control).toHaveAttribute('data-changes', '01');
+    await expect(control).toHaveAttribute('data-changes', expected.slice(0, 2));
 
     await control.focus();
     await control.press('Space');
     await expect(control).toBeFocused();
-    await expect(control).toHaveAttribute('data-changes', '010');
+    await expect(control).toHaveAttribute('data-changes', expected);
 
     await control.evaluate((input: HTMLInputElement) => { input.disabled = true; });
     await expect(control).toBeDisabled();
     await expect(label).toHaveCSS('cursor', 'not-allowed');
     const disabledLabel = (await label.boundingBox())!;
     await page.mouse.click(disabledLabel.x + disabledLabel.width / 2, disabledLabel.y + disabledLabel.height / 2);
-    await expect(control).toHaveAttribute('data-changes', '010');
+    await expect(control).toHaveAttribute('data-changes', expected);
   });
 }
 
