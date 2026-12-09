@@ -218,7 +218,7 @@ export const getComponentPreviews = (
   'date-picker': <DatePicker label={t('Date')} minYear={2025} maxYear={2027} locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-25" />,
   'date-range-picker': <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} minYear={2025} maxYear={2027} locale={locale} labels={pickerLabels(t)} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} invalidMessage={t('End date must not precede start date.')} />,
   checkbox: (
-    <label className="example-choice example-checkbox-label">
+    <label className="example-choice">
       <Checkbox name="events" value="keyboard" defaultChecked />
       <span>{t('Capture keyboard events')}</span>
     </label>
@@ -227,18 +227,19 @@ export const getComponentPreviews = (
     <Field legend={t('Event order')}>
       <div className="example-primitives">
         <label className="example-choice">
-          <Radio name="order" value="newest" defaultChecked />{' '}
-          {t('Newest first')}
+          <Radio name="order" value="newest" defaultChecked />
+          <span>{t('Newest first')}</span>
         </label>
         <label className="example-choice">
-          <Radio name="order" value="oldest" /> {t('Oldest first')}
+          <Radio name="order" value="oldest" />
+          <span>{t('Oldest first')}</span>
         </label>
       </div>
     </Field>
   ),
   switch: (
     <label className="example-choice">
-      <Switch defaultChecked /> {t('Capture interactions')}
+      <Switch defaultChecked /> <span>{t('Capture interactions')}</span>
     </label>
   ),
   field: (
