@@ -438,6 +438,17 @@ select.om-select {
   outline-offset: calc(-1 * var(--om-semantic-dimension-px-1));
 }
 
+// A selected Radio can lose :focus-visible after native arrow-key navigation
+// in WebKit. Keep focus visible on the selected control in that case too.
+:is(.om-radio:focus-visible, .om-radio:checked:focus, .om-pagination > :is(a, button):focus-visible) {
+  outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
+  outline-offset: var(--om-semantic-focus-offset);
+
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .om-spinner {
     animation: none;
