@@ -4,7 +4,9 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   Input,
+  Switch,
   Tabs,
   TabsContent,
   TabsList,
@@ -16,6 +18,12 @@ type Interaction = { type: string; target: string; key?: string };
 const InteractionLab = () => {
   const { t } = useLocale();
   const fieldId = useId();
+  const mixedRef = (element: HTMLInputElement | null) => {
+    if (element && !element.dataset.initialized) {
+      element.indeterminate = true;
+      element.dataset.initialized = 'true';
+    }
+  };
   const [events, setEvents] = useState<Interaction[]>([]);
   const [status, setStatus] = useState('');
   const latest = events.at(-1);
@@ -63,7 +71,15 @@ const InteractionLab = () => {
             required
             data-target="Project name"
           />
-          <Button type="submit" size="sm" data-target="Save project">
+          <label className="lab-choice">
+            <Checkbox ref={mixedRef} name="capture" data-target="Capture keyboard events" />
+            {t('Capture keyboard events')}
+          </label>
+          <label className="lab-choice">
+            <Switch name="notifications" data-target="Notifications" />
+            {t('Notifications')}
+          </label>
+          <Button type="submit" data-target="Save project">
             {t('Save project')}
           </Button>
           <p className="lab-status" role="status">

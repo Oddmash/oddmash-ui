@@ -46,10 +46,10 @@
   cursor: pointer;
   gap: var(--om-semantic-space-sm);
   @include motion.enabled {
-    transition: background-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-      border-color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-      color var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
-      opacity var(--om-semantic-motion-duration) var(--om-semantic-motion-ease),
+    transition: background-color var(--om-semantic-duration-ms-160) var(--om-semantic-motion-ease),
+      border-color var(--om-semantic-duration-ms-160) var(--om-semantic-motion-ease),
+      color var(--om-semantic-duration-ms-160) var(--om-semantic-motion-ease),
+      opacity var(--om-semantic-duration-ms-160) var(--om-semantic-motion-ease),
       box-shadow var(--om-semantic-motion-press-duration) var(--om-semantic-motion-press-ease);
   }
   &:disabled {
@@ -58,15 +58,12 @@
   }
 }
 .om-button:where(:not(.om-button--sm, .om-button--icon)) {
-  border-radius: var(--om-radius-control, var(--om-semantic-radius-sm));
+  border-radius: var(--om-radius-control, var(--om-semantic-radius-md));
 }
 .om-button--primary {
   background: var(--om-semantic-color-action);
   color: var(--om-semantic-color-on-action);
   border-color: transparent;
-  &:hover:not(:disabled) {
-    background: var(--om-semantic-color-action-hover);
-  }
 }
 .om-button--secondary {
   background: var(--om-semantic-color-surface);
@@ -75,9 +72,35 @@
   background: transparent;
   border-color: transparent;
 }
-.om-button--secondary:hover:not(:disabled),
-.om-button--ghost:hover:not(:disabled) {
-  background: var(--om-semantic-color-bg);
+@media (hover: hover) and (pointer: fine) {
+  .om-button--link.om-button--primary:hover { background: var(--om-semantic-color-action-hover); }
+  .om-button--link:is(.om-button--secondary, .om-button--ghost):hover { background: var(--om-semantic-color-bg); }
+
+  button.om-button:hover:not(:disabled, [aria-disabled='true'], :focus-visible, :active) {
+    --om-button-edge: color-mix(in srgb, var(--om-semantic-color-text) 24%, transparent);
+
+    &.om-button--primary {
+      --om-button-edge: color-mix(in srgb, var(--om-semantic-color-on-action) 42%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      @include motion.enabled {
+        animation: om-button-edge var(--om-semantic-duration-ms-240) ease-in-out 2;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      border-color: var(--om-button-edge);
+    }
+  }
+}
+@keyframes om-button-edge {
+  0%, 100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: inset 0 0 var(--om-semantic-dimension-px-3) var(--om-semantic-dimension-px-1) var(--om-button-edge);
+  }
 }
 .om-button--sm {
   min-height: var(--om-semantic-control-small);
@@ -89,14 +112,18 @@
   min-width: 0;
   border: var(--om-semantic-border-width) var(--om-semantic-border-style)
     var(--om-semantic-color-border);
-  border-radius: var(--om-radius-control, var(--om-semantic-radius-sm));
+  border-radius: var(--om-radius-control, var(--om-semantic-radius-md));
   padding: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
   background: var(--om-semantic-color-bg);
   &::placeholder {
     color: var(--om-semantic-color-muted);
   }
-  &[aria-invalid='true'] {
+  &[aria-invalid='true'],
+  &:user-invalid {
     border-color: var(--om-semantic-color-danger);
+  }
+  @include motion.enabled {
+    transition: background-color var(--om-semantic-duration-ms-160) var(--om-semantic-motion-ease);
   }
   &:disabled {
     opacity: var(--om-semantic-number-opacity-0-5);
@@ -245,15 +272,13 @@
   box-shadow: var(--om-semantic-shadow);
 }
 :is(
-  .om-button,
-  .om-tabs-trigger,
   .om-tabs-content,
   .om-dialog-content
 ):focus-visible {
   outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
   outline-offset: calc(-1 * var(--om-semantic-dimension-px-1));
 }
-:is(.om-input, .om-textarea, .om-select):focus-visible {
+:is(.om-textarea, .om-select):focus-visible {
   outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
   outline-offset: calc(-1 * var(--om-semantic-dimension-px-1));
 
@@ -261,6 +286,10 @@
   &:user-invalid {
     outline-offset: calc(-1 * var(--om-semantic-dimension-px-3));
   }
+}
+:is(.om-button, .om-input, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
+  outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
+  outline-offset: var(--om-semantic-focus-offset);
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.om-button, .om-tabs-trigger, .om-toggle-group-item, .om-checkbox):active:not(
@@ -274,7 +303,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .om-button,
-  .om-tabs-trigger {
+  .om-tabs-trigger,
+  .om-input {
     transition: none;
   }
 }
@@ -285,7 +315,13 @@
     border: var(--om-semantic-border-width) solid ButtonText;
   }
   .om-tabs-trigger[data-state='active'] {
-    outline: var(--om-semantic-focus-width) solid Highlight;
+    border-block-end: var(--om-semantic-focus-width) solid Highlight;
+  }
+  .om-input:is([aria-invalid='true'], :user-invalid) {
+    border-style: dashed;
+  }
+  :is(.om-button, .om-input, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
+    outline-color: Highlight;
   }
 }
 

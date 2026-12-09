@@ -174,7 +174,7 @@ export const details: Record<
       ['leadingIcon', 'ReactNode', 'None'],
       ['ref', 'HTMLInputElement', 'None'],
     ],
-    code: `<label htmlFor="project">Project name</label>\n<Input id="project" placeholder="Your next idea"\n  aria-describedby="project-hint"\n  leadingIcon={\n    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">\n      <path d="M3 6h6l2 2h10v11H3z" />\n    </svg>\n  } />\n<p id="project-hint">Use a short, memorable name.</p>`,
+    code: `<label htmlFor="project">Project name</label>\n<Input id="project" placeholder="Your next idea"\n  aria-describedby="project-hint"\n  leadingIcon={\n    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">\n      <path d="M3 6h6l2 2h10v11H3z" />\n    </svg>\n  } />\n<p id="project-hint">Use a short, memorable name.</p>\n<label htmlFor="repository">Repository URL</label>\n<Input id="repository" defaultValue="not-a-url"\n  aria-invalid="true" aria-describedby="repo-error" />\n<p id="repo-error">Enter a valid repository URL.</p>`,
   },
   card: {
     exports: 'Card, Badge',
@@ -204,9 +204,9 @@ export const details: Record<
     code: `<Badge>Draft</Badge>\n<Badge tone="accent">Active</Badge>\n<Badge tone="active">Running</Badge>\n<Badge>Waiting</Badge>\n<Badge tone="success">Succeeded</Badge>\n<Badge tone="danger">Failed</Badge>\n<Badge tone="warning">Attention required</Badge>\n<Badge>Unknown</Badge>\n<Badge>v${packageVersion}</Badge>`,
   },
   tabs: {
-    exports: 'Tabs, TabsList, TabsTrigger, TabsContent',
+    exports: 'Tabs, TabsList, TabsTrigger, TabsContent, Input',
     usage:
-      'Use tabs for related views and links for site navigation. Keep tab names short and distinct. Set indicatorMotion="slide" on TabsList to opt into the moving indicator.',
+      'Use tabs for related views and links for site navigation. Keep tab names short and distinct. TabsList moves the underline by default. Set indicatorMotion="static" for a fixed underline.',
     accessibility:
       'Label TabsList. Arrow keys move between enabled tabs; Home and End jump to the edges. Radix manages selection, focus, and panel relationships.',
     props: [
@@ -214,9 +214,9 @@ export const details: Record<
       ['onValueChange', '(value: string) => void', 'None'],
       ['orientation', 'horizontal | vertical', 'horizontal'],
       ['activationMode', 'automatic | manual', 'automatic'],
-      ['indicatorMotion (TabsList)', "'slide'", 'None'],
+      ['indicatorMotion (TabsList)', "'slide' | 'static'", 'slide'],
     ],
-    code: `<Tabs defaultValue="activity">\n  <TabsList aria-label="Project views" indicatorMotion="slide">\n    <TabsTrigger value="activity">Activity</TabsTrigger>\n    <TabsTrigger value="settings">Settings</TabsTrigger>\n  </TabsList>\n  <TabsContent value="activity">No new events.</TabsContent>\n  <TabsContent value="settings">Project settings.</TabsContent>\n</Tabs>`,
+    code: `<Tabs defaultValue="activity">\n  <TabsList aria-label="Project views">\n    <TabsTrigger value="activity">Activity</TabsTrigger>\n    <TabsTrigger value="settings">Settings</TabsTrigger>\n    <TabsTrigger value="members" disabled>Members</TabsTrigger>\n  </TabsList>\n  <TabsContent value="activity">\n    <strong>Project created</strong>\n    <p>Ready for your next idea.</p>\n    <span>Just now</span>\n  </TabsContent>\n  <TabsContent value="settings">\n    <label htmlFor="tab-project">Project name</label>\n    <Input id="tab-project" defaultValue="Interaction Inspector" />\n  </TabsContent>\n</Tabs>`,
   },
   dialog: {
     exports: 'Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose, Button, Input',
