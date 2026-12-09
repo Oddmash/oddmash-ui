@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
-import { PassiveReplayPreview, usesPassiveReplay, useGalleryReplayStep, type PreviewId } from './gallery-playback';
+import { useGalleryReplayStep, type PreviewId } from './gallery-playback';
 import { GalleryLiveExample } from './gallery-live-examples';
 import { LiveReplayPreview, useLiveReplayInteraction, usesLiveReplay } from './gallery-live-replay';
 import {
@@ -110,15 +110,14 @@ const GalleryStage = ({
   const [resetVersion, setResetVersion] = useState(0);
   const liveStage = useRef<HTMLDivElement>(null);
   const liveReplay = usesLiveReplay(id);
-  const passiveReplay = usesPassiveReplay(id);
   const cue = motionCueSamples.has(id);
-  const hasPlayback = liveReplay || passiveReplay || cue;
+  const hasPlayback = liveReplay || cue;
   const liveInteraction = useLiveReplayInteraction(liveStage, liveReplay || id === 'tooltip');
   const stopped = paused || edited;
   const mode = !hasPlayback ? 'static' :
     liveInteraction.active ? 'interactive' : stopped || reduced ? 'paused' : 'loop';
   const running = mode === 'loop' && inView && documentVisible;
-  const step = useGalleryReplayStep(running && (liveReplay || passiveReplay));
+  const step = useGalleryReplayStep(running && liveReplay);
   const motionLabel = t(reduced ? '{component} preview paused by reduced motion' : stopped ? 'Resume {component} preview' : 'Pause {component} preview')
     .replace('{component}', label);
   const toggle = () => {
@@ -137,7 +136,6 @@ const GalleryStage = ({
     <li data-gallery-shape={galleryShapes[id]}>
       <div className="gallery-sample" data-preview={id} data-mode={mode} data-in-view={inView || undefined}
         data-live-step={liveReplay ? step : undefined}
-        data-replay-step={passiveReplay ? step : undefined}
         onPointerLeave={liveInteraction.leave}
         data-om-motion={id === 'clipboard-button' ? 'fold' : undefined}>
         {hasPlayback && <IconButton className="gallery-motion-toggle" variant="ghost" size="sm"
@@ -151,7 +149,7 @@ const GalleryStage = ({
           {liveReplay ? (
             <LiveReplayPreview id={id} step={step} resetVersion={resetVersion}
               onEdit={() => setEdited(true)} interactive={liveInteraction.active} />
-          ) : passiveReplay ? <PassiveReplayPreview id={id} step={step} /> : children(running)}
+          ) : children(running)}
         </div>
       </div>
       {caption}

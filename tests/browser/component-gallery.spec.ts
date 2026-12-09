@@ -240,34 +240,34 @@ test('gallery fits all supported languages at 320px and passes accessibility che
 });
 
 test('hover leaves playback running and only the requested preview pauses', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.setViewportSize({ width: 1280, height: 2300 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
   await page.goto('/#/overview');
-  const card = page.locator('[data-preview="card"]');
-  const other = page.locator('[data-preview="input"]');
+  const card = page.locator('[data-preview="input"]');
+  const other = page.locator('[data-preview="textarea"]');
   await card.scrollIntoViewIfNeeded();
   await expect(card).toHaveAttribute('data-in-view', 'true');
   await expect(other).toHaveAttribute('data-in-view', 'true');
   await card.hover();
-  const before = await card.getAttribute('data-replay-step');
+  const before = await card.getAttribute('data-live-step');
   await page.clock.runFor(1600);
-  await expect(card).not.toHaveAttribute('data-replay-step', before!);
-  const pause = card.getByRole('button', { name: 'Pause Card preview' });
+  await expect(card).not.toHaveAttribute('data-live-step', before!);
+  const pause = card.getByRole('button', { name: 'Pause Input preview' });
   const [cardBox, buttonBox] = await Promise.all([card.boundingBox(), pause.boundingBox()]);
   expect(buttonBox!.x + buttonBox!.width / 2).toBeGreaterThan(cardBox!.x + cardBox!.width / 2);
   expect(buttonBox!.y + buttonBox!.height / 2).toBeLessThan(cardBox!.y + cardBox!.height / 2);
   await pause.click();
   await expect(card).toHaveAttribute('data-mode', 'paused');
-  const pausedStep = await card.getAttribute('data-replay-step');
+  const pausedStep = await card.getAttribute('data-live-step');
   const otherStep = await other.getAttribute('data-live-step');
   await page.clock.runFor(1600);
-  await expect(card).toHaveAttribute('data-replay-step', pausedStep!);
+  await expect(card).toHaveAttribute('data-live-step', pausedStep!);
   await expect(other).not.toHaveAttribute('data-live-step', otherStep!);
-  await card.getByRole('button', { name: 'Resume Card preview' }).press('Enter');
+  await card.getByRole('button', { name: 'Resume Input preview' }).press('Enter');
   await expect(pause).toBeFocused();
   await page.clock.runFor(1600);
-  await expect(card).not.toHaveAttribute('data-replay-step', pausedStep!);
+  await expect(card).not.toHaveAttribute('data-live-step', pausedStep!);
 });
 
 test('every card omits the entry overlay and Button acts on the first click', async ({ page }) => {
