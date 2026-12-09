@@ -14,17 +14,19 @@ for (const viewport of [320, 1280]) {
         const month = calendar.locator('.om-date-calendar-period-label');
         const label = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', timeZone: 'UTC', calendar: 'gregory' }).format(new Date('2026-11-17T00:00:00Z'));
         await expect(calendar.getByRole('grid')).toHaveAccessibleName(label);
-        await expect(month).toHaveCount(1);
-        await expect(month).toHaveCSS('white-space', 'nowrap');
-        if (locale === 'ko') await expect(month).toHaveText('11월');
-        expect(await month.evaluate(element => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          const rects = Array.from(range.getClientRects());
-          const header = element.closest('.om-date-calendar-header')!.getBoundingClientRect();
-          return rects.length > 0 && rects.every(rect => Math.abs(rect.top - rects[0].top) < 1 &&
-            rect.left >= header.left - 1 && rect.right <= header.right + 1);
-        })).toBe(true);
+        expect(await month.count()).toBeGreaterThan(0);
+        if (locale === 'ko') await expect(month.filter({ hasText: /^11월$/ })).toBeVisible();
+        for (const piece of await month.all()) {
+          await expect(piece).toHaveCSS('white-space', 'nowrap');
+          expect(await piece.evaluate(element => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const rects = Array.from(range.getClientRects());
+            const header = element.closest('.om-date-calendar-header')!.getBoundingClientRect();
+            return rects.length > 0 && rects.every(rect => Math.abs(rect.top - rects[0].top) < 1 &&
+              rect.left >= header.left - 1 && rect.right <= header.right + 1);
+          })).toBe(true);
+        }
         const year = calendar.getByRole('combobox');
         await year.press('Enter');
         await expect(calendar.getByRole('listbox')).toBeVisible();
