@@ -101,3 +101,43 @@ test('guide section links survive reload and focus their corresponding heading',
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport();
 });
+
+test('Breadcrumbs guide shows the same local selection in Preview and Code', async ({ page }) => {
+  await page.goto('/?lang=en#/breadcrumbs');
+  const preview = page.getByRole('tabpanel', { name: 'Preview' });
+  const crumb = preview.getByRole('button', { name: 'Foundations' });
+  await crumb.press('Enter');
+  await expect(crumb).toBeFocused();
+  await expect(crumb).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  const code = page.getByRole('tabpanel', { name: 'Code' });
+  await expect(code).toContainText('useState');
+  await expect(code).toContainText('setSelected(page)');
+  await expect(code).toContainText('<button');
+  await page.getByRole('tab', { name: 'Preview', exact: true }).click();
+  await expect(crumb).toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveURL(/#\/breadcrumbs$/);
+});
+
+test('Inline Loading guide shows the same save lifecycle in Preview and Code', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?lang=en#/inline-loading');
+  const preview = page.getByRole('tabpanel', { name: 'Preview' });
+  const status = preview.getByRole('status');
+  const trigger = preview.getByRole('button', { name: 'Save project' });
+  await expect(status).toHaveAttribute('data-state', 'idle');
+  await trigger.press('Enter');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-disabled', 'true');
+  await expect(status).toHaveAttribute('data-state', 'loading');
+  await page.clock.runFor(800);
+  await expect(status).toHaveAttribute('data-state', 'success');
+  await expect(status).toContainText('Project saved');
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  const code = page.getByRole('tabpanel', { name: 'Code' });
+  await expect(code).toContainText('Button, InlineLoading');
+  await expect(code).toContainText("setState('loading')");
+  await expect(code).toContainText("setState('success')");
+  await page.getByRole('tab', { name: 'Preview', exact: true }).click();
+  await expect(status).toHaveAttribute('data-state', 'success');
+});

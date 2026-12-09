@@ -24,8 +24,33 @@ export const extendedComponents = {
     usage: 'Keep the status mounted while idle. Supply a short label for loading, success, and error as the operation changes state.',
     accessibility: 'The live region announces text politely. Decorative indicators stay hidden from assistive technology.',
     props: [['state', 'idle | loading | success | error', 'loading'], ['label', 'string', 'Required']],
-    exports: 'InlineLoading',
-    code: '<InlineLoading state="loading" label="Saving project" />',
+    exports: 'Button, InlineLoading',
+    reactImports: ['useEffect', 'useState'],
+    code: `const Example = () => {
+  const [state, setState] = useState<'idle' | 'loading' | 'success'>('idle');
+
+  useEffect(() => {
+    if (state !== 'loading') return;
+    const timer = window.setTimeout(() => setState('success'), 800);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
+  return (
+    <div>
+      <Button
+        size="sm"
+        aria-disabled={state === 'loading' || undefined}
+        onClick={() => { if (state !== 'loading') setState('loading'); }}
+      >
+        Save project
+      </Button>
+      <InlineLoading
+        state={state}
+        label={state === 'success' ? 'Project saved' : 'Saving project'}
+      />
+    </div>
+  );
+};`,
   },
   "link-controls": {
     "title": "Link Controls",
@@ -486,12 +511,34 @@ export const SaveNotice = () => (
     group: 'Navigation',
     description: 'Show the current page within a hierarchy.',
     usage:
-      'Render list items with links to parent pages. Use aria-current on the current item.',
+      'Use links to parent pages in a site hierarchy. Set aria-current="page" on the current item. The demo uses buttons to let you change the current crumb on this page.',
     accessibility:
       'Give the landmark a distinct accessible name when the page has multiple navigation regions.',
     props: [['aria-label', 'string', 'Breadcrumb']],
     exports: 'Breadcrumbs',
-    code: '<Breadcrumbs aria-label="Example breadcrumb">\n  <li><a href="#/overview">Overview</a></li>\n  <li><a href="#/colors">Foundations</a></li>\n  <li><span aria-current="page">Colors</span></li>\n</Breadcrumbs>',
+    reactImports: ['useState'],
+    code: `const Example = () => {
+  const [selected, setSelected] = useState('Colors');
+
+  return (
+    <Breadcrumbs aria-label="Example breadcrumb">
+      {['Overview', 'Foundations', 'Colors'].map((page) => (
+        <li key={page}>
+          <button
+            type="button"
+            aria-current={page === selected ? 'page' : undefined}
+            onClick={(event) => {
+              setSelected(page);
+              event.currentTarget.focus();
+            }}
+          >
+            {page}
+          </button>
+        </li>
+      ))}
+    </Breadcrumbs>
+  );
+};`,
   },
   pagination: {
     title: 'Pagination',
