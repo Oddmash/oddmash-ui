@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Accordion, Avatar, Badge, BottomNavigation, Breadcrumbs, Button, ButtonLink, Card, Checkbox, CodeBlock, CodeBlockContent,
-  EmptyState, Field, InlineLoading, Input, LinkCard, LocalePicker, Pagination, SummaryList,
-  Progress, Prose, Radio, ScrollHeader, Separator, Skeleton, Slider, Spinner, Switch,
+  Accordion, Avatar, Badge, BottomNavigation, Breadcrumbs, Button, ButtonLink, Card, CodeBlock, CodeBlockContent,
+  EmptyState, InlineLoading, Input, LinkCard, LocalePicker, Pagination, SummaryList,
+  Progress, Prose, ScrollHeader, Separator, Skeleton, Spinner,
   Table, TableOfContents, Tabs, TabsContent, TabsList, TabsTrigger,
   Toast, ToastViewport, ToggleGroup, ToggleGroupItem,
 } from '@oddmash/ui';
-import type { LiveReplayPilotId } from './gallery-live-replay';
+import type { LiveReplayId } from './gallery-live-replay';
 import { DocsNavigationStage } from './docs-navigation-previews';
 import type { ComponentId } from './content';
 import type { MobileGalleryId } from './gallery-mobile-examples';
@@ -15,7 +15,7 @@ import previewTokens from './preview-tokens.json';
 import './gallery-playback.scss';
 
 export type PreviewId = Exclude<ComponentId, 'date-picker' | 'date-range-picker' | 'date-select'> | MobileGalleryId;
-type LayerReplayId = Exclude<PreviewId, LiveReplayPilotId>;
+type LayerReplayId = Exclude<PreviewId, LiveReplayId>;
 type Translate = (text: string) => string;
 const overlayTitles = {
   dialog: 'Project settings',
@@ -100,31 +100,11 @@ const PreviewState = ({ id, step }: { id: LayerReplayId; step: number }) => {
       return <Button aria-busy={step === 1} variant={step === 3 ? 'secondary' : 'primary'}>
         {step === 1 && <Spinner />}{t(step === 2 ? 'Project created' : 'Create project')}
       </Button>;
-    case 'input':
-      return <label className="gallery-sample-stack">{t('Project name')}
-        <Input value={step === 0 ? '' : step === 1 ? 'Odd' : 'Oddmash'} placeholder={t('Your next idea')} readOnly />
-      </label>;
     case 'card':
       return <Card className="gallery-sample-card"><strong>Interaction Inspector</strong>
         <Badge tone={tone}>{t(changed ? 'Active' : 'Project updated')}</Badge></Card>;
     case 'badge':
       return <Badge tone={step === 1 ? 'warning' : tone}>{t(step === 1 ? 'Loading' : step === 2 ? 'Success' : 'Notice')}</Badge>;
-    case 'switch':
-      return <label className="example-choice"><Switch checked={changed} readOnly />{t('Capture interactions')}</label>;
-    case 'checkbox':
-      return <label className="example-choice"><Checkbox checked={changed} readOnly />{t('Capture keyboard events')}</label>;
-    case 'field':
-      return <Field legend={t('Events to capture')}><div className="gallery-replay-stack">
-        <label className="example-choice"><Checkbox checked readOnly />{t('Focus')}</label>
-        <label className="example-choice"><Checkbox checked={changed} readOnly />{t('Pointer')}</label>
-      </div></Field>;
-    case 'radio':
-      return <Field legend={t('Event order')}><div className="gallery-replay-stack">
-        <label className="example-choice"><Radio checked={!changed} readOnly />{t('Newest first')}</label>
-        <label className="example-choice"><Radio checked={changed} readOnly />{t('Oldest first')}</label>
-      </div></Field>;
-    case 'slider':
-      return <label className="gallery-sample-stack">{t('Width')}<Slider min={100} max={600} value={[220, 380, 520, 320][step]} readOnly /></label>;
     case 'progress':
       return <Progress className="gallery-playback-progress" max={100} value={progress} data-om-progress-motion />;
     case 'spinner':
