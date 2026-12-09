@@ -14,8 +14,8 @@ test('sliding tab indicator reverses without delaying selection or moving focus'
   await expect(list).toHaveAttribute('data-om-tabs-indicator-ready', '');
   const start = await offset(list);
   await list.evaluate(element => {
-    const observe = (event: TransitionEvent) => {
-      if (event.target !== element || event.propertyName !== 'transform') return;
+    const observe = (event: Event) => {
+      if (!(event instanceof TransitionEvent) || event.target !== element || event.propertyName !== 'transform') return;
       const marker = element.getAnimations({ subtree: true }).find(animation =>
         'transitionProperty' in animation && animation.transitionProperty === 'transform',
       );
