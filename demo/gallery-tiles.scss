@@ -12,7 +12,7 @@ $tile-column-threshold: math.div($compact, 3);
   --gallery-tile-gap: var(--om-semantic-space-md);
   --gallery-tile-unit: calc((100cqi - (var(--gallery-tile-columns) - 1) * var(--gallery-tile-gap)) / var(--gallery-tile-columns));
   // Let a one-column tile grow with its contents without forcing a square row.
-  --gallery-tile-height: min(var(--gallery-tile-unit), 2.5 * var(--om-semantic-dimension-rem-4));
+  --gallery-tile-height: min(var(--gallery-tile-unit), var(--gallery-single-column-tile-height));
   display: grid;
   grid-template-columns: repeat(var(--gallery-tile-columns), minmax(0, 1fr));
   grid-auto-rows: minmax(var(--gallery-tile-height), auto);
