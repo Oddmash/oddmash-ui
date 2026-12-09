@@ -25,7 +25,7 @@ test('system theme tracks the operating system while explicit choices persist', 
   await expect(theme).toHaveText('System');
 });
 
-test('global search opens a modal from shortcut or trigger, navigates and opens the directory at the current page', async ({ page }) => {
+test('global search opens from shortcut or trigger, navigates, and restores focus on Escape', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 560 });
   await page.goto('/#/command-palette');
   const trigger = page.getByRole('button', { name: 'Search documentation' });
@@ -39,21 +39,6 @@ test('global search opens a modal from shortcut or trigger, navigates and opens 
   await search.press('Enter');
   await expect(searchDialog).toBeHidden();
   await expect(page.locator('#page-title')).toHaveText('Timeline filters');
-  const sidebar = page.locator('#docs-sidebar');
-  await expect(sidebar).toBeHidden();
-  await page.getByRole('button', { name: 'Toggle navigation' }).click();
-  const active = sidebar.getByRole('link', { name: 'Timeline filters', exact: true });
-  await expect(active).toHaveAttribute('aria-current', 'page');
-  const position = await sidebar.evaluate((element) => element.scrollTop);
-  expect(position).toBeGreaterThan(0);
-  expect(await active.evaluate((element) => {
-    const item = element.getBoundingClientRect();
-    const parent = element.closest('.sidebar')!.getBoundingClientRect();
-    return item.top >= parent.top - 1 && item.bottom <= parent.bottom + 1;
-  })).toBe(true);
-  await sidebar.getByRole('link', { name: 'Interaction monitor', exact: true }).click();
-  await expect(page.locator('#page-title')).toHaveText('Interaction monitor');
-  await expect(sidebar).toBeHidden();
   await trigger.click();
   await search.fill('does-not-exist-at-all');
   await expect(searchDialog.getByRole('status')).toHaveText('No pages found.');
@@ -62,75 +47,38 @@ test('global search opens a modal from shortcut or trigger, navigates and opens 
   await expect(trigger).toBeFocused();
 });
 
-test('the narrow directory filters localized pages and restores focus on dismissal', async ({ page }) => {
+test('the compact header keeps one localized discovery entry and no directory tab stop', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 520 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=ko#/button');
+  const shell = page.locator('.docs-top');
+  const trigger = shell.getByRole('button', { name: '문서 검색' });
+  const dialog = page.getByRole('dialog', { name: '문서 검색' });
+  const search = dialog.getByRole('combobox', { name: '문서 검색' });
 
-  const toggle = page.locator('button[aria-controls="docs-sidebar"]');
-  const directory = page.locator('#docs-sidebar');
-  const filter = directory.getByRole('searchbox', { name: '문서 목록에서 찾기' });
-  await toggle.press('Enter');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(directory.getByRole('heading', { name: '문서 목차', level: 2 })).toBeVisible();
-  await expect(directory.locator('[aria-current="page"]')).toBeFocused();
-  await expect(toggle.locator('svg path').first()).toHaveCSS('transition-duration', '0s');
-
-  await filter.fill('없음12345');
-  await expect(directory.getByRole('status')).toHaveText('검색 결과가 없습니다.');
-  await filter.press('Escape');
-  await expect(directory).toBeHidden();
-  await expect(toggle).toBeFocused();
-
-  await toggle.press('Enter');
-  await expect(filter).toHaveValue('');
-  await directory.getByRole('button', { name: '문서 탐색 닫기' }).press('Enter');
-  await expect(toggle).toBeFocused();
-
-  await toggle.press('Enter');
-  await filter.fill('타임라인 필터');
-  const result = directory.getByRole('link', { name: '타임라인 필터', exact: true });
-  await expect(result).toBeVisible();
-  const box = await directory.boundingBox();
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(320);
-  expect(box!.y + box!.height).toBeLessThanOrEqual(521);
-  await result.press('Enter');
-  await expect(directory).toBeHidden();
-  await expect(page.locator('#page-title')).toBeFocused();
+  await expect(shell.locator('#docs-sidebar, [aria-controls="docs-sidebar"], .menu-toggle')).toHaveCount(0);
+  await expect(shell.getByRole('button', { name: '문서 검색' })).toHaveCount(1);
+  await trigger.press('Enter');
+  await search.fill('없음12345');
+  await expect(dialog.getByRole('status')).toHaveText('검색 결과가 없습니다.');
+  await search.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await search.fill('타임라인 필터');
+  await expect(dialog.getByRole('option', { name: '타임라인 필터', exact: true })).toBeVisible();
+  await search.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#page-title')).toHaveText('타임라인 필터');
   await expect(page).toHaveURL(/#\/timeline-filters$/);
-});
 
-test('the documentation directory remains scrollable in a short viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 340 });
-  await page.goto('/#/timeline-filters');
-  await page.getByRole('button', { name: 'Toggle navigation' }).press('Enter');
-  const directory = page.locator('#docs-sidebar');
-  const active = directory.getByRole('link', { name: 'Timeline filters', exact: true });
-  await expect(active).toBeFocused();
-  await expect(active).toBeInViewport({ ratio: 1 });
-  expect(await directory.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+  await shell.locator('.docs-section-nav a[href="#/installation"]').press('Enter');
+  await expect(page).toHaveURL(/#\/installation$/);
+  await expect(page.locator('#page-title')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect.poll(() => page.locator('.docs-app').evaluate(element => {
     const measured = Number.parseFloat(getComputedStyle(element).getPropertyValue('--docs-sticky-inset'));
     return Math.abs(measured - element.querySelector('.docs-top')!.getBoundingClientRect().height);
   })).toBeLessThanOrEqual(1);
-});
-
-test('previous directory links stay below the sticky filter during keyboard traversal', async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 560 });
-  await page.goto('/#/timeline-filters');
-  await page.getByRole('button', { name: 'Toggle navigation' }).press('Enter');
-  const directory = page.locator('#docs-sidebar');
-  await expect(directory.getByRole('link', { name: 'Timeline filters' })).toBeFocused();
-
-  for (let index = 0; index < 12; index += 1) {
-    await page.keyboard.press('Shift+Tab');
-    const focused = directory.locator('a:focus');
-    await expect(focused).toHaveCount(1);
-    const header = await directory.locator('.docs-directory-header').boundingBox();
-    const link = await focused.boundingBox();
-    expect(link!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
-  }
 });
 
 test('named package icon links use shared motion controls and fit compact translated headers', async ({ page }) => {
@@ -199,14 +147,6 @@ test('compact controls and native setup links preserve locale and theme', async 
       await expect(page.locator('.gallery-compact-filter').getByRole('listbox')).toBeVisible();
       await filter.press('Escape');
       await expect(filter).toBeFocused();
-
-      const toggle = page.locator('button[aria-controls="docs-sidebar"]');
-      await toggle.press('Enter');
-      const directory = page.locator('#docs-sidebar');
-      await expect(directory.locator('[aria-current="page"]')).toBeFocused();
-      await page.keyboard.press('Escape');
-      await expect(directory).toBeHidden();
-      await expect(toggle).toBeFocused();
 
       await page.goto(`/?lang=${locale}#/button`);
       await expect(page.locator('.docs-section-links').getByText(sectionLabel, { exact: true })).toBeVisible();

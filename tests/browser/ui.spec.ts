@@ -83,15 +83,11 @@ test('a scrollable dialog contains overscroll on a short viewport', async ({ pag
   await expect(page.getByRole('button', { name: 'Edit project' })).toBeFocused();
 });
 
-test('navigation, search, live props, code, tokens and mobile menu work', async ({
+test('search, live props, code, tokens and compact header work', async ({
   page,
   context,
 }) => {
   await page.goto('/');
-  const navigation = page.getByRole('navigation', {
-    name: 'Documentation',
-    exact: true,
-  });
   const searchTrigger = page.getByRole('button', { name: 'Search documentation' });
   await searchTrigger.click();
   const searchDialog = page.getByRole('dialog', { name: 'Search documentation' });
@@ -146,8 +142,9 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   expect(await page.locator('html').getAttribute('data-copied')).toContain(
     'variant="secondary"',
   );
-  await page.getByRole('button', { name: 'Toggle navigation' }).click();
-  await navigation.getByRole('link', { name: 'Tabs', exact: true }).click();
+  await searchTrigger.click();
+  await search.fill('tabs');
+  await searchDialog.getByRole('option', { name: 'Tabs', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity' }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Settings' })).toHaveAttribute(
@@ -156,8 +153,8 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   );
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Activity' })).toBeFocused();
-  await page.getByRole('button', { name: 'Toggle navigation' }).click();
-  await navigation.getByRole('link', { name: 'Tokens', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Documentation sections' })
+    .getByRole('link', { name: 'Design tokens', exact: true }).click();
   const tokenTable = page.getByRole('table');
   await expect(
     tokenTable.getByRole('columnheader', { name: 'Light' }),
@@ -191,26 +188,16 @@ test('navigation, search, live props, code, tokens and mobile menu work', async 
   await page.reload();
   await expect(page.locator('#page-title')).toHaveText('Design tokens');
   await page.setViewportSize({ width: 375, height: 812 });
-  await expect(navigation).toBeHidden();
   await searchTrigger.click();
   await search.fill('dialog');
   await expect(searchDialog.getByRole('option', { name: 'Dialog', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(searchDialog).toBeHidden();
   await expect(searchTrigger).toBeFocused();
-  await expect(navigation).toBeHidden();
-  await page.getByRole('button', { name: 'Toggle navigation' }).click();
-  await navigation.getByRole('link', { name: 'Dialog', exact: true }).click();
-  await expect(navigation).toBeHidden();
-  const toggle = page.getByRole('button', { name: 'Toggle navigation' });
-  await toggle.focus();
-  await page.keyboard.press('Enter');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(navigation).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(navigation).toBeHidden();
-  await expect(toggle).toBeFocused();
+  await searchTrigger.click();
+  await search.fill('dialog');
+  await searchDialog.getByRole('option', { name: 'Dialog', exact: true }).click();
+  await expect(page.locator('#page-title')).toHaveText('Dialog');
   await page.getByRole('button', { name: 'Edit project' }).click();
   await page.getByLabel('Project name', { exact: true }).fill('A new idea');
   await page.getByRole('button', { name: 'Save changes' }).click();
@@ -480,7 +467,7 @@ test('wide layouts center both the gallery and the article without a permanent s
     for (const path of ['overview', 'button']) {
       await page.goto(`/#/${path}`);
       await expect(page.locator('#page-title')).toBeVisible();
-      await expect(page.locator('#docs-sidebar')).toBeHidden();
+      await expect(page.locator('#docs-sidebar')).toHaveCount(0);
       const breadcrumb = await page.locator(path === 'overview' ? '.gallery-heading' : '.breadcrumb').boundingBox();
       expect(breadcrumb).not.toBeNull();
       const leftSpace = breadcrumb!.x;
@@ -496,8 +483,10 @@ test('route navigation is static while components keep their motion', async ({ p
   await page.goto('/#/button');
   const content = page.locator('.route-content');
   await expect(content).toHaveCSS('animation-name', 'none');
-  await page.getByRole('button', { name: 'Toggle navigation' }).click();
-  await page.locator('#docs-sidebar').getByRole('link', { name: 'Select', exact: true }).click();
+  await page.getByRole('button', { name: 'Search documentation' }).click();
+  const searchDialog = page.getByRole('dialog', { name: 'Search documentation' });
+  await searchDialog.getByRole('combobox').fill('select');
+  await searchDialog.getByRole('option', { name: 'Select', exact: true }).click();
   await expect(page).toHaveURL(/#\/select$/);
   await expect(content).toHaveCSS('animation-name', 'none');
   const select = page.getByRole('combobox', { name: 'Environment' });
