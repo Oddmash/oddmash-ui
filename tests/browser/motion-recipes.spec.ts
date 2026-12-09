@@ -128,7 +128,9 @@ test('changing to reduced motion centers the magnetic label immediately', async 
   await page.goto('/#/motion-gallery/magnetic-button');
   const button = page.getByRole('button', { name: 'Pin preview' });
   const label = button.locator('.om-recipe-magnetic-label');
-  await button.hover({ position: { x: 1, y: 1 } });
+  // Keep the pointer away from the rounded corner, outside the painted hit region.
+  const bounds = (await button.boundingBox())!;
+  await button.hover({ position: { x: bounds.width / 4, y: bounds.height / 2 } });
   await expect(label).not.toHaveCSS('translate', 'none');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(label).toHaveCSS('translate', 'none');

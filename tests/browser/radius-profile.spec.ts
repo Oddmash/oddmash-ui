@@ -13,7 +13,7 @@ for (const theme of ['Light', 'Dark'] as const) {
       const standardInput = standard.getByRole('textbox', { name: 'Project name', exact: true });
       const softInput = soft.getByRole('textbox', { name: 'Project name', exact: true });
 
-      await expect(standardInput).toHaveCSS('border-radius', '6px');
+      await expect(standardInput).toHaveCSS('border-radius', '8px');
       await expect(softInput).toHaveCSS('border-radius', '10px');
       await expect(standard.locator('.om-card')).toHaveCSS('border-radius', '12px');
       await expect(soft.locator('.om-card')).toHaveCSS('border-radius', '16px');
@@ -63,7 +63,7 @@ test('the soft profile honors nested defaults and preserves compact controls', a
   const root = page.locator('html');
   await root.evaluate((element) => { element.dataset.omRadius = 'soft'; });
   const defaultInput = page.getByRole('region', { name: 'Default corners' }).getByRole('textbox').first();
-  await expect(defaultInput).toHaveCSS('border-radius', '6px');
+  await expect(defaultInput).toHaveCSS('border-radius', '8px');
   await page.goto('/#/input');
   await expect(page.locator('.playground .preview .om-input').first()).toHaveCSS('border-radius', '10px');
   const compact = page.getByRole('button', { name: 'Expand preview' });
