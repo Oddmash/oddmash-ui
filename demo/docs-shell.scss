@@ -163,29 +163,6 @@
 .directory-title { font-weight: var(--gallery-title-weight); }
 .directory-description { grid-column: 1 / -1; color: var(--om-semantic-color-muted); }
 
-.docs-steps {
-  display: grid;
-  gap: var(--om-semantic-space-md);
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-.docs-steps > li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--om-semantic-space-md);
-  counter-increment: step;
-}
-
-.docs-steps > li::before {
-  content: counter(step, decimal-leading-zero);
-  font-family: var(--om-semantic-font-mono-family);
-  color: var(--om-semantic-color-muted);
-  padding-block-start: var(--om-semantic-space-lg);
-}
-
-.docs-steps > li > section,
 .docs-disclosure {
   min-inline-size: 0;
   padding: var(--om-semantic-space-md) var(--om-semantic-space-lg);

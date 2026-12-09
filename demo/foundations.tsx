@@ -6,7 +6,6 @@ import dark from '../tokens/semantic/dark.json';
 import { tokens, type TokenName } from '@oddmash/ui/tokens';
 import { Code } from './examples';
 import themeSelectSource from './theme-select.example.tsx?raw';
-import { npmPackageUrl, repositoryUrl, packageVersion } from './package-links';
 
 type Token = { $type: string; $value: unknown };
 const flatten = (value: unknown, prefix = ''): [string, Token][] => {
@@ -283,32 +282,7 @@ export const TokenExplorer = () => {
             'Edit tokens/primitive.json and tokens/semantic/light.json or dark.json. Never edit src/generated directly. DTCG $type / $value and aliases keep the source portable.',
           )}
         </p>
-      </details>
-    </>
-  );
-};
-export const Installation = () => {
-  const { t, locale } = useLocale();
-  const nativeGuide = `${repositoryUrl}/blob/main/docs/native-frontends${locale === 'en' ? '' : `.${locale}`}.md`;
-  return (
-    <>
-      <ol className="docs-steps" role="list">
-        <li><section className="doc-section">
-          <h2>{t('Install from npm')}</h2>
-          <p className="body-copy">
-            {t('See published versions on')}{' '}
-            <a className="text-link" href={npmPackageUrl}>
-              npm
-            </a>
-            .
-          </p>
-          <Code label="npm install">{`npm install @oddmash/ui@${packageVersion}`}</Code>
-        </section></li>
-        <li><section className="doc-section">
-          <h2>{t('Make something small')}</h2>
-          <Code>{`import { Button, Card, Input } from '@oddmash/ui';\nimport '@oddmash/ui/styles.css';\n\nexport const Project = () => (\n  <Card>\n    <label htmlFor="name">Project name</label>\n    <Input id="name" placeholder="Your next idea" />\n    <Button>Create project</Button>\n  </Card>\n);`}</Code>
-        </section></li>
-        <li><section className="doc-section">
+        <section className="doc-section">
           <h2>{t('Choose a theme')}</h2>
           <Code label="ThemeSelect.tsx">{themeSelectSource.trimEnd()}</Code>
           <p className="body-copy">
@@ -319,31 +293,6 @@ export const Installation = () => {
           <a className="text-link" href="#/colors">
             {t('Explore the palette ↗')}
           </a>
-        </section></li>
-      </ol>
-      <details className="docs-disclosure">
-        <summary>{t('More setup options')}</summary>
-        <p><a className="text-link" href={nativeGuide}>{t('Native setup for SwiftUI, Compose, and Flutter')} <span aria-hidden="true">↗</span></a></p>
-        <section className="doc-section">
-          <h2>{t('Build from GitHub')}</h2>
-          <p className="body-copy">
-            {t('Clone the')}{' '}
-            <a className="text-link" href={repositoryUrl}>
-              {t('GitHub repository')}
-            </a>
-            {'. '}
-            {t(
-              'Build with Node 24 or later. React 18.3.1 and React 19 are supported peers.',
-            )}
-          </p>
-          <Code label="GitHub source">{`git clone ${repositoryUrl}.git
-cd oddmash-ui
-pnpm install --frozen-lockfile
-pnpm run build
-pnpm pack
-
-# In your React project:
-npm install /path/to/oddmash-ui-${packageVersion}.tgz`}</Code>
         </section>
         <section className="doc-section">
           <h2>{t('Stable scrollbar space')}</h2>
