@@ -34,7 +34,15 @@ test.describe('compact touch', () => {
     const label = preview.locator('label:has(.om-switch)');
     const text = label.locator('span').last();
     await expect(label).toHaveCSS('cursor', 'pointer');
-    expect(await label.evaluate(element => element.getBoundingClientRect().right <= innerWidth)).toBe(true);
+    expect(await label.evaluate(element => {
+      const preview = element.closest('.preview')!;
+      const outer = preview.getBoundingClientRect();
+      const box = element.getBoundingClientRect();
+      const style = getComputedStyle(preview);
+      const left = outer.left + preview.clientLeft + parseFloat(style.paddingLeft);
+      const right = outer.left + preview.clientLeft + preview.clientWidth - parseFloat(style.paddingRight);
+      return box.left >= left - 1 && box.right <= right + 1;
+    })).toBe(true);
     await text.tap();
     await expect(toggle).not.toBeChecked();
     await toggle.evaluate((input: HTMLInputElement) => { input.disabled = true; });
