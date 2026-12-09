@@ -52,6 +52,10 @@
   letter-spacing: var(--gallery-title-tracking);
 }
 
+.gallery-reference {
+  margin-block-start: var(--om-semantic-space-sm);
+}
+
 .gallery-heading p {
   margin-block: var(--om-semantic-space-md) 0;
   max-inline-size: 44ch;
@@ -249,7 +253,7 @@
 @media (max-width: $compact) {
   .docs-section-nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 0;
     font-size: var(--om-semantic-font-small);
     text-align: center;

@@ -390,7 +390,7 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
     case 'badge':
       return <Badge tone="accent">{t('Active')}</Badge>;
     case 'switch':
-      return <label className="example-choice"><Switch defaultChecked /> {t('Capture interactions')}</label>;
+      return <label className="example-choice"><Switch defaultChecked /> <span>{t('Capture interactions')}</span></label>;
     case 'tabs':
       return (
         <Tabs defaultValue="activity" className="gallery-compact-tabs">

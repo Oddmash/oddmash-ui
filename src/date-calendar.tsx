@@ -15,6 +15,7 @@ export type DateCalendarProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'
   locale?: string;
   labels?: Partial<DateCalendarLabels>;
   disabled?: boolean;
+  announcePeriod?: boolean;
 };
 
 const defaults = { previousMonth: 'Previous month', nextMonth: 'Next month', today: 'Today' };
@@ -43,7 +44,7 @@ const localToday = () => {
 };
 
 export const DateCalendar = forwardRef<HTMLDivElement, DateCalendarProps>(({
-  value, defaultValue = '', onValueChange, minYear = 1900, maxYear = 2100, minDate, maxDate, locale = 'en', labels, disabled, className, ...props
+  value, defaultValue = '', onValueChange, minYear = 1900, maxYear = 2100, minDate, maxDate, locale = 'en', labels, disabled, announcePeriod = true, className, ...props
 }, ref) => {
   if (!Number.isInteger(minYear) || !Number.isInteger(maxYear) || minYear < 1 || maxYear > 9999 || minYear > maxYear) throw new RangeError('DateCalendar requires an ordered year range from 1 to 9999.');
   const explicitMin = minDate === undefined ? null : parse(minDate);
@@ -144,7 +145,7 @@ export const DateCalendar = forwardRef<HTMLDivElement, DateCalendarProps>(({
     <div className="om-date-calendar-header">
       <Button size="sm" variant="ghost" aria-label={strings.previousMonth} disabled={disabled || first.getTime() <= monthStart(minimum).getTime()} onClick={() => move(addMonths(active, -1))}><span aria-hidden="true">‹</span></Button>
       <div className="om-date-calendar-period">
-        <span id={monthId} className="om-date-calendar-announcement" aria-live="polite">{periodLabel}</span>
+        <span id={monthId} className="om-date-calendar-announcement" aria-live={announcePeriod ? 'polite' : 'off'}>{periodLabel}</span>
         {showYearSelect ? <>
           {beforeYear && <span className="om-date-calendar-period-label" aria-hidden="true">{beforeYear}</span>}
           <Select className="om-date-calendar-year" aria-label={strings.year ?? 'Year'} aria-describedby={monthId}

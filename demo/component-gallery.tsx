@@ -154,7 +154,7 @@ const GalleryStage = ({
           onBlur={pilot ? undefined : (event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
           }}
-        >{pilot ? <LiveReplayPreview id={id} step={step} running={running} /> : children}</div>
+        >{pilot ? <LiveReplayPreview id={id} step={step} running={running} interactive={userEngaged} /> : children}</div>
         {!pilot && <>
           <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
             {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
@@ -258,6 +258,7 @@ export const ComponentGallery = ({
     <>
       <header className="gallery-heading">
         <h1 id="page-title" tabIndex={-1}>{t('Components')}</h1>
+        <div className="gallery-reference"><a className="text-link" href={`./reference/${locale}/`}>{t('Component reference')}</a></div>
         <p>{t('Pause or resume each preview in its top-right corner. Try the controls in each card, or open its guide for props and usage.')}</p>
       </header>
       <div className="gallery-tools">
