@@ -1,6 +1,9 @@
 import { documentationNavigationComponents } from './docs-navigation-catalog';
 import { notificationComponents } from './notification-catalog';
 
+export const dateGuideYears = { minYear: 2025, maxYear: 2027 } as const;
+const dateGuideYearProps = `minYear={${dateGuideYears.minYear}} maxYear={${dateGuideYears.maxYear}}`;
+
 const loadingExample = (content: string, announce = false) => `const Example = () => {
   const id = useId();
   const [visible, setVisible] = useState(false);
@@ -23,6 +26,7 @@ const loadingExample = (content: string, announce = false) => `const Example = (
     </>
   );
 };`;
+
 
 export const extendedComponents = {
   ...documentationNavigationComponents,
@@ -281,7 +285,7 @@ export const extendedComponents = {
     accessibility: 'Each native select has a visible label. The group has a legend and supports keyboard and touch selection. Use required to prevent clearing.',
     props: [['label', 'ReactNode', 'Required'], ['labels', 'Partial<DateSelectLabels>', 'English'], ['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['minYear / maxYear', 'number', '1900 / 2100'], ['required', 'boolean', 'false'], ['name', 'string', 'None']],
     exports: 'DateSelect',
-    code: '<DateSelect label="Date and time" defaultValue="2026-11-25T14:30:42" />',
+    code: `<DateSelect label="Date and time" ${dateGuideYearProps} defaultValue="2026-11-25T14:30:42" />`,
   },
   'date-calendar': {
     title: 'Date Calendar', group: 'Forms', description: 'Choose a day in a monthly calendar.',
@@ -297,7 +301,7 @@ export const extendedComponents = {
     accessibility: 'Native selects and a calendar disclosure provide keyboard and touch selection. Escape closes the calendar and restores focus.',
     props: [['label', 'ReactNode', 'Required'], ['mode', 'date | year-month | date-time', 'date'], ['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['labels', 'Partial<DatePickerLabels>', 'English'], ['locale', 'string', 'en'], ['showCalendar', 'boolean', 'true'], ['minYear / maxYear', 'number', '1900 / 2100'], ['required / disabled', 'boolean', 'false'], ['name', 'string', 'None']],
     exports: 'DatePicker',
-    code: '<DatePicker label="Date" defaultValue="2026-11-25" />',
+    code: `<DatePicker label="Date" ${dateGuideYearProps} defaultValue="2026-11-25" />`,
   },
   'date-range-picker': {
     title: 'Date Range Picker', group: 'Forms', description: 'Choose independent start and end dates.',
@@ -305,7 +309,7 @@ export const extendedComponents = {
     accessibility: 'Each bound has a named group. An invalid range has visible feedback and blocks native form submission.',
     props: [['label / startLabel / endLabel', 'ReactNode', 'Required / Start date / End date'], ['value / defaultValue', 'DateRange', '{ start: "", end: "" }'], ['onValueChange', '(value: DateRange) => void', 'None'], ['withTime', 'boolean', 'false'], ['labels', 'Partial<DatePickerLabels>', 'English'], ['locale', 'string', 'en'], ['startName / endName', 'string', 'None'], ['required / disabled', 'boolean', 'false'], ['invalidMessage', 'string', 'English'], ['minYear / maxYear', 'number', '1900 / 2100'], ['showCalendar', 'boolean', 'true']],
     exports: 'DateRangePicker',
-    code: '<DateRangePicker label="Date range" defaultValue={{ start: "2026-11-01", end: "2026-11-25" }} />',
+    code: `<DateRangePicker label="Date range" ${dateGuideYearProps} defaultValue={{ start: "2026-11-01", end: "2026-11-25" }} />`,
   },
   select: {
     title: 'Select',
