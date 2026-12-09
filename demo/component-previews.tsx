@@ -265,8 +265,8 @@ export const getComponentPreviews = (
     </LoadingPreview>
   ),
   spinner: (
-    <LoadingPreview>
-      <div className="example-choice" role="status">
+    <LoadingPreview announce>
+      <div className="example-choice">
         <Spinner /> {t('Connecting to inspector')}
       </div>
     </LoadingPreview>

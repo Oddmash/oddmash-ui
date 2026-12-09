@@ -40,13 +40,21 @@ for (const id of ['progress', 'spinner'] as const) {
     const preview = page.getByRole('tabpanel', { name: 'Preview' });
     const indicator = preview.getByRole(id === 'progress' ? 'progressbar' : 'status');
     const show = preview.getByRole('button', { name: 'Show loading state' });
+    const statusNode = id === 'spinner' ? await indicator.elementHandle() : null;
+    if (statusNode) await expect(indicator).toBeEmpty();
     for (let index = 0; index < 2; index++) {
       await show.press('Space');
       await expect(indicator).toBeVisible();
+      if (statusNode) await expect(indicator).toContainText('Connecting to inspector');
       const reset = preview.getByRole('button', { name: 'Reset demo' });
       await expect(reset).toBeFocused();
       await reset.press('Space');
-      await expect(indicator).toHaveCount(0);
+      if (statusNode) {
+        await expect(indicator).toBeEmpty();
+        expect(await indicator.evaluate((element, node) => element === node, statusNode)).toBe(true);
+      } else {
+        await expect(indicator).toHaveCount(0);
+      }
       await expect(show).toBeFocused();
     }
 

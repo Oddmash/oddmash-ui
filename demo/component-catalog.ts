@@ -1,7 +1,7 @@
 import { documentationNavigationComponents } from './docs-navigation-catalog';
 import { notificationComponents } from './notification-catalog';
 
-const loadingExample = (content: string) => `const Example = () => {
+const loadingExample = (content: string, announce = false) => `const Example = () => {
   const id = useId();
   const [visible, setVisible] = useState(false);
 
@@ -15,7 +15,7 @@ const loadingExample = (content: string) => `const Example = () => {
       >
         {visible ? 'Reset demo' : 'Show loading state'}
       </Button>
-      <div id={id} hidden={!visible}>
+      <div id={id} ${announce ? 'role="status"' : 'hidden={!visible}'}>
         {visible && (
           ${content}
         )}
@@ -471,9 +471,9 @@ export const SaveNotice = () => (
     props: [['label', 'string', 'None']],
     exports: 'Button, Spinner',
     reactImports: ['useId', 'useState'],
-    code: loadingExample(`<div role="status">
+    code: loadingExample(`<>
             <Spinner /> Connecting to inspector
-          </div>`),
+          </>`, true),
   },
   skeleton: {
     title: 'Skeleton',
