@@ -195,14 +195,16 @@ test('every catalog preview fits its card on desktop and mobile in both themes',
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const size = (id: string) => page.locator(`.gallery-grid > li:has([data-preview="${id}"])`).boundingBox();
       const [base, wide, calendar] = await Promise.all([size('button'), size('table'), size('date-calendar')]);
-      expect(base!.height).toBeGreaterThanOrEqual(base!.width * .8);
-      expect(base!.height).toBeLessThanOrEqual(base!.width + 2);
       expect(Math.abs(calendar!.width - wide!.width)).toBeLessThan(2);
       expect(calendar!.height).toBeGreaterThanOrEqual(base!.height - 2);
-      expect(calendar!.height).toBeLessThan(base!.height * 2);
       if (width >= 768) {
+        expect(base!.height).toBeGreaterThanOrEqual(base!.width * .8);
+        expect(base!.height).toBeLessThanOrEqual(base!.width + 2);
+        expect(calendar!.height).toBeLessThan(base!.height * 2);
         expect(wide!.width).toBeGreaterThan(base!.width * 2);
       } else {
+        expect(base!.height).toBeCloseTo(160, 0);
+        expect(calendar!.height).toBeGreaterThan(base!.height);
         expect(Math.abs(wide!.width - base!.width)).toBeLessThan(2);
       }
       await expect.poll(() => overflowingSamples(samples), {

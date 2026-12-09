@@ -284,6 +284,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--docs-heading-copy-measure': docsShellTokens.docsHeadingCopyMeasure,
       '--gallery-column-width': docsShellTokens.galleryColumnWidth,
       '--gallery-sample-height': docsShellTokens.gallerySampleHeight,
+      '--gallery-single-column-tile-height': docsShellTokens.gallerySingleColumnTileHeight,
       '--gallery-sample-width': docsShellTokens.gallerySampleWidth,
       '--gallery-title-min': docsShellTokens.galleryTitleMin,
       '--gallery-title-max': docsShellTokens.galleryTitleMax,
