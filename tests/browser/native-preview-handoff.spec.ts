@@ -8,6 +8,7 @@ test('the real input survives playback, accepts typing and resumes without swapp
   const stage = page.locator('[data-preview="input"]');
   const input = stage.getByRole('textbox', { name: 'Project name' });
   await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toHaveAttribute('data-in-view', 'true');
   await expect(stage.locator('.gallery-live-toggle, .gallery-playback')).toHaveCount(0);
   await input.evaluate(element => element.setAttribute('data-probe', 'original'));
   await page.clock.runFor(1700);

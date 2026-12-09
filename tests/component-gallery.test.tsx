@@ -50,7 +50,7 @@ it('keeps hover passive and freezes just the chosen frame until resumed', () => 
   fireEvent.click(getByRole('button', { name: 'Pause Button preview' }));
   act(() => vi.advanceTimersByTime(previewTokens.galleryStepDurations[1]));
   expect(step(buttonStage)).toBe('1');
-  expect(step(inputStage)).toBe('2');
+  expect(inputStage).toHaveAttribute('data-live-step', '2');
 
   fireEvent.click(getByRole('button', { name: 'Resume Button preview' }));
   expect(step(buttonStage)).toBe('1');
