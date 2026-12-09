@@ -218,9 +218,9 @@ export const getComponentPreviews = (
   'date-picker': <DatePicker label={t('Date')} minYear={2025} maxYear={2027} locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-25" />,
   'date-range-picker': <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} minYear={2025} maxYear={2027} locale={locale} labels={pickerLabels(t)} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} invalidMessage={t('End date must not precede start date.')} />,
   checkbox: (
-    <label className="example-choice">
-      <Checkbox name="events" value="keyboard" defaultChecked />{' '}
-      {t('Capture keyboard events')}
+    <label className="example-choice example-checkbox-label">
+      <Checkbox name="events" value="keyboard" defaultChecked />
+      <span>{t('Capture keyboard events')}</span>
     </label>
   ),
   radio: (

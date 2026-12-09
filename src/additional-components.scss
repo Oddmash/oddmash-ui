@@ -136,12 +136,26 @@ select.om-select {
 .om-checkbox {
   border-radius: var(--om-semantic-radius-sm);
 
-  &:checked::before {
+  &::before {
+    content: '';
+    opacity: 0;
     inline-size: var(--om-semantic-dimension-rem-0-5);
     block-size: var(--om-semantic-dimension-rem-0-28);
     border-inline-start: var(--om-semantic-dimension-px-2) solid currentColor;
     border-block-end: var(--om-semantic-dimension-px-2) solid currentColor;
     transform: translateY(calc(-1 * var(--om-semantic-dimension-px-1))) rotate(-45deg);
+  }
+
+  &:is(:checked, :indeterminate)::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @include motion.enabled {
+      &::before {
+        transition: opacity var(--om-semantic-duration-ms-140) var(--om-semantic-motion-ease);
+      }
+    }
   }
 
   &:indeterminate {
@@ -150,9 +164,6 @@ select.om-select {
   }
 
   &:indeterminate::before {
-    content: '';
-    inline-size: var(--om-semantic-dimension-rem-0-5);
-    border-block-end: var(--om-semantic-dimension-px-2) solid currentColor;
     border-inline-start: 0;
     block-size: 0;
     transform: none;
