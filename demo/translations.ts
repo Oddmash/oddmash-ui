@@ -45,7 +45,6 @@ export const translations: Record<string, Translation> = {
   'Pause {component} preview': ['{component} 미리보기 일시정지', '{component} のプレビューを一時停止', '暂停{component}预览'],
   'Resume {component} preview': ['{component} 미리보기 재개', '{component} のプレビューを再開', '继续播放{component}预览'],
   '{component} preview paused by reduced motion': ['모션 줄이기로 {component} 미리보기 일시정지됨', '視差効果を減らす設定で {component} のプレビューは停止中', '因减少动态效果而暂停{component}预览'],
-  'Search components': ['컴포넌트 검색', 'コンポーネントを検索', '搜索组件'],
   'Component categories': ['컴포넌트 분류', 'コンポーネントの分類', '组件分类'],
   'No matching components.': ['일치하는 컴포넌트가 없습니다.', '一致するコンポーネントはありません。', '找不到匹配的组件。'],
   '{count} components': ['컴포넌트 {count}개', 'コンポーネント {count} 件', '{count} 个组件'],

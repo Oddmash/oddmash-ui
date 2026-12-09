@@ -92,7 +92,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const [themePreference, setThemePreference] = useState<ThemePreference>(readThemePreference);
   const [systemTheme, setSystemTheme] = useState(readSystemTheme);
   const theme = themePreference === 'system' ? systemTheme : themePreference;
-  const [filters, setFilters] = useState<GalleryFilters>(() => readPersistedGalleryVisit()?.filters ?? { query: '', category: 'all' });
+  const [filters, setFilters] = useState<GalleryFilters>(() => readPersistedGalleryVisit()?.filters ?? { category: 'all' });
   const [galleryPosition, setGalleryPosition] = useState<GalleryPosition>(() => readPersistedGalleryVisit() ?? { scroll: 0, href: '' });
   const latestGalleryPosition = useRef(galleryPosition);
   const galleryVisits = useRef(new Map<string, GalleryVisit>());
@@ -254,7 +254,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--docs-header-measure': docsShellTokens.docsHeaderMeasure,
       '--docs-inline-padding': docsShellTokens.docsInlinePadding,
       '--docs-body-size': docsShellTokens.docsBodySize,
-      '--gallery-toolbar-search-measure': docsShellTokens.galleryToolbarSearchMeasure,
       '--docs-heading-copy-measure': docsShellTokens.docsHeadingCopyMeasure,
       '--gallery-column-width': docsShellTokens.galleryColumnWidth,
       '--gallery-sample-height': docsShellTokens.gallerySampleHeight,
