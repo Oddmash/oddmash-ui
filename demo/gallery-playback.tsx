@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Accordion, Avatar, Badge, BottomNavigation, Breadcrumbs, Button, ButtonLink, Card, Checkbox, CodeBlock, CodeBlockContent,
-  DateCalendar, EmptyState, Field, InlineLoading, Input, LinkCard, LocalePicker, Pagination, SummaryList,
-  Progress, Prose, Radio, ScrollHeader, Select, Separator, Skeleton, Slider, Spinner, Switch,
-  Table, TableOfContents, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
+  EmptyState, Field, InlineLoading, Input, LinkCard, LocalePicker, Pagination, SummaryList,
+  Progress, Prose, Radio, ScrollHeader, Separator, Skeleton, Slider, Spinner, Switch,
+  Table, TableOfContents, Tabs, TabsContent, TabsList, TabsTrigger,
   Toast, ToastViewport, ToggleGroup, ToggleGroupItem,
 } from '@oddmash/ui';
-import { pickerLabels } from './component-previews';
+import type { LiveReplayPilotId } from './gallery-live-replay';
 import { DocsNavigationStage } from './docs-navigation-previews';
 import type { ComponentId } from './content';
 import type { MobileGalleryId } from './gallery-mobile-examples';
@@ -14,7 +14,8 @@ import { useLocale } from './locale';
 import previewTokens from './preview-tokens.json';
 import './gallery-playback.scss';
 
-type PreviewId = Exclude<ComponentId, 'date-picker' | 'date-range-picker' | 'date-select'> | MobileGalleryId;
+export type PreviewId = Exclude<ComponentId, 'date-picker' | 'date-range-picker' | 'date-select'> | MobileGalleryId;
+type LayerReplayId = Exclude<PreviewId, LiveReplayPilotId>;
 type Translate = (text: string) => string;
 const overlayTitles = {
   dialog: 'Project settings',
@@ -72,14 +73,13 @@ const ToastPlayback = ({ step, managed, t }: { step: number; managed: boolean; t
 const ProjectLink = ({ children, active = false }: { children: ReactNode; active?: boolean }) =>
   <a href="#/overview" aria-current={active ? 'page' : undefined}>{children}</a>;
 
-const PreviewState = ({ id, step }: { id: PreviewId; step: number }) => {
-  const { t, locale } = useLocale();
+const PreviewState = ({ id, step }: { id: LayerReplayId; step: number }) => {
+  const { t } = useLocale();
   const changed = step === 1 || step === 2;
   const value = changed ? 'settings' : 'activity';
   const label = t(changed ? 'Settings' : 'Activity');
   const tone = changed ? 'success' : 'neutral';
   const progress = [12, 42, 76, 100][step];
-  const year = changed ? 2027 : 2026;
   const navigation = [
     { id: 'activity', label: t('Activity'), href: '#activity' },
     { id: 'settings', label: t('Settings'), href: '#settings' },
@@ -103,10 +103,6 @@ const PreviewState = ({ id, step }: { id: PreviewId; step: number }) => {
     case 'input':
       return <label className="gallery-sample-stack">{t('Project name')}
         <Input value={step === 0 ? '' : step === 1 ? 'Odd' : 'Oddmash'} placeholder={t('Your next idea')} readOnly />
-      </label>;
-    case 'textarea':
-      return <label className="gallery-sample-stack">{t('Release notes')}
-        <Textarea value={changed ? t('Project saved') : ''} placeholder={t('Describe what changed')} rows={3} readOnly />
       </label>;
     case 'card':
       return <Card className="gallery-sample-card"><strong>Interaction Inspector</strong>
@@ -155,18 +151,10 @@ const PreviewState = ({ id, step }: { id: PreviewId; step: number }) => {
       return <ToggleGroup type="single" value={changed ? 'list' : 'grid'}>
         <ToggleGroupItem value="grid">{t('Grid view')}</ToggleGroupItem><ToggleGroupItem value="list">{t('List view')}</ToggleGroupItem>
       </ToggleGroup>;
-    case 'select':
-      return <div className="gallery-sample-stack"><span>{t('Environment')}</span>
-        <Select value={changed ? 'production' : 'staging'} options={[
-          { value: 'staging', label: t('Staging') }, { value: 'production', label: t('Production') },
-        ]} /></div>;
     case 'locale-picker':
       return <LocalePicker label={t('Language')} value={changed ? 'ko' : 'en'} options={[
         { value: 'en', label: 'English', lang: 'en', href: '#' }, { value: 'ko', label: '한국어', lang: 'ko', href: '#' },
       ]} />;
-    case 'date-calendar':
-      return <DateCalendar locale={locale} labels={pickerLabels(t)} value={`${year}-11-${step === 2 ? '25' : '17'}`}
-        minDate="2025-10-15" maxDate="2027-12-20" />;
     case 'pagination':
       return <Pagination>{[1, 2, 3].map(page =>
         <button key={page} type="button" aria-current={page === step % 3 + 1 ? 'page' : undefined}>{page}</button>,
@@ -241,7 +229,7 @@ export const useGalleryReplayStep = (running: boolean) => {
   return step;
 };
 
-export const GalleryPlayback = ({ id, running, step }: { id: PreviewId; running: boolean; step: number }) => (
+export const GalleryPlayback = ({ id, running, step }: { id: LayerReplayId; running: boolean; step: number }) => (
   <div className="gallery-replay-frame" data-step={step} data-om-motion={running ? undefined : 'none'}>
     <PreviewState id={id} step={step} />
   </div>
