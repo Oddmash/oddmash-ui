@@ -60,6 +60,36 @@ test('Select opens on its first keyboard action and does not replay while its po
   await expect(list).toBeHidden();
 });
 
+test('an expanded popup keeps ownership when its focus is outside the stage DOM', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.goto('/#/overview');
+  const stage = page.locator('[data-preview="select"]');
+  await stage.scrollIntoViewIfNeeded();
+  await stage.evaluate(element => {
+    // The pilot's Select is inline. Model an expanded trigger and a portaled focus target separately.
+    const trigger = document.createElement('button');
+    const popup = document.createElement('button');
+    popup.id = 'gallery-audit-portaled-popup';
+    popup.textContent = 'Portaled preview option';
+    trigger.dataset.auditTrigger = '';
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.setAttribute('aria-controls', popup.id);
+    element.querySelector('[data-gallery-stage]')!.append(trigger);
+    document.body.append(popup);
+    popup.focus({ preventScroll: true });
+  });
+  await expect(page.getByRole('button', { name: 'Portaled preview option' })).toBeFocused();
+  await expect(stage).toHaveAttribute('data-mode', 'interactive');
+  const held = await stage.getAttribute('data-live-step');
+  await page.clock.runFor(2800);
+  await expect(stage).toHaveAttribute('data-live-step', held!);
+  await stage.locator('[data-audit-trigger]').evaluate(element => element.setAttribute('aria-expanded', 'false'));
+  await expect(stage).toHaveAttribute('data-mode', 'loop');
+  await page.clock.runFor(1700);
+  await expect(stage).not.toHaveAttribute('data-live-step', held!);
+});
+
 test('Calendar selects an enabled day on the first click and respects an explicit pause', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
