@@ -103,10 +103,11 @@ test('guide section links survive reload and focus their corresponding heading',
 });
 
 test('Breadcrumbs guide shows the same local selection in Preview and Code', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=en#/breadcrumbs');
   const preview = page.getByRole('tabpanel', { name: 'Preview' });
   const crumb = preview.getByRole('button', { name: 'Foundations' });
-  await crumb.press('Enter');
+  await crumb.press('Space');
   await expect(crumb).toBeFocused();
   await expect(crumb).toHaveAttribute('aria-current', 'page');
   await page.getByRole('tab', { name: 'Code', exact: true }).click();
@@ -121,6 +122,7 @@ test('Breadcrumbs guide shows the same local selection in Preview and Code', asy
 
 test('Inline Loading guide shows the same save lifecycle in Preview and Code', async ({ page }) => {
   await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=en#/inline-loading');
   const preview = page.getByRole('tabpanel', { name: 'Preview' });
   const status = preview.getByRole('status');
@@ -140,4 +142,23 @@ test('Inline Loading guide shows the same save lifecycle in Preview and Code', a
   await expect(code).toContainText("setState('success')");
   await page.getByRole('tab', { name: 'Preview', exact: true }).click();
   await expect(status).toHaveAttribute('data-state', 'success');
+  await expect(trigger).not.toHaveAttribute('aria-disabled');
+  await trigger.press('Space');
+  await expect(status).toHaveAttribute('data-state', 'loading');
+  await page.clock.runFor(800);
+  await expect(status).toHaveAttribute('data-state', 'success');
+  await expect(trigger).not.toHaveAttribute('aria-disabled');
+});
+
+test('the Breadcrumbs usage explains the local demo in every translated guide', async ({ page }) => {
+  const locales = [
+    ['ko', '예제에서는 버튼으로 이 페이지 안에서 현재 경로 항목을 바꿀 수 있습니다.'],
+    ['ja', 'デモではボタンを使って、このページ内で現在の項目を切り替えます。'],
+    ['zh-CN', '演示使用按钮，让你在此页面内切换当前面包屑项。'],
+  ] as const;
+  for (const [locale, explanation] of locales) {
+    await page.goto(`/?lang=${locale}#/breadcrumbs`);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.locator('#usage .body-copy')).toContainText(explanation);
+  }
 });
