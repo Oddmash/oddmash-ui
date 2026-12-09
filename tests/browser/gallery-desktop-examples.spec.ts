@@ -37,9 +37,11 @@ test('Skeleton keeps its geometry and never announces a fake completion', async 
   await expect(shape).toBeVisible();
   expect(await shape.boundingBox()).toEqual(bounds);
   await expect(sample.getByRole('status')).toHaveCount(0);
+  await expect(sample.getByText('Loading placeholder')).toBeVisible();
   await expect(sample.getByRole('button', { name: 'Show loading state' })).toHaveCount(0);
   await sample.getByRole('button', { name: 'Pause Skeleton preview' }).click();
   await expect(shape).toHaveCSS('animation-name', 'none');
+  expect(await shape.evaluate(element => getComputedStyle(element, '::after').animationName)).toBe('none');
   await expect(shape).toBeVisible();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
