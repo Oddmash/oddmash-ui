@@ -63,7 +63,7 @@ export const useLiveReplayInteraction = (stage: RefObject<HTMLDivElement | null>
   };
 };
 
-export const LiveReplayPreview = ({ id, step, running }: { id: LiveReplayPilotId; step: number; running: boolean }) => {
+export const LiveReplayPreview = ({ id, step, running, interactive }: { id: LiveReplayPilotId; step: number; running: boolean; interactive: boolean }) => {
   const { t, locale } = useLocale();
   const [manual, setManual] = useState<string>();
   const changed = step === 1 || step === 2;
@@ -88,7 +88,7 @@ export const LiveReplayPreview = ({ id, step, running }: { id: LiveReplayPilotId
         ]} />
     </div>;
   }
-  return <DateCalendar locale={locale} labels={pickerLabels(t)}
+  return <DateCalendar locale={locale} labels={pickerLabels(t)} announcePeriod={interactive}
     value={manual ?? `${changed ? 2027 : 2026}-11-${step === 2 ? '25' : '17'}`}
     onValueChange={setManual} minDate="2025-10-15" maxDate="2027-12-20" />;
 };

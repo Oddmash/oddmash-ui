@@ -1,6 +1,7 @@
 import { Button, Input, BottomSheet, AdaptiveDialog, SwipeAction, PullToRefresh, ActionSheet, BottomNavigation } from '@oddmash/ui';
 import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { useLocale } from './locale';
+import { repositoryUrl } from './package-links';
 import { getRefreshLabels, getSheetLabels } from './mobile-preview-labels';
 import guideLocales from '../packages/mobile/guide-locales/navigation.json';
 import galleryTokens from './motion-gallery/gallery-tokens.json';
@@ -50,6 +51,9 @@ export const MobileWorkspace = () => {
       <div className="mobile-showcase-meta">
         <p><code>@oddmash/ui</code> · {t('Experimental alpha')}</p>
         <a href="./mobile/#components">{t('Try all six Mobile examples')} <span aria-hidden="true">↗</span></a>
+        <a href={`${repositoryUrl}/blob/main/docs/native-frontends${locale === 'en' ? '' : `.${locale}`}.md`}>
+          {t('Native setup for SwiftUI, Compose, and Flutter')} <span aria-hidden="true">↗</span>
+        </a>
       </div>
       <h2 id="mobile-examples" className="sr-only">{t('Live examples')}</h2>
       <div className="mobile-showcase-examples">
