@@ -19,8 +19,8 @@ test('runtime, browser configuration, shared test setup and unknown files retain
   assert.equal(classify([]).browser, true);
 });
 
-test('release PRs, pushes and manual runs always use full coverage', () => {
-  for (const [event, ref] of [['pull_request', 'main'], ['push', ''], ['workflow_dispatch', '']]) {
+test('release PRs and manual runs always use full coverage', () => {
+  for (const [event, ref] of [['pull_request', 'main'], ['workflow_dispatch', '']]) {
     assert.deepEqual(classify(['tests/new-components.test.tsx'], event, ref), { full: true, browser: true });
   }
 });
@@ -56,7 +56,7 @@ test('explicit base retains earlier runtime changes across multiple commits', ()
     assert.deepEqual(mobilePaths, ['packages/mobile/한글.md']);
     assert.equal(requiresMobileChecks('pull_request', mobilePaths), true);
     assert.equal(requiresMobileChecks('pull_request', ['docs/general.md']), false);
-    assert.equal(requiresMobileChecks('push', []), true);
+    assert.equal(requiresMobileChecks('workflow_dispatch', []), true);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
@@ -69,5 +69,5 @@ test('native packages and token sources require native CI', () => {
     assert.equal(requiresNativeChecks('pull_request', [path]), true, path);
   }
   assert.equal(requiresNativeChecks('pull_request', ['src/button.tsx']), false);
-  assert.equal(requiresNativeChecks('push', []), true);
+  assert.equal(requiresNativeChecks('workflow_dispatch', []), true);
 });
