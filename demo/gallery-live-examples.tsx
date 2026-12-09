@@ -26,7 +26,6 @@ import {
   SiteNav,
   Skeleton,
   Spinner,
-  Switch,
   TableOfContents,
   Tabs,
   TabsContent,
@@ -378,19 +377,10 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
   switch (id) {
     case 'button':
       return <CreateProject />;
-    case 'input':
-      return (
-        <label className="gallery-sample-stack">
-          {t('Project name')}
-          <Input placeholder={t('Your next idea')} />
-        </label>
-      );
     case 'card':
       return <Card className="gallery-sample-card"><strong>{projectName}</strong><Badge>{t('Active')}</Badge></Card>;
     case 'badge':
       return <Badge tone="accent">{t('Active')}</Badge>;
-    case 'switch':
-      return <label className="example-choice"><Switch defaultChecked /> {t('Capture interactions')}</label>;
     case 'tabs':
       return (
         <Tabs defaultValue="activity" className="gallery-compact-tabs">

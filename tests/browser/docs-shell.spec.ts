@@ -39,12 +39,30 @@ test('global search opens from shortcut or trigger, navigates, and restores focu
   await search.press('Enter');
   await expect(searchDialog).toBeHidden();
   await expect(page.locator('#page-title')).toHaveText('Timeline filters');
+  await expect(page.locator('#page-title')).toBeFocused();
   await trigger.click();
   await search.fill('does-not-exist-at-all');
   await expect(searchDialog.getByRole('status')).toHaveText('No pages found.');
   await page.keyboard.press('Escape');
   await expect(searchDialog).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test('pointer selection brings a scrolled current guide heading back into view', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await page.goto('/#/button');
+  const heading = page.locator('#page-title');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(heading).not.toBeInViewport();
+  const trigger = page.getByRole('button', { name: 'Search documentation' });
+  const dialog = page.getByRole('dialog', { name: 'Search documentation' });
+  await trigger.click();
+  await dialog.getByRole('combobox').fill('button');
+  await dialog.getByRole('option', { name: 'Button', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  await expect(page).toHaveURL(/#\/button$/);
 });
 
 test('the compact header keeps one localized discovery entry and no directory tab stop', async ({ page }) => {
@@ -69,10 +87,11 @@ test('the compact header keeps one localized discovery entry and no directory ta
   await search.press('Enter');
   await expect(dialog).toBeHidden();
   await expect(page.locator('#page-title')).toHaveText('타임라인 필터');
+  await expect(page.locator('#page-title')).toBeFocused();
   await expect(page).toHaveURL(/#\/timeline-filters$/);
 
-  await shell.locator('.docs-section-nav a[href="#/installation"]').press('Enter');
-  await expect(page).toHaveURL(/#\/installation$/);
+  await shell.locator('.docs-section-nav a[href="#/tokens"]').press('Enter');
+  await expect(page).toHaveURL(/#\/tokens$/);
   await expect(page.locator('#page-title')).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect.poll(() => page.locator('.docs-app').evaluate(element => {
@@ -120,11 +139,7 @@ test('section landings prioritize destinations and keep additional material avai
   await page.getByText('How tokens are built', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Space to breathe' })).toBeVisible();
 
-  await nav.getByRole('link', { name: 'Installation' }).click();
-  await expect(page.locator('.docs-steps > li')).toHaveCount(3);
-  await expect(page.getByRole('heading', { name: 'Build from GitHub' })).toBeHidden();
-  await page.getByText('More setup options', { exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Build from GitHub' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Installation' })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -152,9 +167,8 @@ test('compact controls and native setup links preserve locale and theme', async 
       await expect(page.locator('.docs-section-links').getByText(sectionLabel, { exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
 
-      await page.locator('.docs-section-nav a[href="#/installation"]').click();
-      await page.locator('.docs-disclosure summary').click();
-      await expect(page.locator('.docs-disclosure a[href*="/native-frontends"]')).toHaveAttribute('href',
+      await page.goto(`/?lang=${locale}#/mobile-interactions`);
+      await expect(page.locator('.mobile-showcase a[href*="/native-frontends"]')).toHaveAttribute('href',
         `https://github.com/Oddmash/oddmash-ui/blob/main/docs/native-frontends${locale === 'en' ? '' : `.${locale}`}.md`);
     }
   }
@@ -251,7 +265,7 @@ test('the scrollbar fallback locks background scrolling without moving the docum
 test('header Select menus stay anchored and the theme guide shows runnable React code', async ({ page }) => {
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/?lang=en#/installation');
+    await page.goto('/?lang=en#/tokens');
 
     for (const name of ['Language', 'Theme']) {
       const select = page.getByRole('combobox', { name, exact: true });
@@ -268,7 +282,8 @@ test('header Select menus stay anchored and the theme guide shows runnable React
       await expect(select).toBeFocused();
     }
   }
-  const example = page.locator('.docs-steps li').filter({ has: page.getByRole('heading', { name: 'Choose a theme' }) });
+  await page.getByText('How tokens are built', { exact: true }).click();
+  const example = page.locator('.docs-disclosure section').filter({ has: page.getByRole('heading', { name: 'Choose a theme' }) });
   await expect(example.locator('pre')).toContainText("import { Select } from '@oddmash/ui/select'");
   await expect(example.locator('pre')).toContainText('root.dataset.omTheme = theme');
 });

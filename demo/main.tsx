@@ -10,7 +10,7 @@ import { createRoot } from 'react-dom/client';
 import { Button, CommandPalette, Kbd, PlatformLink, PlatformLinks, Select } from '@oddmash/ui';
 import { pages, componentIds, type PageId, type ComponentId } from './content';
 import { Arrow, ComponentPage } from './examples';
-import { Colors, Typography, TokenExplorer, Installation } from './foundations';
+import { Colors, Typography, TokenExplorer } from './foundations';
 import '@oddmash/ui/styles.css';
 import './fonts.scss';
 import './style.scss';
@@ -29,6 +29,13 @@ import { getMobileGalleryHref, getMobileGalleryTitle, mobileGalleryItems } from 
 import docsShellTokens from './docs-shell-tokens.json';
 import { documentationAliases, matchesDocumentationItem } from './docs-search';
 
+const normalizeLegacyInstallation = () => {
+  if (location.hash !== '#/installation') return;
+  const destination = new URL(location.href);
+  destination.hash = '/overview';
+  history.replaceState(history.state, '', destination);
+};
+
 const readPage = (hash = location.hash): PageId => {
   const candidate = hash.slice(2);
   if (candidate.startsWith('motion-gallery/')) return 'motion-gallery';
@@ -38,7 +45,6 @@ const sections = [
   { id: 'overview', label: 'Components' },
   { id: 'patterns', label: 'Patterns' },
   { id: 'tokens', label: 'Design tokens' },
-  { id: 'installation', label: 'Installation' },
 ] as const;
 
 const SectionDirectory = ({ section, omit }: { section: 'Patterns' | 'Foundations'; omit: PageId }) => {
@@ -92,7 +98,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const [themePreference, setThemePreference] = useState<ThemePreference>(readThemePreference);
   const [systemTheme, setSystemTheme] = useState(readSystemTheme);
   const theme = themePreference === 'system' ? systemTheme : themePreference;
-  const [filters, setFilters] = useState<GalleryFilters>(() => readPersistedGalleryVisit()?.filters ?? { query: '', category: 'all' });
+  const [filters, setFilters] = useState<GalleryFilters>(() => readPersistedGalleryVisit()?.filters ?? { category: 'all' });
   const [galleryPosition, setGalleryPosition] = useState<GalleryPosition>(() => readPersistedGalleryVisit() ?? { scroll: 0, href: '' });
   const latestGalleryPosition = useRef(galleryPosition);
   const galleryVisits = useRef(new Map<string, GalleryVisit>());
@@ -152,6 +158,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   }, [page, galleryPosition, filters]);
   useEffect(() => {
     const navigate = (event: HashChangeEvent) => {
+      normalizeLegacyInstallation();
       const next = readPage();
       if (next === 'motion-gallery' && readPage(new URL(event.oldURL).hash) === next) {
         window.scrollTo(0, 0);
@@ -210,15 +217,15 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   }, []);
   const current = pages.find((item) => item.id === page)!;
   const component = componentIds.includes(page as ComponentId);
-  const activeSection = page === 'overview' || component ? 'overview'
-    : current.group === 'Patterns' ? 'patterns'
+  const activeSection = current.group === 'Patterns' ? 'patterns'
     : current.group === 'Foundations' ? 'tokens'
-    : 'installation';
+    : 'overview';
   const section = sections.find((item) => item.id === activeSection)!;
   const sectionLanding = page === section.id;
   useEffect(() => {
     document.title = `${t(current.title)} | Oddmash UI`;
   }, [current.title, t]);
+  const pendingSearchDestination = useRef<(() => void) | null>(null);
   const searchItems = [...pages.map((item) => ({
     id: item.id,
     label: t(item.title),
@@ -226,11 +233,13 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     description: t(item.description),
     keywords: [item.id, item.title, item.group, item.description, ...componentSearchKeywords(item.id, t), ...documentationAliases(item.id, t)],
     onSelect: () => {
-      if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
-      else {
-        if (page === 'overview') rememberGallery();
-        location.hash = `/${item.id}`;
-      }
+      pendingSearchDestination.current = () => {
+        if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus();
+        else {
+          if (page === 'overview') rememberGallery();
+          location.hash = `/${item.id}`;
+        }
+      };
     },
   })), ...mobileGalleryItems.map(({ id, title, description }) => ({
     id,
@@ -254,7 +263,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--docs-header-measure': docsShellTokens.docsHeaderMeasure,
       '--docs-inline-padding': docsShellTokens.docsInlinePadding,
       '--docs-body-size': docsShellTokens.docsBodySize,
-      '--gallery-toolbar-search-measure': docsShellTokens.galleryToolbarSearchMeasure,
       '--docs-heading-copy-measure': docsShellTokens.docsHeadingCopyMeasure,
       '--gallery-column-width': docsShellTokens.galleryColumnWidth,
       '--gallery-sample-height': docsShellTokens.gallerySampleHeight,
@@ -321,6 +329,13 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             items={searchItems}
             filter={(item, query) => matchesDocumentationItem(item, query, locale)}
             theme={theme}
+            onCloseAutoFocus={(event) => {
+              const destination = pendingSearchDestination.current;
+              if (!destination) return;
+              pendingSearchDestination.current = null;
+              event.preventDefault();
+              destination();
+            }}
             shortcut
           />
           <div className="header-actions">
@@ -439,9 +454,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
                     </p>
                   </section>
                 </div>
-              ) : (
-                <Installation />
-              )}
+              ) : null}
             </>
           )}
         </div>
@@ -495,5 +508,7 @@ if (!CSS.supports('scrollbar-gutter', 'stable')) {
     documentElement.toggleAttribute('data-docs-scroll-locked', locked);
   }).observe(body, { attributeFilter: ['data-scroll-locked'] });
 }
+
+normalizeLegacyInstallation();
 
 createRoot(document.getElementById('root')!).render(<Root />);

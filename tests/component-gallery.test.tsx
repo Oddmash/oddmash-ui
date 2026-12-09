@@ -24,8 +24,16 @@ const renderGallery = (reducedMotion = false) => {
     disconnect() {}
   });
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-  return render(<ComponentGallery filters={{ query: '', category: 'forms' }} onFilters={() => {}} />);
+  return render(<ComponentGallery filters={{ category: 'forms' }} onFilters={() => {}} />);
 };
+
+it('renders the selected category without a duplicate gallery search', () => {
+  const { container, getByRole } = renderGallery();
+  expect(getByRole('button', { name: 'Inputs' })).toHaveAttribute('aria-pressed', 'true');
+  expect(container.querySelector('.gallery-tools input[type="search"]')).toBeNull();
+  expect(container.querySelector('[data-preview="checkbox"]')).toBeInTheDocument();
+  expect(container.querySelector('[data-preview="avatar"]')).not.toBeInTheDocument();
+});
 
 it('keeps hover passive and freezes just the chosen frame until resumed', () => {
   vi.useFakeTimers();
@@ -42,7 +50,7 @@ it('keeps hover passive and freezes just the chosen frame until resumed', () => 
   fireEvent.click(getByRole('button', { name: 'Pause Button preview' }));
   act(() => vi.advanceTimersByTime(previewTokens.galleryStepDurations[1]));
   expect(step(buttonStage)).toBe('1');
-  expect(step(inputStage)).toBe('2');
+  expect(inputStage).toHaveAttribute('data-live-step', '2');
 
   fireEvent.click(getByRole('button', { name: 'Resume Button preview' }));
   expect(step(buttonStage)).toBe('1');

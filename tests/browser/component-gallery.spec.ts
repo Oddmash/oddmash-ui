@@ -28,10 +28,11 @@ test('gallery covers the catalog and preserves the results, position and card fo
     ...mobileIds.map((id) => `/mobile/guide/${id}/`),
   ].sort());
   await expect(main.getByRole('list', { name: 'Components' })).toBeVisible();
-  const search = main.getByRole('searchbox', { name: 'Search components' });
+  await expect(main.locator('.gallery-tools input[type=search]')).toHaveCount(0);
   const filter = main.getByRole('button', { name: 'Inputs', exact: true });
-  await filter.click();
-  await search.fill('a');
+  await filter.press('Enter');
+  await expect(filter).toBeFocused();
+  await expect(main.getByRole('link', { name: 'Avatar', exact: true })).toHaveCount(0);
   const select = main.getByRole('link', { name: 'Switch', exact: true });
   await select.scrollIntoViewIfNeeded();
   const position = await page.evaluate(() => window.scrollY);
@@ -41,18 +42,18 @@ test('gallery covers the catalog and preserves the results, position and card fo
   await expect(page.locator('#page-title')).toBeFocused();
   await expect(main.locator('.preview').getByRole('switch').first()).toBeVisible();
   await page.goBack();
-  await expect(search).toHaveValue('a');
   await expect(filter).toHaveAttribute('aria-pressed', 'true');
   await expect(select).toBeFocused();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position);
-  await search.fill('not-a-component-at-all');
-  await expect(main.getByRole('status')).toHaveText('No matching components.');
-  await expect(cards).toHaveCount(0);
+  await page.getByRole('button', { name: 'Search documentation' }).click();
+  const palette = page.getByRole('dialog', { name: 'Search documentation' });
+  await palette.getByRole('combobox').fill('avatar');
+  await palette.getByRole('option', { name: 'Avatar', exact: true }).click();
+  await expect(page).toHaveURL(/#\/avatar$/);
 });
 
 test('back and forward restore each gallery visit separately', async ({ page }) => {
   await page.goto('/');
-  const search = page.getByRole('searchbox', { name: 'Search components' });
   const inputs = page.getByRole('button', { name: 'Inputs', exact: true });
   const data = page.getByRole('button', { name: 'Data display', exact: true });
   const captions = page.locator('.gallery-caption');
@@ -60,40 +61,34 @@ test('back and forward restore each gallery visit separately', async ({ page }) 
   const avatarLink = captions.getByRole('link', { name: 'Avatar', exact: true });
 
   await inputs.click();
-  await search.fill('Switch');
   await switchLink.click();
   await expect(page).toHaveURL(/#\/switch$/);
   await page.getByRole('link', { name: 'Oddmash UI home' }).click();
   await data.click();
-  await search.fill('Avatar');
   await avatarLink.click();
   await expect(page).toHaveURL(/#\/avatar$/);
 
   await page.goBack();
-  await expect(search).toHaveValue('Avatar');
   await expect(data).toHaveAttribute('aria-pressed', 'true');
   await expect(avatarLink).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL(/#\/switch$/);
   await page.goBack();
-  await expect(search).toHaveValue('Switch');
   await expect(inputs).toHaveAttribute('aria-pressed', 'true');
   await expect(switchLink).toBeFocused();
 
   await page.goForward();
   await expect(page).toHaveURL(/#\/switch$/);
   await page.goForward();
-  await expect(search).toHaveValue('Avatar');
   await expect(data).toHaveAttribute('aria-pressed', 'true');
   await expect(avatarLink).toBeFocused();
 
-  await search.fill('Table');
+  await inputs.click();
   await page.goBack();
   await expect(page).toHaveURL(/#\/switch$/);
   await page.reload();
   await page.goForward();
-  await expect(search).toHaveValue('Table');
-  await expect(data).toHaveAttribute('aria-pressed', 'true');
+  await expect(inputs).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a gallery visit remembers scrolling before using browser history', async ({ page }) => {
@@ -102,7 +97,7 @@ test('a gallery visit remembers scrolling before using browser history', async (
   await expect(page).toHaveURL(/#\/button$/);
   await page.getByRole('link', { name: 'Oddmash UI home' }).click();
   await expect(page).toHaveURL(/#\/overview$/);
-  await expect(page.getByRole('searchbox', { name: 'Search components' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Component categories' })).toBeVisible();
 
   await page.evaluate(async () => { await document.fonts.ready; });
   const scrollY = () => page.evaluate(() => window.scrollY);
@@ -112,6 +107,10 @@ test('a gallery visit remembers scrolling before using browser history', async (
   }));
   const position = await scrollY();
   expect(position).toBeGreaterThan(500);
+  await expect.poll(() => page.evaluate(() => {
+    const visit = history.state?.componentGallery;
+    return visit?.id ? JSON.parse(sessionStorage.getItem(`om-docs-gallery-visit:${visit.id}`) ?? '{}').scroll : undefined;
+  })).toBe(position);
 
   await page.goBack();
   await expect(page).toHaveURL(/#\/button$/);
@@ -125,21 +124,19 @@ test('a gallery visit remembers scrolling before using browser history', async (
 test('compact localized gallery opens details, and section navigation reaches the moved examples', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto('/?lang=ko#/overview');
-  const search = page.getByRole('searchbox', { name: '컴포넌트 검색' });
+  await expect(page.locator('.gallery-tools input[type=search]')).toHaveCount(0);
   const category = page.getByRole('combobox', { name: '컴포넌트 분류' });
   await category.click();
   await page.getByRole('option', { name: '입력', exact: true }).click();
   await expect(category).toHaveText('입력');
-  await search.fill('날짜 범위');
-  await expect(page.locator('.gallery-grid .gallery-sample')).toHaveCount(1);
-  await expect(page.locator('.gallery-grid .gallery-sample')).toHaveAttribute('data-preview', 'date-calendar');
+  await expect(page.locator('.gallery-sample[data-preview="date-calendar"]')).toBeVisible();
   const card = page.getByRole('main').getByRole('link', { name: '기간', exact: true });
   await expect(card).toBeVisible();
   await card.click();
   await expect(page).toHaveURL(/#\/date-range-picker$/);
   await expect(page.locator('#page-title')).toHaveText('기간 선택기');
   await page.goBack();
-  await expect(search).toHaveValue('날짜 범위');
+  await expect(category).toHaveText('입력');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByRole('navigation', { name: '문서 섹션' }).getByRole('link', { name: '패턴', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: '문서 검색' }).click();
@@ -199,7 +196,7 @@ test('every catalog preview fits its card on desktop and mobile in both themes',
       const size = (id: string) => page.locator(`.gallery-grid > li:has([data-preview="${id}"])`).boundingBox();
       const [base, wide, calendar] = await Promise.all([size('button'), size('table'), size('date-calendar')]);
       expect(Math.abs(base!.width - base!.height)).toBeLessThan(2);
-      expect(Math.abs(calendar!.width - base!.width)).toBeLessThan(2);
+      expect(Math.abs(calendar!.width - wide!.width)).toBeLessThan(2);
       expect(calendar!.height).toBeGreaterThanOrEqual(base!.height - 2);
       expect(calendar!.height).toBeLessThan(base!.height * 2);
       if (width >= 768) {
@@ -239,8 +236,6 @@ test('gallery fits all supported languages at 320px and passes accessibility che
   }
 });
 
-const hasRunningLoop = (preview: Locator) => preview.locator('.gallery-replay-frame').count().then(count => count > 0);
-
 test('hover leaves playback running and each card can freeze and resume its own frame', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1100 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -250,9 +245,9 @@ test('hover leaves playback running and each card can freeze and resume its own 
   const other = page.locator('.gallery-sample[data-preview="input"]');
   await preview.scrollIntoViewIfNeeded();
   const frame = preview.locator('.gallery-replay-frame');
-  const otherFrame = other.locator('.gallery-replay-frame');
   await expect(frame).toBeVisible();
-  await expect(otherFrame).toBeVisible();
+  await expect(other.getByRole('textbox', { name: 'Project name' })).toBeVisible();
+  await expect(other).toHaveAttribute('data-in-view', 'true');
   await expect(page.locator('.gallery-tools .gallery-motion-toggle')).toHaveCount(0);
 
   await preview.hover();
@@ -269,10 +264,10 @@ test('hover leaves playback running and each card can freeze and resume its own 
   await expect(preview).toHaveAttribute('data-mode', 'paused');
   await expect(frame).toHaveAttribute('data-om-motion', 'none');
   const pausedStep = await frame.getAttribute('data-step');
-  const otherStep = await otherFrame.getAttribute('data-step');
+  const otherStep = await other.getAttribute('data-live-step');
   await page.clock.runFor(1600);
   await expect(frame).toHaveAttribute('data-step', pausedStep!);
-  await expect(otherFrame).not.toHaveAttribute('data-step', otherStep!);
+  await expect(other).not.toHaveAttribute('data-live-step', otherStep!);
 
   const resume = preview.getByRole('button', { name: 'Resume Button preview', exact: true });
   await resume.press('Enter');
@@ -309,7 +304,7 @@ test('hover leaves playback running and each card can freeze and resume its own 
   await expect(status).toHaveText('Project created');
   await expect(page).toHaveURL(/#\/overview$/);
 
-  await page.getByRole('searchbox', { name: 'Search components' }).focus();
+  await page.getByRole('button', { name: 'All', exact: true }).focus();
   await expect(preview).toHaveAttribute('data-mode', 'loop');
   await expect(frame).toBeVisible();
 });
@@ -318,10 +313,9 @@ test('notification stacks and overlay states are visible without activating thei
   await page.setViewportSize({ width: 320, height: 760 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#/overview');
-  const search = page.getByRole('searchbox', { name: 'Search components' });
-  await search.fill('Toast');
-  const toast = page.locator('[data-preview="toast"] .gallery-playback');
-  await toast.scrollIntoViewIfNeeded();
+  const toastCard = page.locator('[data-preview="toast"]');
+  await toastCard.scrollIntoViewIfNeeded();
+  const toast = toastCard.locator('.gallery-playback');
   await expect(toast).toHaveAttribute('inert', '');
   await expect(toast.getByText('Project saved')).toBeVisible();
   await expect(toast.locator('.om-toast-region[data-state="open"]')).toHaveCount(2);
@@ -329,8 +323,6 @@ test('notification stacks and overlay states are visible without activating thei
   await provider.scrollIntoViewIfNeeded();
   const stack = provider.locator('.gallery-playback .om-toast-region[data-state="open"]');
   await expect(stack).toHaveCount(3);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await search.fill('Dialog');
   const dialog = page.locator('[data-preview="dialog"]');
   await dialog.scrollIntoViewIfNeeded();
   const panel = dialog.locator('.gallery-replay-overlay');
@@ -351,21 +343,27 @@ test('notification stacks and overlay states are visible without activating thei
 
 test('controlled replay shows distinct prop values and stops when the card leaves view', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
   await page.goto('/#/overview');
   const slider = page.locator('[data-preview="slider"]');
-  await expect(slider.locator('.gallery-playback')).toBeEmpty();
-  await slider.scrollIntoViewIfNeeded();
-  const range = slider.locator('.gallery-playback input[type="range"]');
+  const range = slider.getByRole('slider', { name: 'Width' });
   await expect(range).toHaveValue('220');
+  await slider.scrollIntoViewIfNeeded();
+  await expect(slider).toHaveAttribute('data-in-view', 'true');
+  await page.clock.runFor(previewTokens.galleryStepDurations[0] + 10);
   await expect(range).toHaveValue('380');
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(slider.locator('.gallery-playback')).toBeEmpty();
+  await expect(slider).not.toHaveAttribute('data-in-view');
+  const lastValue = await range.inputValue();
+  await page.clock.runFor(2800);
+  await expect(range).toHaveValue(lastValue);
 });
 
 test('a gallery link updates its existing status region without leaving the page', async ({ page }) => {
   await page.goto('/#/overview');
-  await page.getByRole('searchbox', { name: 'Search components' }).fill('link controls');
   const preview = page.locator('.gallery-sample[data-preview="link-controls"]');
+  await preview.scrollIntoViewIfNeeded();
   const link = preview.getByRole('link', { name: 'Read guide' });
   const status = preview.getByRole('status');
   await expect(status).toBeEmpty();
@@ -378,12 +376,10 @@ test('a gallery link updates its existing status region without leaving the page
 test('reduced motion leaves previews still until keyboard interaction and preserves detail navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/overview');
-  const search = page.getByRole('searchbox', { name: 'Search components' });
-  await search.fill('switch');
   const preview = page.locator('.gallery-sample[data-preview="switch"]');
   await preview.scrollIntoViewIfNeeded();
   await expect(preview).toHaveAttribute('data-mode', 'paused');
-  await expect.poll(() => hasRunningLoop(preview)).toBe(false);
+  await expect(preview).toHaveAttribute('data-live-step', '0');
 
   const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
   await expect(toggle).toBeVisible();
@@ -393,20 +389,19 @@ test('reduced motion leaves previews still until keyboard interaction and preser
   await page.keyboard.press('Space');
   await expect(toggle).toBeChecked({ checked: !checked });
   await expect(page).toHaveURL(/#\/overview$/);
-  await search.focus();
+  await page.getByRole('button', { name: 'All', exact: true }).focus();
   await expect(preview).toHaveAttribute('data-mode', 'paused');
   await expect(toggle).toBeChecked({ checked: !checked });
 
   await page.getByRole('link', { name: 'Switch', exact: true }).click();
   await expect(page).toHaveURL(/#\/switch$/);
   await page.goBack();
-  await expect(search).toHaveValue('switch');
 });
 
 test('Empty State keeps keyboard focus as its action changes', async ({ page }) => {
   await page.goto('/#/overview');
-  await page.getByRole('searchbox', { name: 'Search components' }).fill('empty state');
   const preview = page.locator('.gallery-sample[data-preview="empty-state"]');
+  await preview.scrollIntoViewIfNeeded();
   await preview.getByRole('button', { name: 'Capture interactions' }).press('Enter');
   const reset = preview.getByRole('button', { name: 'Reset demo' });
   await expect(reset).toBeFocused();
@@ -419,8 +414,8 @@ test('Empty State keeps keyboard focus as its action changes', async ({ page }) 
 test('the Dialog example opens inside the card and returns focus to its trigger', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/overview');
-  await page.getByRole('searchbox', { name: 'Search components' }).fill('dialog');
   const preview = page.locator('.gallery-sample[data-preview="dialog"]');
+  await preview.scrollIntoViewIfNeeded();
   const trigger = preview.getByRole('button', { name: 'Edit project' });
   await trigger.press('Enter');
   const dialog = preview.getByRole('dialog', { name: 'Project settings' });
@@ -440,8 +435,8 @@ test('the Dialog example opens inside the card and returns focus to its trigger'
 test('the Dialog reports a blank project name and accepts a valid replacement', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/overview');
-  await page.getByRole('searchbox', { name: 'Search components' }).fill('dialog');
   const preview = page.locator('.gallery-sample[data-preview="dialog"]');
+  await preview.scrollIntoViewIfNeeded();
   const trigger = preview.getByRole('button', { name: 'Edit project' });
   await trigger.press('Enter');
 
@@ -469,8 +464,8 @@ test('showing a focused toast again starts a full dismissal timer', async ({ pag
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   await page.goto('/#/overview');
-  await page.getByRole('searchbox', { name: 'Search components' }).fill('toast');
   const preview = page.locator('.gallery-sample[data-preview="toast"]');
+  await preview.scrollIntoViewIfNeeded();
   const show = preview.getByRole('button', { name: 'Show toast' });
   const dismiss = preview.getByRole('button', { name: 'Dismiss notification' });
   const expiry = previewTokens.toastDuration;
@@ -495,8 +490,12 @@ test('showing a focused toast again starts a full dismissal timer', async ({ pag
 test('a Mobile card keeps its navigation interactive and links to its canonical guide', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/overview');
-  await page.getByRole('searchbox', { name: 'Search components' }).fill('bottom navigation');
+  const category = page.getByRole('combobox', { name: 'Component categories' });
+  await category.click();
+  await page.getByRole('option', { name: 'Navigation', exact: true }).click();
+  await expect(category).toHaveText('Navigation');
   const preview = page.locator('.gallery-sample[data-preview="bottom-navigation"]');
+  await preview.scrollIntoViewIfNeeded();
   const inbox = preview.getByRole('link', { name: 'Inbox' });
   const projects = preview.getByRole('link', { name: 'Projects' });
   await expect(inbox).toHaveAttribute('aria-current', 'page');
@@ -514,7 +513,7 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
   await expect(page.getByRole('heading', { name: 'Bottom Navigation' }).first()).toBeVisible();
 
   await page.goBack();
-  await expect(page.getByRole('searchbox', { name: 'Search components' })).toHaveValue('bottom navigation');
+  await expect(category).toHaveText('Navigation');
   const resume = preview.getByRole('button', { name: 'Resume Bottom Navigation preview', exact: true });
   await expect(resume).toBeVisible();
   await page.reload();
@@ -527,16 +526,17 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
 test.describe('touch gallery', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('the first tap reveals the live control without activating it or navigating', async ({ page }) => {
+  test('the first tap activates the live Switch without navigating', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
     await page.goto('/#/overview');
-    await page.getByRole('searchbox', { name: 'Search components' }).fill('switch');
     const preview = page.locator('.gallery-sample[data-preview="switch"]');
     const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
     const checked = await toggle.isChecked();
 
     await preview.scrollIntoViewIfNeeded();
-    await preview.getByRole('button', { name: 'Try it — Switch' }).tap();
-    await expect(toggle).toBeChecked({ checked });
+    await expect(preview.getByRole('button', { name: 'Try it — Switch' })).toHaveCount(0);
     await toggle.tap();
     await expect(toggle).toBeChecked({ checked: !checked });
     await expect(page).toHaveURL(/#\/overview$/);

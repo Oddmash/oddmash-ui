@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { Button, IconButton, Input, Select } from '@oddmash/ui';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Button, IconButton, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
-import { GalleryPlayback, hasStaticReplay, useGalleryReplayStep } from './gallery-playback';
+import { GalleryPlayback, hasStaticReplay, useGalleryReplayStep, type PreviewId } from './gallery-playback';
 import { GalleryLiveExample } from './gallery-live-examples';
+import { LiveReplayPreview, useLiveReplayInteraction, usesLiveReplay } from './gallery-live-replay';
 import {
   GalleryMobileExample,
   getMobileGalleryHref,
@@ -25,7 +26,7 @@ const categories = {
 } as const;
 
 type Category = keyof typeof categories;
-export type GalleryFilters = { query: string; category: Category };
+export type GalleryFilters = { category: Category };
 
 const groupCategories = new Map<string, Category>([
   ['Forms', 'forms'], ['Feedback', 'feedback'], ['Navigation', 'navigation'],
@@ -39,10 +40,12 @@ const coreCategories: Partial<Record<ComponentId, Category>> = {
 
 const galleryShapes: Record<string, 'wide' | 'tall'> = {
   'toggle-group': 'wide',
+  'date-calendar': 'wide',
   'bottom-navigation': 'wide',
   table: 'wide',
 };
 const foldSamples = new Set(['switch', 'clipboard-button']);
+const passiveSamples = new Set<PreviewId>(['card', 'badge', 'summary-list', 'avatar', 'separator', 'table']);
 
 const keywords: Partial<Record<ComponentId, string[]>> = {
   'date-calendar': ['Calendar'],
@@ -71,9 +74,6 @@ const dateGuideIds = new Set(dateGuides.map(({ id }) => id));
 
 export const componentSearchKeywords = (id: string, t: (value: string) => string) =>
   (keywords[id as ComponentId] ?? []).flatMap((word) => [word, t(word)]);
-
-const normalize = (value: string) =>
-  value.normalize('NFKC').toLowerCase().replace(/[\s_-]+/g, '');
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
 const makeReplayInert = (element: HTMLDivElement | null) => {
@@ -109,7 +109,7 @@ const GalleryStage = ({
   caption,
   children,
 }: {
-  id: ComponentProps<typeof GalleryPlayback>['id'];
+  id: PreviewId;
   label: string;
   paused: boolean;
   reduced: boolean;
@@ -123,9 +123,12 @@ const GalleryStage = ({
   const { t } = useLocale();
   const [focused, setFocused] = useState(false);
   const liveStage = useRef<HTMLDivElement>(null);
-  const mode = focused || interacting ? 'interactive' : paused || reduced ? 'paused' : 'loop';
-  const showingReplay = mode !== 'interactive' && inView && documentVisible && (!reduced || hasStaticReplay(id));
-  const running = mode === 'loop' && showingReplay;
+  const liveReplay = usesLiveReplay(id);
+  const liveInteraction = useLiveReplayInteraction(liveStage, liveReplay);
+  const userEngaged = liveReplay ? liveInteraction.active : focused || interacting;
+  const mode = userEngaged ? 'interactive' : paused || reduced ? 'paused' : 'loop';
+  const showingReplay = !liveReplay && mode !== 'interactive' && inView && documentVisible && (!reduced || hasStaticReplay(id));
+  const running = mode === 'loop' && (liveReplay ? inView && documentVisible : showingReplay);
   const step = useGalleryReplayStep(running);
   const motionLabel = t(reduced ? '{component} preview paused by reduced motion' : paused ? 'Resume {component} preview' : 'Pause {component} preview')
     .replace('{component}', label);
@@ -133,6 +136,8 @@ const GalleryStage = ({
   return (
     <li data-gallery-shape={galleryShapes[id]}>
       <div className="gallery-sample" data-preview={id} data-mode={mode} data-in-view={inView || undefined}
+        data-live-step={liveReplay ? step : undefined}
+        onPointerLeave={liveReplay ? liveInteraction.leave : undefined}
         data-replaying={showingReplay || undefined} data-om-motion={foldSamples.has(id) ? 'fold' : undefined}>
         <IconButton className="gallery-motion-toggle" variant="secondary" size="sm"
           aria-label={motionLabel} title={motionLabel} disabled={reduced} onClick={onToggle}>
@@ -145,22 +150,25 @@ const GalleryStage = ({
           data-gallery-stage
           ref={liveStage}
           tabIndex={-1}
-          onFocus={() => setFocused(true)}
-          onBlur={(event) => {
+          onPointerDownCapture={liveReplay ? liveInteraction.start : undefined}
+          onFocus={liveReplay ? undefined : () => setFocused(true)}
+          onBlur={liveReplay ? undefined : (event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
           }}
-        >{children}</div>
-        <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
-          {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
-        </div>
-        <Button
-          className="gallery-live-toggle"
-          variant="ghost"
-          aria-label={`${t('Try it')} — ${label}`}
-          onClick={() => liveStage.current?.focus({ preventScroll: true })}
-        >
-          <span>{t('Try it')}</span>
-        </Button>
+        >{liveReplay ? <LiveReplayPreview id={id} step={step} running={running} interactive={userEngaged} /> : children}</div>
+        {!liveReplay && <>
+          <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
+            {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
+          </div>
+          {!passiveSamples.has(id) && <Button
+            className="gallery-live-toggle"
+            variant="ghost"
+            aria-label={`${t('Try it')} — ${label}`}
+            onClick={() => liveStage.current?.focus({ preventScroll: true })}
+          >
+            <span>{t('Try it')}</span>
+          </Button>}
+        </>}
       </div>
       {caption}
     </li>
@@ -175,7 +183,6 @@ export const ComponentGallery = ({
   onFilters: (filters: GalleryFilters) => void;
 }) => {
   const { t, locale } = useLocale();
-  const query = normalize(filters.query);
   const previews = useMemo(() => getComponentPreviews(t, locale), [t, locale]);
   const grid = useRef<HTMLUListElement>(null);
   const [pausedPreviews, setPausedPreviews] = useState(readPausedPreviews);
@@ -220,24 +227,14 @@ export const ComponentGallery = ({
   const visible = [
     ...components.filter((entry): entry is typeof entry & { id: Exclude<ComponentId, typeof dateGuideLabels[number][0]> } =>
       !dateGuideIds.has(entry.id),
-    ).map(({ id, title, description, category }) => ({
-      id, title, label: t(title), description, category, href: `#/${id}`, mobile: false as const,
-    })),
-    ...mobileGalleryItems.map(({ id, title, description, category }) => ({
-      id, title, label: getMobileGalleryTitle(id, locale), description, category,
+    ).map(({ id, title, category }) => ({
+        id, label: t(title), category, href: `#/${id}`, mobile: false as const,
+      })),
+    ...mobileGalleryItems.map(({ id, category }) => ({
+      id, label: getMobileGalleryTitle(id, locale), category,
       href: getMobileGalleryHref(id, locale), mobile: true as const,
     })),
-  ].filter(({ id, title, label, description, category, mobile }) =>
-    (filters.category === 'all' || filters.category === category) &&
-    [
-      id, title, label, description, t(description),
-      ...(mobile ? ['Mobile interactions', t('Mobile interactions')] : componentSearchKeywords(id, t)),
-      ...(id === 'date-calendar' ? dateGuides.flatMap(guide =>
-        [guide.id, guide.title, t(guide.title), guide.label, t(guide.label), guide.description, t(guide.description), ...componentSearchKeywords(guide.id, t)],
-      ) : []),
-    ]
-      .some((term) => normalize(term).includes(query)),
-  );
+  ].filter(({ category }) => filters.category === 'all' || filters.category === category);
 
   useEffect(() => {
     const stages = grid.current?.querySelectorAll<HTMLElement>('.gallery-sample');
@@ -256,28 +253,22 @@ export const ComponentGallery = ({
     });
     stages.forEach((stage) => observer.observe(stage));
     return () => observer.disconnect();
-  }, [query, filters.category, locale]);
+  }, [filters.category, locale]);
 
   return (
     <>
       <header className="gallery-heading">
         <h1 id="page-title" tabIndex={-1}>{t('Components')}</h1>
+        <div className="gallery-reference"><a className="text-link" href={`./reference/${locale}/`}>{t('Component reference')}</a></div>
         <p>{t('Pause or resume each preview in its top-right corner. Try the controls in each card, or open its guide for props and usage.')}</p>
       </header>
       <div className="gallery-tools">
-        <Input
-          type="search"
-          aria-label={t('Search components')}
-          placeholder={t('Search components')}
-          value={filters.query}
-          onChange={(event) => onFilters({ ...filters, query: event.target.value })}
-        />
         <div className="gallery-compact-filter">
           <Select
             aria-label={t('Component categories')}
             value={filters.category}
             options={Object.entries(categories).map(([value, label]) => ({ value, label: t(label) }))}
-            onValueChange={(category) => onFilters({ ...filters, category: category as Category })}
+            onValueChange={(category) => onFilters({ category: category as Category })}
           />
         </div>
         <div className="gallery-filters" role="group" aria-label={t('Component categories')}>
@@ -286,7 +277,7 @@ export const ComponentGallery = ({
               key={category}
               variant="ghost"
               aria-pressed={filters.category === category}
-              onClick={() => onFilters({ ...filters, category: category as Category })}
+              onClick={() => onFilters({ category: category as Category })}
             >
               {t(label)}
             </Button>

@@ -1416,12 +1416,12 @@ pre:focus-visible,
   gap: 8px;
 }
 
-.example-checkbox-label {
+.example-choice:has(> :is(.om-checkbox, .om-radio, .om-switch)) {
   inline-size: fit-content;
   max-inline-size: 100%;
   cursor: pointer;
 
-  &:has(> .om-checkbox:disabled) {
+  &:has(> :is(.om-checkbox, .om-radio, .om-switch):disabled) {
     cursor: not-allowed;
   }
 }
