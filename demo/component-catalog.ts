@@ -1,6 +1,29 @@
 import { documentationNavigationComponents } from './docs-navigation-catalog';
 import { notificationComponents } from './notification-catalog';
 
+const loadingExample = (content: string) => `const Example = () => {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <Button
+        variant="secondary"
+        aria-expanded={visible}
+        aria-controls={id}
+        onClick={() => setVisible((current) => !current)}
+      >
+        {visible ? 'Reset demo' : 'Show loading state'}
+      </Button>
+      <div id={id} hidden={!visible}>
+        {visible && (
+          ${content}
+        )}
+      </div>
+    </>
+  );
+};`;
+
 export const extendedComponents = {
   ...documentationNavigationComponents,
   ...notificationComponents,
@@ -430,8 +453,12 @@ export const SaveNotice = () => (
     accessibility:
       'Use an accessible name. Show the percentage in visible text when progress is determinate.',
     props: [['value', 'number', 'None']],
-    exports: 'Progress',
-    code: '<label>Exporting events (65%)\n  <Progress value={65} max={100} data-om-progress-motion />\n</label>',
+    exports: 'Button, Progress',
+    reactImports: ['useId', 'useState'],
+    code: loadingExample(`<label>
+            Exporting events (65%)
+            <Progress value={65} max={100} data-om-progress-motion />
+          </label>`),
   },
   spinner: {
     title: 'Spinner',
@@ -442,8 +469,11 @@ export const SaveNotice = () => (
     accessibility:
       'Provide either visible status text or the spinner label. Animation stops when reduced motion is enabled.',
     props: [['label', 'string', 'None']],
-    exports: 'Spinner',
-    code: '<div role="status">\n  <Spinner /> Connecting to inspector\n</div>',
+    exports: 'Button, Spinner',
+    reactImports: ['useId', 'useState'],
+    code: loadingExample(`<div role="status">
+            <Spinner /> Connecting to inspector
+          </div>`),
   },
   skeleton: {
     title: 'Skeleton',

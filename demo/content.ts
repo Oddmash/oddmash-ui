@@ -230,7 +230,44 @@ export const details: Record<
       ['theme (DialogContent)', 'light | dark', 'inherited'],
       ['container (DialogContent)', 'HTMLElement', 'document.body'],
     ],
-    code: `<Dialog>\n  <DialogTrigger asChild><Button>Edit project</Button></DialogTrigger>\n  <DialogContent>\n    <DialogTitle>Project settings</DialogTitle>\n    <DialogDescription>Give your project a name.</DialogDescription>\n    <label htmlFor="name">Name</label>\n    <Input id="name" defaultValue="Interaction Inspector" />\n    <DialogClose asChild><Button>Done</Button></DialogClose>\n  </DialogContent>\n</Dialog>`,
+    reactImports: ['useId', 'useState'],
+    code: `const Example = () => {
+  const nameId = useId();
+  const [name, setName] = useState('Interaction Inspector');
+  const [draft, setDraft] = useState(name);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if (nextOpen) setDraft(name);
+      setOpen(nextOpen);
+    }}>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Edit project</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Project settings</DialogTitle>
+        <DialogDescription>Give your project a name.</DialogDescription>
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          if (!draft.trim()) return;
+          setName(draft.trim());
+          setOpen(false);
+        }}>
+          <label htmlFor={nameId}>Project name</label>
+          <Input
+            id={nameId}
+            value={draft}
+            required
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
+          <Button type="submit">Save changes</Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};`,
   },
 };
 
