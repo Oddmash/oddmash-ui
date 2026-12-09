@@ -69,6 +69,12 @@ test('Button pulses at the edge twice without changing its fill or hit area', as
   await expect(button).toHaveCSS('animation-name', 'none');
   await page.mouse.move(0, 0);
   await button.evaluate(element => (element as HTMLButtonElement).blur());
+  const initialBorder = await button.evaluate(element => getComputedStyle(element).borderTopColor);
+  await button.locator('..').evaluate(element => { element.dataset.omMotion = 'none'; });
+  await button.hover();
+  await expect(button).toHaveCSS('animation-name', 'none');
+  await expect(button).not.toHaveCSS('border-top-color', initialBorder);
+  await button.locator('..').evaluate(element => { delete element.dataset.omMotion; });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await button.hover();
   await expect(button).toHaveCSS('animation-name', 'none');
@@ -138,4 +144,24 @@ test('touch does not impersonate button hover or double-toggle a Switch', async 
   } finally {
     await context.close();
   }
+});
+
+test('the lab checkbox controls keyboard logging independently of native Switch state', async ({ page }) => {
+  await page.goto('/#/interaction-pattern');
+  const lab = page.locator('.interaction-lab');
+  const checkbox = lab.getByRole('checkbox', { name: 'Capture keyboard events' });
+  const toggle = lab.getByRole('switch', { name: 'Notifications' });
+  const history = lab.getByRole('list', { name: 'Recent interactions' });
+  await checkbox.press('Space');
+  await expect(checkbox).toBeChecked();
+  await toggle.press('Space');
+  await expect(toggle).toBeChecked();
+  await expect(history.getByRole('listitem').filter({ hasText: 'keydown' })).toContainText('Space');
+
+  await checkbox.press('Space');
+  await expect(checkbox).not.toBeChecked();
+  await lab.getByRole('button', { name: 'Clear events' }).click();
+  await toggle.press('Space');
+  await expect(toggle).not.toBeChecked();
+  await expect(history.getByRole('listitem').filter({ hasText: 'keydown' })).toHaveCount(0);
 });

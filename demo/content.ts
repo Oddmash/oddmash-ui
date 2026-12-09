@@ -138,6 +138,7 @@ export const details: Record<
     props: string[][];
     code: string;
     exports?: string;
+    exampleImports?: string;
     reactImports?: readonly string[];
   }
 > = {
@@ -204,7 +205,8 @@ export const details: Record<
     code: `<Badge>Draft</Badge>\n<Badge tone="accent">Active</Badge>\n<Badge tone="active">Running</Badge>\n<Badge>Waiting</Badge>\n<Badge tone="success">Succeeded</Badge>\n<Badge tone="danger">Failed</Badge>\n<Badge tone="warning">Attention required</Badge>\n<Badge>Unknown</Badge>\n<Badge>v${packageVersion}</Badge>`,
   },
   tabs: {
-    exports: 'Tabs, TabsList, TabsTrigger, TabsContent, Input',
+    exports: 'Tabs, TabsList, TabsTrigger, TabsContent',
+    exampleImports: 'Tabs, TabsList, TabsTrigger, TabsContent, Input',
     usage:
       'Use tabs for related views and links for site navigation. Keep tab names short and distinct. TabsList moves the underline by default. Set indicatorMotion="static" for a fixed underline.',
     accessibility:
@@ -235,4 +237,4 @@ export const details: Record<
 };
 
 export const getGuideExampleImports = (id: ComponentId) =>
-  details[id].exports ?? id[0].toUpperCase() + id.slice(1);
+  details[id].exampleImports ?? details[id].exports ?? id[0].toUpperCase() + id.slice(1);

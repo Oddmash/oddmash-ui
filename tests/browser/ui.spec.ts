@@ -251,6 +251,7 @@ test('interaction lab captures keyboard events and keeps a bounded history', asy
   for (const choice of ['checkbox', 'switch'] as const) {
     await page.keyboard.press(tabToAllControls(browserName));
     await expect(page.locator('.interaction-lab').getByRole(choice)).toBeFocused();
+    if (choice === 'checkbox') await page.keyboard.press('Space');
   }
   await page.keyboard.press(tabToAllControls(browserName));
   const submit = page.getByRole('button', { name: 'Save project' });

@@ -53,7 +53,8 @@ const InteractionLab = () => {
           onBlur={(event) => record(event, 'focusout')}
           onClick={(event) => record(event, 'click')}
           onKeyDown={(event) => {
-            if (['Tab', 'Enter', 'Escape', ' '].includes(event.key)) {
+            const capture = event.currentTarget.elements.namedItem('capture');
+            if (capture instanceof HTMLInputElement && capture.checked && ['Tab', 'Enter', 'Escape', ' '].includes(event.key)) {
               record(event, 'keydown', event.key === ' ' ? 'Space' : event.key);
             }
           }}

@@ -89,6 +89,10 @@
       }
     }
 
+    &:where([data-om-motion='none'], [data-om-motion='none'] *) {
+      border-color: var(--om-button-edge);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       border-color: var(--om-button-edge);
     }
