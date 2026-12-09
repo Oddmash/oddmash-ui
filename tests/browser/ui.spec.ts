@@ -3,7 +3,7 @@ import { chooseDocsTheme } from './docs-test-helpers';
 import AxeBuilder from '@axe-core/playwright';
 import { pages } from '../../demo/content';
 import { tokens } from '../../src/generated/tokens';
-import { packageVersion, packageMinorVersion } from '../../demo/package-links';
+import { packageMinorVersion } from '../../demo/package-links';
 import { tabToAllControls } from './keyboard';
 
 const pagesPerAccessibilityTest = 12;
@@ -268,21 +268,27 @@ test('interaction lab captures keyboard events and keeps a bounded history', asy
   await expect(history).toHaveCount(0);
 });
 
-test('installation links distinguish the published package from source', async ({
-  page,
-}) => {
+test('gallery links to the on-site package setup and component example', async ({ page }) => {
   await page.goto('/#/installation');
-  const content = page.getByRole('main');
-  await expect(
-    content.getByRole('link', { name: 'npm', exact: true }),
-  ).toHaveAttribute('href', 'https://www.npmjs.com/package/@oddmash/ui');
-  await content.getByText('More setup options', { exact: true }).click();
-  await expect(
-    content.getByRole('link', { name: 'GitHub repository' }),
-  ).toHaveAttribute('href', 'https://github.com/Oddmash/oddmash-ui');
-  await expect(
-    content.getByText(`npm install @oddmash/ui@${packageVersion}`, { exact: true }),
-  ).toBeVisible();
+  await page.locator('.gallery-heading').getByRole('link', { name: 'Component reference' }).click();
+  await expect(page.getByText('npm install @oddmash/ui', { exact: true })).toBeVisible();
+  await expect(page.getByText("import '@oddmash/ui/styles.css';", { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Button', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
+});
+
+test('legacy installation bookmarks lead to the gallery with one package link', async ({ page }) => {
+  await page.goto('/#/installation');
+  await expect(page).toHaveURL(/#\/overview$/);
+  await expect(page.locator('#page-title')).toHaveText('Components');
+  await expect(page.getByRole('link', { name: 'npm', exact: true })).toHaveAttribute('href', 'https://www.npmjs.com/package/@oddmash/ui');
+  await expect(page.locator('.docs-section-nav a[href="#/installation"]')).toHaveCount(0);
+
+  await page.goto('/#/button');
+  await page.evaluate(() => { location.hash = '/installation'; });
+  await expect(page).toHaveURL(/#\/overview$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/button$/);
 });
 
 test('new controls support native keyboard interaction and navigation', async ({

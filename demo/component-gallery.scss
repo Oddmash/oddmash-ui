@@ -52,6 +52,10 @@
   letter-spacing: var(--gallery-title-tracking);
 }
 
+.gallery-reference {
+  margin-block-start: var(--om-semantic-space-sm);
+}
+
 .gallery-heading p {
   margin-block: var(--om-semantic-space-md) 0;
   max-inline-size: 44ch;
@@ -60,30 +64,28 @@
 }
 
 .gallery-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--om-semantic-space-sm) var(--om-semantic-space-lg);
-  padding-block-end: var(--om-semantic-space-md);
   border-block-end: var(--om-semantic-border-width) solid var(--docs-stroke);
-}
-
-.gallery-tools > input {
-  max-inline-size: var(--gallery-toolbar-search-measure);
-  flex: 1 1 var(--gallery-sample-width);
-  min-inline-size: 0;
 }
 
 .gallery-filters {
   display: flex;
   flex-wrap: wrap;
-  flex-basis: 100%;
-  gap: var(--om-semantic-space-xs);
+  column-gap: var(--om-semantic-space-md);
 }
 
-.gallery-filters button[aria-pressed='true'] {
-  background: var(--om-semantic-color-surface);
-  box-shadow: inset 0 calc(-1 * var(--om-semantic-dimension-px-2)) currentColor;
+.gallery-filters > button {
+  padding-inline: var(--om-semantic-space-xs);
+  border-radius: 0;
+  border-block-end: var(--om-semantic-dimension-px-2) solid transparent;
+  color: var(--om-semantic-color-muted);
+}
+
+.gallery-filters > button:is(:hover, [aria-pressed='true']) {
+  color: var(--om-semantic-color-text);
+}
+
+.gallery-filters > button[aria-pressed='true'] {
+  border-block-end-color: currentColor;
   font-weight: var(--gallery-selected-weight);
 }
 
@@ -251,26 +253,16 @@
 @media (max-width: $compact) {
   .docs-section-nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 0;
     font-size: var(--om-semantic-font-small);
     text-align: center;
   }
 
   .docs-section-nav a { padding-inline: 0; }
-  .gallery-tools {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--om-semantic-space-sm);
-    min-inline-size: 0;
-  }
-
+  .gallery-tools { padding-block-end: var(--om-semantic-space-sm); }
   .gallery-filters { display: none; }
-  .gallery-tools > .gallery-compact-filter {
-    display: block;
-    grid-column: 1 / -1;
-    min-inline-size: 0;
-  }
+  .gallery-tools > .gallery-compact-filter { display: block; }
 
   .gallery-compact-filter :is(.om-select-dropdown, .om-select) { inline-size: 100%; }
 }

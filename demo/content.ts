@@ -14,12 +14,6 @@ export const pages = [
     description: 'The shared design system for Oddmash developer tools.',
   },
   {
-    id: 'installation',
-    title: 'Installation',
-    group: 'Start here',
-    description: 'Install the package and load its styles.',
-  },
-  {
     id: 'colors',
     title: 'Colors',
     group: 'Foundations',
