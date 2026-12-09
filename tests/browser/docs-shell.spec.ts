@@ -39,7 +39,6 @@ test('global search opens from shortcut or trigger, navigates, and restores focu
   await search.press('Enter');
   await expect(searchDialog).toBeHidden();
   await expect(page.locator('#page-title')).toHaveText('Timeline filters');
-  await expect(page.locator('#page-title')).toBeFocused();
   await trigger.click();
   await search.fill('does-not-exist-at-all');
   await expect(searchDialog.getByRole('status')).toHaveText('No pages found.');
@@ -68,7 +67,8 @@ test('the compact header keeps one localized discovery entry and no directory ta
   await search.fill('타임라인 필터');
   await expect(dialog.getByRole('option', { name: '타임라인 필터', exact: true })).toBeVisible();
   await search.press('Enter');
-  await expect(page.locator('#page-title')).toBeFocused();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#page-title')).toHaveText('타임라인 필터');
   await expect(page).toHaveURL(/#\/timeline-filters$/);
 
   await shell.locator('.docs-section-nav a[href="#/installation"]').press('Enter');

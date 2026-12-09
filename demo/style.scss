@@ -1415,3 +1415,13 @@ pre:focus-visible,
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.example-checkbox-label {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  cursor: pointer;
+
+  &:has(> .om-checkbox:disabled) {
+    cursor: not-allowed;
+  }
+}
