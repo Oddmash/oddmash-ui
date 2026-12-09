@@ -8,10 +8,6 @@
   height: var(--docs-header-height);
 }
 
-.sidebar {
-  inset-block-start: var(--docs-header-height);
-  background: var(--docs-panel);
-}
 
 .brand-logo {
   border-radius: 4px;
@@ -78,9 +74,6 @@
     inline-size: 5.8rem;
   }
 
-  .sidebar {
-    max-height: calc(100dvh - var(--docs-header-height));
-  }
 }
 
 .om-breadcrumbs button[aria-current='page'] {
