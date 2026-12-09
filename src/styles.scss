@@ -282,16 +282,7 @@
   outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
   outline-offset: calc(-1 * var(--om-semantic-dimension-px-1));
 }
-:is(.om-textarea, .om-select):focus-visible {
-  outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
-  outline-offset: calc(-1 * var(--om-semantic-dimension-px-1));
-
-  &[aria-invalid='true'],
-  &:user-invalid {
-    outline-offset: calc(-1 * var(--om-semantic-dimension-px-3));
-  }
-}
-:is(.om-button, .om-input, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
+:is(.om-button, .om-input, .om-textarea, .om-select, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
   outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
   outline-offset: var(--om-semantic-focus-offset);
 }
@@ -321,10 +312,10 @@
   .om-tabs-trigger[data-state='active'] {
     border-block-end: var(--om-semantic-focus-width) solid Highlight;
   }
-  .om-input:is([aria-invalid='true'], :user-invalid) {
+  :is(.om-input, .om-textarea, .om-select):is([aria-invalid='true'], :user-invalid) {
     border-style: dashed;
   }
-  :is(.om-button, .om-input, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
+  :is(.om-button, .om-input, .om-textarea, .om-select, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
     outline-color: Highlight;
   }
 }

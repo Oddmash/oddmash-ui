@@ -451,7 +451,7 @@ test('language switch translates docs and persists across reloads', async ({
     ['en', 'English', 'Colors', 'Monochrome palette'],
   ]) {
     await language.press('Enter');
-    await expect(language).toHaveCSS('outline-offset', '-1px');
+    await expect(language).toHaveCSS('outline-offset', '2px');
     const list = page.getByRole('listbox');
     await expect(list).toBeVisible();
     await list.getByRole('option', { name: label }).click();
