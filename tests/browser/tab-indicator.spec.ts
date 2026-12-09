@@ -13,19 +13,26 @@ test('sliding tab indicator reverses without delaying selection or moving focus'
   const second = list.getByRole('tab', { name: 'Settings' });
   await expect(list).toHaveAttribute('data-om-tabs-indicator-ready', '');
   const start = await offset(list);
+  await list.evaluate(element => {
+    const observe = (event: Event) => {
+      if (!(event instanceof TransitionEvent) || event.target !== element || event.propertyName !== 'transform') return;
+      const marker = element.getAnimations({ subtree: true }).find(animation =>
+        'transitionProperty' in animation && animation.transitionProperty === 'transform',
+      );
+      if (!marker?.effect) return;
+      element.removeEventListener('transitionstart', observe);
+      marker.pause();
+      marker.currentTime = Number(marker.effect.getComputedTiming().duration) / 2;
+      element.dataset.testIndicatorDuration = String(marker.effect.getComputedTiming().duration);
+      element.dataset.testIndicatorMiddle = String(new DOMMatrixReadOnly(getComputedStyle(element, '::after').transform).e);
+    };
+    element.addEventListener('transitionstart', observe);
+  });
   await first.press('ArrowRight');
   await expect(second).toBeFocused();
   await expect(second).toHaveAttribute('aria-selected', 'true');
-  const middle = await list.evaluate(async element => {
-    const animation = element.getAnimations({ subtree: true }).find(candidate =>
-      'transitionProperty' in candidate && candidate.transitionProperty === 'transform',
-    );
-    if (!animation || !animation.effect) throw new Error('Missing tab indicator transition');
-    animation.pause();
-    await animation.ready;
-    animation.currentTime = Number(animation.effect.getComputedTiming().duration) / 2;
-    return new DOMMatrixReadOnly(getComputedStyle(element, '::after').transform).e;
-  });
+  await expect(list).toHaveAttribute('data-test-indicator-duration', '240');
+  const middle = Number(await list.getAttribute('data-test-indicator-middle'));
   expect(middle).toBeGreaterThan(start + 1);
   const end = await second.evaluate(tab => {
     const list = tab.closest('[role="tablist"]')!;
@@ -95,4 +102,32 @@ test('sliding indicator follows repositioned tabs inside a scaled ancestor', asy
   await expect.poll(() => offset(list)).toBeGreaterThan(before);
   await expect.poll(alignment).toBeLessThan(1);
   await expect(active).toHaveAttribute('aria-selected', 'true');
+});
+
+test('default Tabs track the clicked width and respond to layout changes at 320px', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/tabs');
+  const preview = page.locator('.playground .preview');
+  const list = preview.getByRole('tablist', { name: 'Project views' });
+  const second = list.getByRole('tab', { name: 'Settings' });
+  await expect(list).toHaveAttribute('data-om-tabs-indicator-ready', '');
+  await list.getByRole('tab', { name: 'Activity' }).evaluate(tab => { tab.style.inlineSize = '100px'; });
+  await expect.poll(() => list.evaluate(element => {
+    return new DOMMatrixReadOnly(getComputedStyle(element, '::after').transform).a;
+  })).toBeCloseTo(100, 0);
+  await second.click();
+  await expect(second).toHaveAttribute('aria-selected', 'true');
+  await expect(preview.getByRole('textbox', { name: 'Project name' })).toBeVisible();
+  await expect(list.getByRole('tab', { selected: true })).toHaveCount(1);
+  await expect(list).toHaveCSS('position', 'relative');
+  await page.setViewportSize({ width: 320, height: 800 });
+  const markerError = () => second.evaluate(tab => {
+    const list = tab.closest('[role="tablist"]')!;
+    const style = getComputedStyle(list, '::after');
+    const marker = new DOMMatrixReadOnly(style.transform);
+    const expected = tab.getBoundingClientRect();
+    return Math.max(Math.abs(marker.e - expected.left + list.getBoundingClientRect().left),
+      Math.abs(marker.a * Number.parseFloat(style.width) - expected.width));
+  });
+  await expect.poll(markerError).toBeLessThan(1);
 });
