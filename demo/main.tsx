@@ -7,7 +7,7 @@ import {
   type Locale,
 } from './locale';
 import { createRoot } from 'react-dom/client';
-import { Button, CommandPalette, IconButton, Kbd, PlatformLink, PlatformLinks, Select } from '@oddmash/ui';
+import { Button, CommandPalette, Kbd, PlatformLink, PlatformLinks, Select } from '@oddmash/ui';
 import { pages, componentIds, type PageId, type ComponentId } from './content';
 import { Arrow, ComponentPage } from './examples';
 import { Colors, Typography, TokenExplorer, Installation } from './foundations';
@@ -27,7 +27,6 @@ import { readThemePreference, readSystemTheme, themeOptions, type ThemePreferenc
 import { ComponentGallery, componentSearchKeywords, type GalleryFilters } from './component-gallery';
 import { getMobileGalleryHref, getMobileGalleryTitle, mobileGalleryItems } from './gallery-mobile-examples';
 import docsShellTokens from './docs-shell-tokens.json';
-import { DocsDirectoryContent, revealDirectoryLink } from './docs-directory';
 import { documentationAliases, matchesDocumentationItem } from './docs-search';
 
 const readPage = (hash = location.hash): PageId => {
@@ -109,15 +108,8 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     trackGallery(nextFilters);
     setFilters(nextFilters);
   };
-  const [menu, setMenu] = useState(false);
-  const menuToggle = useRef<HTMLButtonElement>(null);
-  const sidebar = useRef<HTMLElement>(null);
   const main = useRef<HTMLElement>(null);
   const docsTop = useRef<HTMLDivElement>(null);
-  const closeDirectory = () => {
-    setMenu(false);
-    menuToggle.current?.focus();
-  };
   useLayoutEffect(() => {
     const header = docsTop.current;
     const shell = header?.parentElement;
@@ -158,12 +150,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     window.addEventListener('scroll', trackScroll, { passive: true });
     return () => window.removeEventListener('scroll', trackScroll);
   }, [page, galleryPosition, filters]);
-  useLayoutEffect(() => {
-    const container = sidebar.current;
-    const active = container?.querySelector<HTMLElement>('a[aria-current="page"]');
-    if (!menu || !container || !active || !container.clientHeight) return;
-    active.focus({ preventScroll: true });
-  }, [page, menu, locale]);
   useEffect(() => {
     const navigate = (event: HashChangeEvent) => {
       const next = readPage();
@@ -182,7 +168,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
         setGalleryPosition(latestGalleryPosition.current);
       }
       setPage(next);
-      setMenu(false);
     };
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
@@ -223,32 +208,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
   }, []);
-  useEffect(() => {
-    if (!menu) return;
-    const closeOutside = (event: Event) => {
-      const target = event.target;
-      if (target instanceof Node && !sidebar.current?.contains(target) && !menuToggle.current?.contains(target)) {
-        setMenu(false);
-      }
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('focusin', closeOutside);
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      document.removeEventListener('focusin', closeOutside);
-    };
-  }, [menu]);
-  useEffect(() => {
-    if (!menu) return;
-    const dismiss = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || event.key !== 'Escape') return;
-      event.preventDefault();
-      setMenu(false);
-      menuToggle.current?.focus();
-    };
-    document.addEventListener('keydown', dismiss);
-    return () => document.removeEventListener('keydown', dismiss);
-  }, [menu]);
   const current = pages.find((item) => item.id === page)!;
   const component = componentIds.includes(page as ComponentId);
   const activeSection = page === 'overview' || component ? 'overview'
@@ -267,7 +226,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     description: t(item.description),
     keywords: [item.id, item.title, item.group, item.description, ...componentSearchKeywords(item.id, t), ...documentationAliases(item.id, t)],
     onSelect: () => {
-      setMenu(false);
       if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
       else {
         if (page === 'overview') rememberGallery();
@@ -298,8 +256,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--docs-body-size': docsShellTokens.docsBodySize,
       '--gallery-toolbar-search-measure': docsShellTokens.galleryToolbarSearchMeasure,
       '--docs-heading-copy-measure': docsShellTokens.docsHeadingCopyMeasure,
-      '--docs-directory-measure': docsShellTokens.docsDirectoryMeasure,
-      '--docs-menu-layer': docsShellTokens.docsMenuLayer,
       '--gallery-column-width': docsShellTokens.galleryColumnWidth,
       '--gallery-sample-height': docsShellTokens.gallerySampleHeight,
       '--gallery-sample-width': docsShellTokens.gallerySampleWidth,
@@ -366,7 +322,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             filter={(item, query) => matchesDocumentationItem(item, query, locale)}
             theme={theme}
             shortcut
-            onOpenChange={(open) => { if (open) setMenu(false); }}
           />
           <div className="header-actions">
             <span className="version-label">v{packageMinorVersion}</span>
@@ -389,22 +344,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
               options={themeOptions.map(({ value, label }) => ({ value, label: t(label) }))}
               onValueChange={(value) => setThemePreference(value as ThemePreference)}
             />
-            <IconButton
-              ref={menuToggle}
-              className="menu-toggle"
-              variant="secondary"
-              aria-expanded={menu}
-              aria-controls="docs-sidebar"
-              onClick={() => setMenu((open) => !open)}
-              aria-label={t('Toggle navigation')}
-              title={t('Documentation')}
-            >
-              <svg className="docs-menu-glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" focusable="false">
-                <path d="M3.5 7h13" />
-                <path d="M3.5 13h13" />
-              </svg>
-            </IconButton>
           </div>
           <PlatformLinks className="header-package-links" role="group" aria-label={t('Platform links')}>
             <PlatformLink platform="github" href={repositoryUrl} aria-label="GitHub" title="GitHub" />
@@ -420,24 +359,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             >{t(label)}</a>
           ))}
         </nav>
-        <aside
-          ref={sidebar}
-          id="docs-sidebar"
-          className="sidebar docs-directory-popover"
-          hidden={!menu}
-          onFocus={(event) => {
-            if (event.target instanceof HTMLAnchorElement) revealDirectoryLink(event.currentTarget, event.target);
-          }}
-        >
-          {menu && <DocsDirectoryContent
-            page={page}
-            onClose={closeDirectory}
-            onCurrentPage={() => {
-              setMenu(false);
-              main.current?.querySelector('h1')?.focus({ preventScroll: true });
-            }}
-          />}
-        </aside>
       </div>
       <main
         id="main-content"

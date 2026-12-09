@@ -142,8 +142,10 @@ test('compact localized gallery opens details, and section navigation reaches th
   await expect(search).toHaveValue('날짜 범위');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByRole('navigation', { name: '문서 섹션' }).getByRole('link', { name: '패턴', exact: true })).toHaveCount(0);
-  await page.locator('button[aria-controls="docs-sidebar"]').click();
-  await page.locator('#docs-sidebar').getByRole('link', { name: '패턴', exact: true }).click();
+  await page.getByRole('button', { name: '문서 검색' }).click();
+  const searchDialog = page.getByRole('dialog', { name: '문서 검색' });
+  await searchDialog.getByRole('combobox').fill('패턴');
+  await searchDialog.getByRole('option', { name: '패턴', exact: true }).click();
   await expect(page).toHaveURL(/#\/patterns$/);
   await page.getByRole('main').locator('a[href="#/interaction-pattern"]').click();
   const lab = page.locator('.pattern-content .interaction-lab');
