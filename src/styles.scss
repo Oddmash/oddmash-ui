@@ -282,7 +282,7 @@
   outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
   outline-offset: calc(-1 * var(--om-semantic-dimension-px-1));
 }
-:is(.om-button, .om-input, .om-textarea, .om-select, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
+:is(.om-button, .om-input, .om-textarea, .om-select, .om-slider, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
   outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
   outline-offset: var(--om-semantic-focus-offset);
 }
@@ -315,7 +315,7 @@
   :is(.om-input, .om-textarea, .om-select):is([aria-invalid='true'], :user-invalid) {
     border-style: dashed;
   }
-  :is(.om-button, .om-input, .om-textarea, .om-select, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
+  :is(.om-button, .om-input, .om-textarea, .om-select, .om-slider, .om-checkbox, .om-switch, .om-tabs-trigger):focus-visible {
     outline-color: Highlight;
   }
 }
@@ -402,10 +402,6 @@
   }
 }
 .om-slider:disabled { cursor: not-allowed; opacity: var(--om-semantic-number-opacity-0-5); }
-.om-slider:focus-visible {
-  outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
-  outline-offset: calc(-1 * var(--om-semantic-dimension-px-1));
-}
 .om-command-palette { max-height: min(70vh, var(--om-semantic-dimension-px-480)); overflow: auto; }
 .om-command-dismiss { margin-block-start: var(--om-semantic-space-md); }
 .om-command-list { display: grid; gap: var(--om-semantic-space-xs); margin-top: var(--om-semantic-space-sm); max-height: var(--om-semantic-dimension-px-240); overflow: auto; }
