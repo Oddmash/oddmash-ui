@@ -6,15 +6,15 @@ test('density is scoped, reversible and independent of theme', async ({ page }) 
   await page.goto('/#/button');
   const demo = page.locator('.playground .preview');
   const button = demo.locator('.om-button').first();
-  await expect(button).toHaveCSS('min-height', '36px');
+  await expect(button).toHaveCSS('min-height', '40px');
   await demo.evaluate(element => element.setAttribute('data-om-density', 'compact'));
   await expect(button).toHaveCSS('min-height', '28px');
   await button.evaluate(element => element.setAttribute('data-om-density', 'default'));
-  await expect(button).toHaveCSS('min-height', '36px');
+  await expect(button).toHaveCSS('min-height', '40px');
   await button.evaluate(element => element.removeAttribute('data-om-density'));
   await demo.evaluate(element => element.setAttribute('data-om-density', 'touch'));
   await expect(button).toHaveCSS('min-height', '44px');
-  await expect(page.locator('.docs-search-trigger')).toHaveCSS('min-height', '36px');
+  await expect(page.locator('.docs-search-trigger')).toHaveCSS('min-height', '40px');
   await chooseDocsTheme(page, 'Dark');
   await expect(button).toHaveCSS('min-height', '44px');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
@@ -59,7 +59,7 @@ test('appearance examples fit narrow and wide layouts and retain focus in a scop
     for (const theme of ['Light', 'Dark'] as const) {
       await chooseDocsTheme(page, theme);
       await expect(workspace.getByRole('textbox')).toHaveCSS('min-height', '28px');
-      await expect(settings.getByRole('textbox')).toHaveCSS('min-height', '36px');
+      await expect(settings.getByRole('textbox')).toHaveCSS('min-height', '40px');
       await expect(tasks.getByRole('textbox')).toHaveCSS('min-height', '44px');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth)).toBe(true);
     }
