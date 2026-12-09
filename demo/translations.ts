@@ -863,11 +863,11 @@ export const translations: Record<string, Translation> = {
     '同じページ内でパネルを切り替えます。',
     '在同一页面切换面板。',
   ],
-  'Use tabs for related views and links for site navigation. Keep tab names short and distinct. Set indicatorMotion="slide" on TabsList to opt into the moving indicator.':
+  'Use tabs for related views and links for site navigation. Keep tab names short and distinct. TabsList moves the underline by default. Set indicatorMotion="static" for a fixed underline.':
     [
-      '관련 화면을 전환할 때는 탭을, 사이트 내 이동에는 링크를 쓰세요. 탭 이름은 짧고 명확하게 지으세요. 움직이는 표시선을 사용하려면 TabsList에 indicatorMotion="slide"를 설정하세요.',
-      '関連するビューの切り替えにはタブ、サイト内の移動にはリンクを使います。タブ名は短く明確にします。動くインジケーターを使うには、TabsList に indicatorMotion="slide" を設定します。',
-      '使用标签页切换相关视图，使用链接进行站点导航。请给标签页取简短明确的名称。要启用滑动指示条，请在 TabsList 上设置 indicatorMotion="slide"。',
+      '관련 화면을 전환할 때는 탭을, 사이트 내 이동에는 링크를 쓰세요. 탭 이름은 짧고 명확하게 지으세요. TabsList의 밑줄은 기본적으로 이동합니다. 고정 밑줄이 필요하면 indicatorMotion="static"을 설정하세요.',
+      '関連するビューの切り替えにはタブ、サイト内の移動にはリンクを使います。タブ名は短く明確にします。TabsList の下線は既定で移動します。固定するには indicatorMotion="static" を設定します。',
+      '使用标签页切换相关视图，使用链接进行站点导航。请给标签页取简短明确的名称。TabsList 的下划线默认会移动。如需固定下划线，请设置 indicatorMotion="static"。',
     ],
   'Label TabsList. Arrow keys move between enabled tabs; Home and End jump to the edges. Radix manages selection, focus, and panel relationships.':
     [
