@@ -283,7 +283,7 @@ const GallerySkeleton = ({ playing }: { playing: boolean }) => {
           <Skeleton />
         </div>
       </div>
-      <small>{t('Loading event details')}</small>
+      <small>{t('Loading placeholder')}</small>
     </div>
   );
 };

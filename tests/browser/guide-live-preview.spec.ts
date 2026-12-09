@@ -70,10 +70,13 @@ test('guide loading shapes remain visible with reduced motion and after reading 
   await page.goto('/?lang=en#/skeleton');
   const preview = page.getByRole('tabpanel', { name: 'Preview' });
   const shapes = preview.locator('.om-skeleton');
-  await expect(preview.getByRole('status')).toHaveText('Loading event details');
+  await expect(preview.getByRole('status')).toHaveCount(0);
+  await expect(preview.getByText('Loading placeholder')).toBeVisible();
   await expect(shapes).toHaveCount(3);
   await expect(shapes.first()).toBeVisible();
   await expect(shapes.first()).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(shapes.first()).toHaveCSS('animation-iteration-count', 'infinite');
   await page.getByRole('tab', { name: 'Code', exact: true }).click();
   await page.getByRole('tab', { name: 'Preview', exact: true }).click();
   await expect(shapes.first()).toBeVisible();

@@ -272,8 +272,8 @@ export const getComponentPreviews = (
     </LoadingPreview>
   ),
   skeleton: (
-    <div className="example-primitives guide-skeleton-example" role="status">
-      <span>{t('Loading event details')}</span>
+    <div className="example-primitives guide-skeleton-example">
+      <span>{t('Loading placeholder')}</span>
       <Skeleton style={{ width: '60%' }} />
       <Skeleton />
       <Skeleton style={{ width: '80%' }} />

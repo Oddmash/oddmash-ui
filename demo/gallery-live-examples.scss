@@ -254,7 +254,8 @@
 .gallery-skeleton-lines > .om-skeleton:first-child { inline-size: 70%; }
 .gallery-skeleton-lines > .om-skeleton:last-child { inline-size: 95%; }
 
-.gallery-skeleton-example:not([data-motion-running]) .om-skeleton {
+.gallery-skeleton-example:not([data-motion-running]) .om-skeleton,
+.gallery-skeleton-example:not([data-motion-running]) .om-skeleton::after {
   animation: none;
 }
 
