@@ -491,10 +491,10 @@ export const translations: Record<string, Translation> = {
     'インスペクターに接続中',
     '正在连接检查器',
   ],
-  'Loading event details': [
-    '이벤트 상세 불러오는 중',
-    'イベント詳細を読み込み中',
-    '正在加载事件详情',
+  'Loading placeholder': [
+    '로딩 자리 표시 예시',
+    '読み込みのプレースホルダー',
+    '加载占位示例',
   ],
   'No events captured': [
     '기록된 이벤트가 없습니다',

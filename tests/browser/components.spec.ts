@@ -328,7 +328,8 @@ const previewChecks = {
     await expect(preview.getByRole('separator')).toBeVisible();
   },
   skeleton: async (preview) => {
-    await expect(preview.getByRole('status')).toHaveText('Loading event details');
+    await expect(preview.getByRole('status')).toHaveCount(0);
+    await expect(preview.getByText('Loading placeholder')).toBeVisible();
     await expect(preview.locator('.om-skeleton')).toHaveCount(3);
   },
   progress: async (preview) => {
