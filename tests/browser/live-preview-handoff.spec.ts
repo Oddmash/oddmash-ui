@@ -125,3 +125,26 @@ test.describe('touch', () => {
     await expect(stage.getByRole('listbox')).toBeHidden();
   });
 });
+
+test('Calendar autoplay keeps the grid named without announcing background changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.goto('/#/overview');
+  const stage = page.locator('[data-preview="date-calendar"]');
+  await stage.scrollIntoViewIfNeeded();
+  const grid = stage.getByRole('grid');
+  const period = stage.locator('.om-date-calendar-announcement');
+  await expect(period).toHaveAttribute('aria-live', 'off');
+  await expect(grid).toHaveAccessibleName(/November 202[67]/);
+  const initial = await stage.getAttribute('data-live-step');
+  await page.clock.runFor(1700);
+  await expect(stage).not.toHaveAttribute('data-live-step', initial!);
+  await expect(period).toHaveAttribute('aria-live', 'off');
+
+  const next = stage.getByRole('button', { name: 'Next month' });
+  await next.focus();
+  await expect(period).toHaveAttribute('aria-live', 'polite');
+  await next.press('Enter');
+  await expect(grid).toHaveAccessibleName(/December 202[67]/);
+  await expect(period).toHaveText(/December 202[67]/);
+});

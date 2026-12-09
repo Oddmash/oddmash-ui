@@ -154,7 +154,7 @@ const GalleryStage = ({
           onBlur={pilot ? undefined : (event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
           }}
-        >{pilot ? <LiveReplayPreview id={id} step={step} running={running} /> : children}</div>
+        >{pilot ? <LiveReplayPreview id={id} step={step} running={running} interactive={userEngaged} /> : children}</div>
         {!pilot && <>
           <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
             {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
