@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { Button } from './button';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './dialog';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, type DialogContentProps } from './dialog';
 import { Input } from './input';
 
 export type CommandPaletteItem = {
@@ -25,6 +25,7 @@ export type CommandPaletteProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  onCloseAutoFocus?: DialogContentProps['onCloseAutoFocus'];
   shortcut?: boolean;
   maxResults?: number;
   filter?: (item: CommandPaletteItem, query: string) => boolean;
@@ -35,7 +36,7 @@ const defaultFilter = (item: CommandPaletteItem, query: string) =>
 
 export const CommandPalette = ({
   trigger, title, description, searchLabel, emptyLabel, dismissLabel, items, theme, container,
-  open: controlledOpen, defaultOpen = false, onOpenChange, shortcut = false, maxResults, filter = defaultFilter,
+  open: controlledOpen, defaultOpen = false, onOpenChange, onCloseAutoFocus, shortcut = false, maxResults, filter = defaultFilter,
 }: CommandPaletteProps) => {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const [query, setQuery] = useState('');
@@ -113,7 +114,7 @@ export const CommandPalette = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent theme={theme} container={container} className="om-command-palette">
+      <DialogContent theme={theme} container={container} onCloseAutoFocus={onCloseAutoFocus} className="om-command-palette">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
         <Input role="combobox" aria-label={searchLabel} aria-autocomplete="list" aria-expanded="true" aria-controls={id} aria-activedescendant={selected ? optionId(selected) : undefined}

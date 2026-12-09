@@ -39,12 +39,25 @@ test('global search opens from shortcut or trigger, navigates, and restores focu
   await search.press('Enter');
   await expect(searchDialog).toBeHidden();
   await expect(page.locator('#page-title')).toHaveText('Timeline filters');
+  await expect(page.locator('#page-title')).toBeFocused();
   await trigger.click();
   await search.fill('does-not-exist-at-all');
   await expect(searchDialog.getByRole('status')).toHaveText('No pages found.');
   await page.keyboard.press('Escape');
   await expect(searchDialog).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test('pointer selection focuses the current guide instead of the search trigger', async ({ page }) => {
+  await page.goto('/#/button');
+  const trigger = page.getByRole('button', { name: 'Search documentation' });
+  const dialog = page.getByRole('dialog', { name: 'Search documentation' });
+  await trigger.click();
+  await dialog.getByRole('combobox').fill('button');
+  await dialog.getByRole('option', { name: 'Button', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#page-title')).toBeFocused();
+  await expect(page).toHaveURL(/#\/button$/);
 });
 
 test('the compact header keeps one localized discovery entry and no directory tab stop', async ({ page }) => {
@@ -69,6 +82,7 @@ test('the compact header keeps one localized discovery entry and no directory ta
   await search.press('Enter');
   await expect(dialog).toBeHidden();
   await expect(page.locator('#page-title')).toHaveText('타임라인 필터');
+  await expect(page.locator('#page-title')).toBeFocused();
   await expect(page).toHaveURL(/#\/timeline-filters$/);
 
   await shell.locator('.docs-section-nav a[href="#/tokens"]').press('Enter');
