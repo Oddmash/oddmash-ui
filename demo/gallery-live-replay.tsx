@@ -74,10 +74,14 @@ export const LiveReplayPreview = ({ id, step, running, interactive }: { id: Live
   const { t, locale } = useLocale();
   const [manual, setManual] = useState<string>();
   const [manualField, setManualField] = useState<Partial<Record<'focus' | 'pointer', boolean>>>({});
+  const previousStep = useRef(step);
   const changed = step === 1 || step === 2;
 
   useEffect(() => {
-    if (running) {
+    const advanced = previousStep.current !== step;
+    previousStep.current = step;
+    // A touch can release pointer ownership before its native click commits.
+    if (running && advanced) {
       setManual(undefined);
       setManualField(current => Object.keys(current).length ? {} : current);
     }
