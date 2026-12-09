@@ -39,6 +39,7 @@ const coreCategories: Partial<Record<ComponentId, Category>> = {
 
 const galleryShapes: Record<string, 'wide' | 'tall'> = {
   'toggle-group': 'wide',
+  'date-calendar': 'wide',
   'bottom-navigation': 'wide',
   table: 'wide',
 };

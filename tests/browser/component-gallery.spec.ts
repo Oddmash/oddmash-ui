@@ -196,7 +196,7 @@ test('every catalog preview fits its card on desktop and mobile in both themes',
       const size = (id: string) => page.locator(`.gallery-grid > li:has([data-preview="${id}"])`).boundingBox();
       const [base, wide, calendar] = await Promise.all([size('button'), size('table'), size('date-calendar')]);
       expect(Math.abs(base!.width - base!.height)).toBeLessThan(2);
-      expect(Math.abs(calendar!.width - base!.width)).toBeLessThan(2);
+      expect(Math.abs(calendar!.width - wide!.width)).toBeLessThan(2);
       expect(calendar!.height).toBeGreaterThanOrEqual(base!.height - 2);
       expect(calendar!.height).toBeLessThan(base!.height * 2);
       if (width >= 768) {

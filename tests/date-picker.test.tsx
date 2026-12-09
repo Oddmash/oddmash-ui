@@ -5,6 +5,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { DateCalendar, DatePicker, DateRangePicker, type DateRange } from '../src';
 
 describe('DateCalendar', () => {
+  it('preserves the full localized period when the year is fixed', () => {
+    const { container } = render(<DateCalendar defaultValue="2026-11-17" minYear={2026} maxYear={2026} locale="es-ES" />);
+    const heading = new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'long', timeZone: 'UTC', calendar: 'gregory' })
+      .format(new Date('2026-11-17T00:00:00Z'));
+    expect(screen.getByRole('grid', { name: heading })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Year' })).not.toBeInTheDocument();
+    expect(container.querySelector('.om-date-calendar-period [aria-hidden="true"]')).toHaveTextContent(heading);
+  });
+
   it('renders a named monthly grid including leap day and selects via keyboard across months', async () => {
     const onValueChange = vi.fn();
     const ref = createRef<HTMLDivElement>();
