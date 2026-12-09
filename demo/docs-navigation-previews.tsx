@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, DocsNavigation, LocalePicker, ScrollHeader, SiteHeaderInner, TableOfContents } from '@oddmash/ui';
 import './docs-navigation-preview.scss';
 
@@ -35,29 +35,49 @@ const DocsNavigationPreview = ({ t }: { t: Translate }) => {
   return <DocsNavigationStage t={t} current={current} onSelect={setCurrent} />;
 };
 
-const ContentsPreview = ({ t }: { t: Translate }) => (
-  <div style={{ width: '100%' }}>
-    <TableOfContents
-      label={t('On this page')}
-      mobileLabel={t('Browse sections')}
-      contentId="om-toc-demo-article"
-      headings={[
-        { id: 'om-toc-demo-setup', label: t('Installation'), level: 2 },
-        { id: 'om-toc-demo-usage', label: t('Usage guide'), level: 3 },
-      ]}
-      onNavigate={(heading, event) => {
-        event.preventDefault();
-        document.getElementById(heading.id)?.scrollIntoView({ block: 'start' });
-      }}
-    />
-    <article id="om-toc-demo-article">
-      <h3 id="om-toc-demo-setup" tabIndex={-1} style={{ scrollMarginTop: 96 }}>{t('Installation')}</h3>
-      <p style={{ minHeight: '5rem' }}>{t('Install the package.')}</p>
-      <h3 id="om-toc-demo-usage" tabIndex={-1} style={{ scrollMarginTop: 96 }}>{t('Usage guide')}</h3>
-      <p>{t('Learn how to use the library.')}</p>
-    </article>
-  </div>
-);
+const ContentsPreview = ({ t }: { t: Translate }) => {
+  const article = useRef<HTMLElement>(null);
+  const [activeId, setActiveId] = useState('om-toc-demo-setup');
+  const sections = [
+    { id: 'om-toc-demo-setup', label: t('Installation'), level: 3, copy: t('Install the package.') },
+    { id: 'om-toc-demo-usage', label: t('Usage guide'), level: 3, copy: t('Learn how to use the library.') },
+  ];
+
+  return (
+    <div className="guide-contents-example">
+      <TableOfContents
+        label={t('On this page')}
+        mobileLabel={t('Browse sections')}
+        activeId={activeId}
+        headings={sections}
+        onNavigate={(heading, event) => {
+          event.preventDefault();
+          const viewport = article.current;
+          const target = viewport?.ownerDocument.getElementById(heading.id);
+          const section = target?.parentElement;
+          if (!viewport || !target || !section || !viewport.contains(section)) return;
+          const top = section.getBoundingClientRect().top - viewport.getBoundingClientRect().top - viewport.clientTop;
+          viewport.scrollTop += top;
+          target.focus({ preventScroll: true });
+          setActiveId(heading.id);
+        }}
+      />
+      <article ref={article} onScroll={(event) => {
+        const viewport = event.currentTarget;
+        const top = viewport.getBoundingClientRect().top + viewport.clientTop;
+        const active = Array.from(viewport.children).reverse().find(section => section.getBoundingClientRect().top <= top + 1);
+        if (active?.firstElementChild?.id) setActiveId(active.firstElementChild.id);
+      }}>
+        {sections.map(section => (
+          <section key={section.id}>
+            <h3 id={section.id} tabIndex={-1}>{section.label}</h3>
+            <p>{section.copy}</p>
+          </section>
+        ))}
+      </article>
+    </div>
+  );
+};
 
 const ScrollHeaderPreview = ({ t }: { t: Translate }) => {
   const [locked, setLocked] = useState(false);

@@ -15,7 +15,6 @@
   "galleryTitleMin": "2.5rem",
   "galleryTitleMax": "4rem",
   "gallerySettleDuration": "180ms",
-  "galleryReplayBackdropTint": "14%",
   "galleryHeaderLayer": 20,
   "galleryInteractiveLayer": 1,
   "galleryIntroTopMin": "2rem",
