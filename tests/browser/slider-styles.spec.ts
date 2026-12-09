@@ -11,10 +11,13 @@ test('token-styled slider retains native keyboard and pointer behavior in both t
     const slider = page.getByRole('slider', { name: 'Width' });
     await expect(slider).toHaveValue('320');
     await expect(slider).toHaveCSS('appearance', 'none');
-    await page.locator('.view-switch').getByRole('button', { name: 'Code', exact: true }).press(tabToAllControls(browserName));
+    await page.getByRole('tab', { name: 'Preview', exact: true }).press(tabToAllControls(browserName));
     const expand = page.getByRole('button', { name: 'Expand preview' });
     await expect(expand).toBeFocused();
     await expand.press(tabToAllControls(browserName));
+    const panel = page.getByRole('tabpanel', { name: 'Preview' });
+    await expect(panel).toBeFocused();
+    await panel.press(tabToAllControls(browserName));
     await expect(slider).toBeFocused();
     await expect(slider).toHaveCSS('outline-style', 'solid');
     await slider.press('Home');

@@ -81,10 +81,13 @@ const previewChecks = {
   'link-card': async (preview, page, browserName) => {
     const card = preview.getByRole('link', { name: /Usage guide/ });
     await expect(card).toHaveAttribute('href', '#/link-card');
-    await page.locator('.view-switch').getByRole('button', { name: 'Code' }).press(tabToAllControls(browserName));
+    await page.getByRole('tab', { name: 'Preview', exact: true }).press(tabToAllControls(browserName));
     const expand = page.getByRole('button', { name: 'Expand preview' });
     await expect(expand).toBeFocused();
     await expand.press(tabToAllControls(browserName));
+    const panel = page.getByRole('tabpanel', { name: 'Preview' });
+    await expect(panel).toBeFocused();
+    await panel.press(tabToAllControls(browserName));
     await expect(card).toBeFocused();
     await expect(card).toHaveCSS('background-size', '100% 100%');
     await expect(card).toHaveCSS('outline-style', 'solid');
@@ -234,10 +237,13 @@ const previewChecks = {
   },
   button: async (preview, page, browserName) => {
     const button = preview.getByRole('button', { name: 'Create project' });
-    await page.locator('.view-switch').getByRole('button', { name: 'Code' }).press(tabToAllControls(browserName));
+    await page.getByRole('tab', { name: 'Preview', exact: true }).press(tabToAllControls(browserName));
     const expand = page.getByRole('button', { name: 'Expand preview' });
     await expect(expand).toBeFocused();
     await expand.press(tabToAllControls(browserName));
+    const panel = page.getByRole('tabpanel', { name: 'Preview' });
+    await expect(panel).toBeFocused();
+    await panel.press(tabToAllControls(browserName));
     await expect(button).toBeFocused();
     await expect(button).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Enter');
@@ -320,7 +326,6 @@ const previewChecks = {
     await expect(preview.getByRole('separator')).toBeVisible();
   },
   skeleton: async (preview) => {
-    await preview.getByRole('button', { name: 'Show loading state' }).press('Enter');
     await expect(preview.getByRole('status')).toHaveText('Loading event details');
     await expect(preview.locator('.om-skeleton')).toHaveCount(3);
   },

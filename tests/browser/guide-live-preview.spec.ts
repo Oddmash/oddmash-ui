@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test';
+import { chooseDocsTheme } from './docs-test-helpers';
+
+test('guide tabs preserve the same live switch and hide the inactive panel', async ({ page }) => {
+  await page.goto('/?lang=en#/switch');
+  const tabs = page.getByRole('tablist', { name: 'Playground' });
+  const previewTab = tabs.getByRole('tab', { name: 'Preview' });
+  const codeTab = tabs.getByRole('tab', { name: 'Code' });
+  const preview = page.getByRole('tabpanel', { name: 'Preview' });
+  const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
+  await expect(previewTab).toHaveAttribute('aria-selected', 'true');
+  await expect(toggle).toBeChecked();
+  await toggle.press('Space');
+  await expect(toggle).not.toBeChecked();
+  const original = await toggle.elementHandle();
+
+  await previewTab.press('ArrowRight');
+  await expect(codeTab).toBeFocused();
+  await expect(codeTab).toHaveAttribute('aria-selected', 'true');
+  await expect(preview).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Capture interactions' })).toHaveCount(0);
+  await expect(page.getByRole('tabpanel', { name: 'Code' }).getByRole('region', { name: 'Example.tsx code' }))
+    .toContainText('<Switch defaultChecked />');
+
+  await codeTab.press('ArrowLeft');
+  await expect(previewTab).toBeFocused();
+  await expect(previewTab).toHaveAttribute('aria-selected', 'true');
+  await expect(toggle).not.toBeChecked();
+  expect(await toggle.evaluate((element, initial) => element === initial, original)).toBe(true);
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+});
+
+for (const width of [320, 1100]) {
+  test(`guide contents tracks and focuses real destinations at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/?lang=en#/table-of-contents');
+    await chooseDocsTheme(page, width === 320 ? 'Dark' : 'Light');
+    const preview = page.getByRole('tabpanel', { name: 'Preview' });
+    const nav = preview.getByRole('navigation', { name: 'On this page' });
+    const disclosure = nav.getByRole('button', { name: 'Browse sections' });
+    if (width === 320) await disclosure.press('Enter');
+    const setup = nav.getByRole('link', { name: 'Installation' });
+    const usage = nav.getByRole('link', { name: 'Usage guide' });
+    await expect(setup).toHaveAttribute('aria-current', 'location');
+    await usage.press('Enter');
+    const nextHeading = preview.getByRole('heading', { level: 3, name: 'Usage guide' });
+    const article = preview.locator('article');
+    await expect(nextHeading).toBeFocused();
+    await expect(nextHeading).toBeInViewport();
+    await expect.poll(() => article.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await expect(page).toHaveURL(/#\/table-of-contents$/);
+    if (width === 320) {
+      await expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+      await disclosure.press('Enter');
+    }
+    await expect(usage).toHaveAttribute('aria-current', 'location');
+    await article.evaluate(element => { element.scrollTop = 0; });
+    await expect(setup).toHaveAttribute('aria-current', 'location');
+  });
+}
+
+test('guide loading shapes remain visible with reduced motion and after reading code', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?lang=en#/skeleton');
+  const preview = page.getByRole('tabpanel', { name: 'Preview' });
+  const shapes = preview.locator('.om-skeleton');
+  await expect(preview.getByRole('status')).toHaveText('Loading event details');
+  await expect(shapes).toHaveCount(3);
+  await expect(shapes.first()).toBeVisible();
+  await expect(shapes.first()).toHaveCSS('animation-name', 'none');
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  await page.getByRole('tab', { name: 'Preview', exact: true }).click();
+  await expect(shapes.first()).toBeVisible();
+  await expect(shapes).toHaveCount(3);
+});
+
+test('guide section links survive reload and focus their corresponding heading', async ({ page }) => {
+  await page.goto('/?lang=en#/switch');
+  const nav = page.getByRole('navigation', { name: 'Component guide sections' });
+  await nav.getByRole('link', { name: 'Usage', exact: true }).click();
+  await expect(page).toHaveURL(/#\/switch#usage-heading$/);
+  const heading = page.getByRole('heading', { name: 'Usage', exact: true });
+  await expect(heading).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Switch', exact: true })).toBeAttached();
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+});

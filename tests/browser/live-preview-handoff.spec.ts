@@ -33,6 +33,10 @@ test('Textarea stays mounted through hover, first input and replay resume', asyn
   await expect(input).toHaveValue(/^Author /);
 
   await input.evaluate(element => (element as HTMLElement).blur());
+  await expect(stage).toHaveAttribute('data-mode', 'paused');
+  await page.clock.runFor(1700);
+  await expect(input).toHaveValue(/^Author /);
+  await stage.getByRole('button', { name: 'Resume Textarea preview' }).click();
   await expect(stage).toHaveAttribute('data-mode', 'loop');
   await page.clock.runFor(1700);
   await expect(stage).not.toHaveAttribute('data-live-step', whileEditing!);

@@ -111,7 +111,7 @@ test('search, live props, code, tokens and compact header work', async ({
   await expect(
     page.getByRole('button', { name: 'Create project' }),
   ).toBeDisabled();
-  await page.getByRole('button', { name: 'Code', exact: true }).click();
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
   await expect(page.locator('.playground pre')).toContainText(
     'size="sm" disabled',
   );

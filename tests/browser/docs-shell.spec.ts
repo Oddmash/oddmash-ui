@@ -213,7 +213,7 @@ test('component section navigation exposes the selected heading below the sticky
   await page.goto('/?lang=en#/button');
   const sections = page.getByRole('navigation', { name: 'Component guide sections' });
   for (const name of ['Playground', 'Usage', 'Accessibility', 'API reference']) {
-    await sections.getByRole('button', { name, exact: true }).press('Enter');
+    await sections.getByRole('link', { name, exact: true }).press('Enter');
     const heading = page.getByRole('heading', { name, exact: true });
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport({ ratio: 1 });

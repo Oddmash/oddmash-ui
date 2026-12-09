@@ -9,7 +9,7 @@ import {
   SwipeAction,
   type BottomNavigationItem,
 } from '@oddmash/ui';
-import { useRef, useState, type ComponentType } from 'react';
+import { useId, useRef, useState, type ComponentType } from 'react';
 import guideLocales from '../packages/mobile/guide-locales/navigation.json';
 import { useLocale, type Locale } from './locale';
 import { getRefreshLabels, getSheetLabels } from './mobile-preview-labels';
@@ -37,11 +37,17 @@ export const getMobileGalleryHref = (id: MobileGalleryId, locale: Locale) =>
 const FilterSheet = () => {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
   const trigger = useRef<HTMLButtonElement>(null);
 
   return (
     <>
-      <Button ref={trigger} onClick={() => setOpen(true)}>{t('Open filters')}</Button>
+      <Button ref={trigger} aria-haspopup="dialog" onClick={() => {
+        setDraft(filter ?? '');
+        setOpen(true);
+      }}>{t('Open filters')}</Button>
+      <output role="status">{filter !== null && `${t('Filters')}: ${filter || t('All')}`}</output>
       <BottomSheet
         title={t('Filters')}
         open={open}
@@ -49,13 +55,17 @@ const FilterSheet = () => {
         returnFocusRef={trigger}
         labels={getSheetLabels(t)}
       >
-        <div className="gallery-mobile-form">
+        <form className="gallery-mobile-form" onSubmit={(event) => {
+          event.preventDefault();
+          setFilter(draft.trim());
+          setOpen(false);
+        }}>
           <label>
             {t('Search')}
-            <Input placeholder={t('Search products')} />
+            <Input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={t('Search products')} />
           </label>
-          <Button onClick={() => setOpen(false)}>{t('Apply filters')}</Button>
-        </div>
+          <Button type="submit">{t('Apply filters')}</Button>
+        </form>
       </BottomSheet>
     </>
   );
@@ -64,11 +74,17 @@ const FilterSheet = () => {
 const ProfileDialog = () => {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
+  const [name, setName] = useState('Alex');
+  const [draft, setDraft] = useState(name);
   const trigger = useRef<HTMLButtonElement>(null);
 
   return (
     <>
-      <Button ref={trigger} onClick={() => setOpen(true)}>{t('Edit profile')}</Button>
+      <output role="status">{name}</output>
+      <Button ref={trigger} aria-haspopup="dialog" onClick={() => {
+        setDraft(name);
+        setOpen(true);
+      }}>{t('Edit profile')}</Button>
       <AdaptiveDialog
         title={t('Edit profile')}
         open={open}
@@ -76,13 +92,18 @@ const ProfileDialog = () => {
         returnFocusRef={trigger}
         labels={getSheetLabels(t)}
       >
-        <div className="gallery-mobile-form">
+        <form className="gallery-mobile-form" onSubmit={(event) => {
+          event.preventDefault();
+          if (!draft.trim()) return;
+          setName(draft.trim());
+          setOpen(false);
+        }}>
           <label>
             {t('Name')}
-            <Input defaultValue="Alex" />
+            <Input required value={draft} onChange={(event) => setDraft(event.target.value)} />
           </label>
-          <Button onClick={() => setOpen(false)}>{t('Done')}</Button>
-        </div>
+          <Button type="submit">{t('Done')}</Button>
+        </form>
       </AdaptiveDialog>
     </>
   );
@@ -111,7 +132,7 @@ const ArchiveAction = () => {
         </Button>
       }
     >
-      <span>{t(archived ? 'Message archived' : 'Project update')}</span>
+      <span role="status">{t(archived ? 'Message archived' : 'Project update')}</span>
     </SwipeAction>
   );
 };
@@ -139,7 +160,7 @@ const DocumentActions = () => {
 
   return (
     <>
-      <Button ref={trigger} onClick={() => setOpen(true)}>{t('Choose action')}</Button>
+      <Button ref={trigger} aria-haspopup="dialog" onClick={() => setOpen(true)}>{t('Choose action')}</Button>
       <ActionSheet
         title={t('Choose action')}
         open={open}
@@ -165,23 +186,31 @@ const destinations = [
 
 const WorkspaceNavigation = () => {
   const { locale, t } = useLocale();
+  const id = useId();
   const [destination, setDestination] = useState<(typeof destinations)[number]['id']>('inbox');
-  const items: BottomNavigationItem[] = destinations.map(({ id, label }) => ({
-    id,
-    href: '#/overview',
+  const items: BottomNavigationItem[] = destinations.map(({ id: key, label }) => ({
+    id: key,
+    href: `#${id}-${key}`,
     label: t(label),
     onClick: (event) => {
       event.preventDefault();
-      setDestination(id);
+      setDestination(key);
     },
   }));
 
   return (
-    <BottomNavigation
-      label={getMobileGalleryTitle('bottom-navigation', locale)}
-      items={items}
-      activeId={destination}
-    />
+    <>
+      <div aria-live="polite">
+        {destinations.map(({ id: key, label }) => (
+          <div key={key} id={`${id}-${key}`} hidden={destination !== key}>{t(label)}</div>
+        ))}
+      </div>
+      <BottomNavigation
+        label={getMobileGalleryTitle('bottom-navigation', locale)}
+        items={items}
+        activeId={destination}
+      />
+    </>
   );
 };
 

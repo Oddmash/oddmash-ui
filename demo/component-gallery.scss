@@ -40,13 +40,12 @@
 }
 
 .gallery-heading {
-  padding-block: clamp(var(--gallery-intro-top-min), 5vw, var(--gallery-intro-top-max))
-    clamp(var(--gallery-intro-bottom-min), 4vw, var(--gallery-intro-bottom-max));
+  padding-block: var(--om-semantic-space-xl) var(--om-semantic-space-md);
 }
 
 .gallery-heading h1 {
   margin: 0;
-  font-size: clamp(var(--gallery-title-min), 6vw, var(--gallery-title-max));
+  font-size: clamp(var(--gallery-title-min), 4vw, var(--gallery-title-max));
   line-height: var(--gallery-title-line);
   font-weight: var(--gallery-title-weight);
   letter-spacing: var(--gallery-title-tracking);
@@ -57,9 +56,9 @@
 }
 
 .gallery-heading p {
-  margin-block: var(--om-semantic-space-md) 0;
-  max-inline-size: 44ch;
-  font-size: clamp(var(--gallery-description-min), 1.6vw, var(--gallery-description-max));
+  margin-block: var(--om-semantic-space-sm) 0;
+  max-inline-size: var(--docs-heading-copy-measure);
+  font-size: var(--gallery-description-min);
   color: var(--om-semantic-color-muted);
 }
 
@@ -144,45 +143,6 @@
   min-inline-size: 0;
 }
 
-// The inert replay shares the stage with the controls, which retain focus and state.
-.gallery-playback {
-  position: absolute;
-  inset: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.gallery-sample[data-replaying] {
-  .gallery-playback { visibility: visible; }
-  .gallery-sample-content { opacity: 0; pointer-events: none; }
-}
-
-.gallery-sample:not([data-replaying]) > .gallery-live-toggle:not(:focus) {
-  visibility: hidden;
-}
-
-.gallery-sample > .gallery-live-toggle {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: end;
-  justify-content: start;
-  padding: var(--om-semantic-space-xs);
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-
-  span {
-    padding: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
-    border: var(--om-semantic-border-width) solid var(--docs-stroke);
-    border-radius: var(--om-semantic-radius-sm);
-    background: var(--docs-panel);
-    font-size: var(--om-semantic-font-small);
-  }
-
-  &:hover span { border-color: var(--om-semantic-color-muted); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .gallery-sample { transition: none; }
 }
@@ -246,6 +206,7 @@
   inset-block-start: var(--om-semantic-space-xs);
   inset-inline-end: var(--om-semantic-space-xs);
   z-index: var(--om-semantic-number-layer-2);
+  color: var(--om-semantic-color-muted);
 }
 
 .gallery-tools > .gallery-compact-filter { display: none; }

@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogTitle, IconButton } from '@oddmash/ui';
+import { Dialog, DialogContent, DialogTitle, IconButton, Tabs, TabsContent, TabsList, TabsTrigger } from '@oddmash/ui';
 import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale } from './locale';
@@ -7,12 +7,13 @@ import './preview.scss';
 
 type View = 'preview' | 'code';
 
-export const PreviewFrame = ({ children, view, onViewChange }: {
-  children: ReactNode;
-  view: View;
-  onViewChange: (view: View) => void;
+export const PreviewFrame = ({ preview, code, controls }: {
+  preview: ReactNode;
+  code: ReactNode;
+  controls?: ReactNode;
 }) => {
   const { t } = useLocale();
+  const [view, setView] = useState<View>('preview');
   const [expanded, setExpanded] = useState(false);
   const [host] = useState(() => document.createElement('div'));
   const expand = useRef<HTMLButtonElement>(null);
@@ -56,24 +57,27 @@ export const PreviewFrame = ({ children, view, onViewChange }: {
         <div className="preview-host-slot" ref={attachExpanded} />
       </DialogContent>
       {createPortal(
-        <div className="playground" style={{ '--preview-control-layer': previewTokens.controlLayer } as CSSProperties}>
+        <Tabs value={view} onValueChange={(value) => setView(value === 'code' ? 'code' : 'preview')}
+          className="playground" style={{ '--preview-control-layer': previewTokens.controlLayer } as CSSProperties}>
           <div className="playground-toolbar">
-            <div className="view-switch">
-              <button aria-pressed={view === 'preview'} onClick={() => onViewChange('preview')}>
-                {t('Preview')}
-              </button>
-              <button aria-pressed={view === 'code'} onClick={() => onViewChange('code')}>
-                {t('Code')}
-              </button>
-            </div>
+            <TabsList className="view-switch" aria-label={t('Playground')}>
+              <TabsTrigger value="preview">{t('Preview')}</TabsTrigger>
+              <TabsTrigger value="code">{t('Code')}</TabsTrigger>
+            </TabsList>
             <IconButton ref={expand} size="sm" aria-label={t(expanded ? 'Exit fullscreen preview' : 'Expand preview')} onClick={() => setExpanded(!expanded)}>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d={expanded ? 'M4 10h6V4m10 6h-6V4M4 14h6v6m10-6h-6v6' : 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6'} />
               </svg>
             </IconButton>
           </div>
-          {children}
-        </div>,
+          <TabsContent className="guide-preview-panel" value="preview" forceMount hidden={view !== 'preview'}>
+            {preview}
+          </TabsContent>
+          <TabsContent className="guide-preview-panel" value="code">
+            {code}
+          </TabsContent>
+          {controls}
+        </Tabs>,
         host,
       )}
     </Dialog>

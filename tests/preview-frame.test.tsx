@@ -5,9 +5,7 @@ import { PreviewFrame } from '../demo/preview-frame';
 
 it('moves the same live preview into and out of fullscreen without resetting input or focus', async () => {
   render(
-    <PreviewFrame view="preview" onViewChange={() => {}}>
-      <label>Project name <input defaultValue="Project" /></label>
-    </PreviewFrame>,
+    <PreviewFrame preview={<label>Project name <input defaultValue="Project" /></label>} code={null} />,
   );
   const field = screen.getByRole('textbox', { name: 'Project name' });
   fireEvent.change(field, { target: { value: 'Edited project' } });
@@ -29,9 +27,9 @@ it('moves the same live preview into and out of fullscreen without resetting inp
 
 it('dismisses a nested Select before closing the fullscreen preview on Escape', async () => {
   render(
-    <PreviewFrame view="preview" onViewChange={() => {}}>
+    <PreviewFrame code={null} preview={
       <Select aria-label="Environment" defaultValue="staging" options={[{ value: 'staging', label: 'Staging' }, { value: 'production', label: 'Production' }]} />
-    </PreviewFrame>,
+    } />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Expand preview' }));
   const dialog = await screen.findByRole('dialog', { name: 'Fullscreen preview' });
@@ -45,4 +43,17 @@ it('dismisses a nested Select before closing the fullscreen preview on Escape', 
   expect(dialog).toBeInTheDocument();
   fireEvent.keyDown(select, { key: 'Escape' });
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Fullscreen preview' })).not.toBeInTheDocument());
+});
+
+it('keeps the live input mounted and inaccessible while reading the code', () => {
+  render(<PreviewFrame preview={<label>Project name <input defaultValue="Project" /></label>} code={<pre>Example source</pre>} />);
+  const field = screen.getByRole('textbox', { name: 'Project name' });
+  fireEvent.change(field, { target: { value: 'Edited project' } });
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Code' }), { key: 'Enter' });
+  expect(screen.getByRole('tabpanel', { name: 'Code' })).toHaveTextContent('Example source');
+  expect(screen.queryByRole('textbox', { name: 'Project name' })).not.toBeInTheDocument();
+  expect(field).toBeInTheDocument();
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Preview' }), { key: 'Enter' });
+  expect(screen.getByRole('textbox', { name: 'Project name' })).toBe(field);
+  expect(field).toHaveValue('Edited project');
 });

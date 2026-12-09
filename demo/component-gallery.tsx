@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
-import { GalleryPlayback, hasStaticReplay, useGalleryReplayStep, type PreviewId } from './gallery-playback';
+import { PassiveReplayPreview, usesPassiveReplay, useGalleryReplayStep, type PreviewId } from './gallery-playback';
 import { GalleryLiveExample } from './gallery-live-examples';
 import { LiveReplayPreview, useLiveReplayInteraction, usesLiveReplay } from './gallery-live-replay';
 import {
@@ -44,8 +44,7 @@ const galleryShapes: Record<string, 'wide' | 'tall'> = {
   'bottom-navigation': 'wide',
   table: 'wide',
 };
-const foldSamples = new Set(['switch', 'clipboard-button']);
-const passiveSamples = new Set<PreviewId>(['card', 'badge', 'summary-list', 'avatar', 'separator', 'table']);
+const motionCueSamples = new Set<PreviewId>(['tooltip', 'skeleton']);
 
 const keywords: Partial<Record<ComponentId, string[]>> = {
   'date-calendar': ['Calendar'],
@@ -76,10 +75,6 @@ export const componentSearchKeywords = (id: string, t: (value: string) => string
   (keywords[id as ComponentId] ?? []).flatMap((word) => [word, t(word)]);
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
-const makeReplayInert = (element: HTMLDivElement | null) => {
-  if (element) element.inert = true;
-};
-
 const pauseStorageKey = 'om-docs-paused-gallery-previews';
 
 const readPausedPreviews = (): ReadonlySet<string> => {
@@ -98,16 +93,7 @@ const readPausedPreviews = (): ReadonlySet<string> => {
 };
 
 const GalleryStage = ({
-  id,
-  label,
-  paused,
-  reduced,
-  onToggle,
-  inView,
-  documentVisible,
-  interacting,
-  caption,
-  children,
+  id, label, paused, reduced, onToggle, inView, documentVisible, caption, children,
 }: {
   id: PreviewId;
   label: string;
@@ -116,59 +102,57 @@ const GalleryStage = ({
   onToggle: () => void;
   inView: boolean;
   documentVisible: boolean;
-  interacting: boolean;
   caption: ReactNode;
-  children: ReactNode;
+  children: (playing: boolean) => ReactNode;
 }) => {
   const { t } = useLocale();
-  const [focused, setFocused] = useState(false);
+  const [edited, setEdited] = useState(false);
+  const [resetVersion, setResetVersion] = useState(0);
   const liveStage = useRef<HTMLDivElement>(null);
   const liveReplay = usesLiveReplay(id);
-  const liveInteraction = useLiveReplayInteraction(liveStage, liveReplay);
-  const userEngaged = liveReplay ? liveInteraction.active : focused || interacting;
-  const mode = userEngaged ? 'interactive' : paused || reduced ? 'paused' : 'loop';
-  const showingReplay = !liveReplay && mode !== 'interactive' && inView && documentVisible && (!reduced || hasStaticReplay(id));
-  const running = mode === 'loop' && (liveReplay ? inView && documentVisible : showingReplay);
-  const step = useGalleryReplayStep(running);
-  const motionLabel = t(reduced ? '{component} preview paused by reduced motion' : paused ? 'Resume {component} preview' : 'Pause {component} preview')
+  const passiveReplay = usesPassiveReplay(id);
+  const cue = motionCueSamples.has(id);
+  const hasPlayback = liveReplay || passiveReplay || cue;
+  const liveInteraction = useLiveReplayInteraction(liveStage, liveReplay || id === 'tooltip');
+  const stopped = paused || edited;
+  const mode = !hasPlayback ? 'static' :
+    liveInteraction.active ? 'interactive' : stopped || reduced ? 'paused' : 'loop';
+  const running = mode === 'loop' && inView && documentVisible;
+  const step = useGalleryReplayStep(running && (liveReplay || passiveReplay));
+  const motionLabel = t(reduced ? '{component} preview paused by reduced motion' : stopped ? 'Resume {component} preview' : 'Pause {component} preview')
     .replace('{component}', label);
+  const toggle = () => {
+    if (stopped) {
+      if (edited) {
+        setEdited(false);
+        setResetVersion(version => version + 1);
+      }
+      if (paused) onToggle();
+    } else {
+      onToggle();
+    }
+  };
 
   return (
     <li data-gallery-shape={galleryShapes[id]}>
       <div className="gallery-sample" data-preview={id} data-mode={mode} data-in-view={inView || undefined}
         data-live-step={liveReplay ? step : undefined}
-        onPointerLeave={liveReplay ? liveInteraction.leave : undefined}
-        data-replaying={showingReplay || undefined} data-om-motion={foldSamples.has(id) ? 'fold' : undefined}>
-        <IconButton className="gallery-motion-toggle" variant="secondary" size="sm"
-          aria-label={motionLabel} title={motionLabel} disabled={reduced} onClick={onToggle}>
+        data-replay-step={passiveReplay ? step : undefined}
+        onPointerLeave={liveInteraction.leave}
+        data-om-motion={id === 'clipboard-button' ? 'fold' : undefined}>
+        {hasPlayback && <IconButton className="gallery-motion-toggle" variant="ghost" size="sm"
+          aria-label={motionLabel} title={motionLabel} disabled={reduced} onClick={toggle}>
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
-            {paused || reduced ? <path d="M5 3v10l8-5z" /> : <path d="M4 3h3v10H4zm5 0h3v10H9z" />}
+            {stopped || reduced ? <path d="M5 3v10l8-5z" /> : <path d="M4 3h3v10H4zm5 0h3v10H9z" />}
           </svg>
-        </IconButton>
-        <div
-          className="gallery-sample-content"
-          data-gallery-stage
-          ref={liveStage}
-          tabIndex={-1}
-          onPointerDownCapture={liveReplay ? liveInteraction.start : undefined}
-          onFocus={liveReplay ? undefined : () => setFocused(true)}
-          onBlur={liveReplay ? undefined : (event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-          }}
-        >{liveReplay ? <LiveReplayPreview id={id} step={step} running={running} interactive={userEngaged} /> : children}</div>
-        {!liveReplay && <>
-          <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
-            {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
-          </div>
-          {!passiveSamples.has(id) && <Button
-            className="gallery-live-toggle"
-            variant="ghost"
-            aria-label={`${t('Try it')} — ${label}`}
-            onClick={() => liveStage.current?.focus({ preventScroll: true })}
-          >
-            <span>{t('Try it')}</span>
-          </Button>}
-        </>}
+        </IconButton>}
+        <div className="gallery-sample-content" data-gallery-stage ref={liveStage}
+          onPointerDownCapture={liveInteraction.start}>
+          {liveReplay ? (
+            <LiveReplayPreview id={id} step={step} resetVersion={resetVersion}
+              onEdit={() => setEdited(true)} interactive={liveInteraction.active} />
+          ) : passiveReplay ? <PassiveReplayPreview id={id} step={step} /> : children(running)}
+        </div>
       </div>
       {caption}
     </li>
@@ -186,7 +170,6 @@ export const ComponentGallery = ({
   const previews = useMemo(() => getComponentPreviews(t, locale), [t, locale]);
   const grid = useRef<HTMLUListElement>(null);
   const [pausedPreviews, setPausedPreviews] = useState(readPausedPreviews);
-  const [interactionTarget, setInteractionTarget] = useState('');
   const [inView, setInView] = useState<ReadonlySet<string>>(() => new Set());
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => reducedMotion().matches);
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
@@ -203,24 +186,12 @@ export const ComponentGallery = ({
   useEffect(() => {
     const media = reducedMotion();
     const synchronizeMotion = () => setPrefersReducedMotion(media.matches);
-    const synchronizeVisibility = () => {
-      setDocumentVisible(!document.hidden);
-      if (document.hidden) setInteractionTarget('');
-    };
-    const rememberInteraction = (event: Event) => {
-      const target = event.target;
-      const stage = target instanceof Element ? target.closest('[data-gallery-stage]') : null;
-      setInteractionTarget(stage?.closest<HTMLElement>('[data-preview]')?.dataset.preview ?? '');
-    };
+    const synchronizeVisibility = () => setDocumentVisible(!document.hidden);
     media.addEventListener('change', synchronizeMotion);
     document.addEventListener('visibilitychange', synchronizeVisibility);
-    document.addEventListener('pointerdown', rememberInteraction, true);
-    document.addEventListener('focusin', rememberInteraction, true);
     return () => {
       media.removeEventListener('change', synchronizeMotion);
       document.removeEventListener('visibilitychange', synchronizeVisibility);
-      document.removeEventListener('pointerdown', rememberInteraction, true);
-      document.removeEventListener('focusin', rememberInteraction, true);
     };
   }, []);
 
@@ -260,7 +231,7 @@ export const ComponentGallery = ({
       <header className="gallery-heading">
         <h1 id="page-title" tabIndex={-1}>{t('Components')}</h1>
         <div className="gallery-reference"><a className="text-link" href={`./reference/${locale}/`}>{t('Component reference')}</a></div>
-        <p>{t('Pause or resume each preview in its top-right corner. Try the controls in each card, or open its guide for props and usage.')}</p>
+        <p>{t('Try components here or open a guide for usage and code.')}</p>
       </header>
       <div className="gallery-tools">
         <div className="gallery-compact-filter">
@@ -298,7 +269,6 @@ export const ComponentGallery = ({
               label={item.label}
               inView={inView.has(item.id)}
               documentVisible={documentVisible}
-              interacting={interactionTarget === item.id}
               reduced={prefersReducedMotion}
               paused={pausedPreviews.has(item.id)}
               onToggle={() => togglePreview(item.id)}
@@ -319,8 +289,8 @@ export const ComponentGallery = ({
                 </div>
               }
             >
-              {item.mobile ? <GalleryMobileExample id={item.id} /> : (
-                <GalleryLiveExample id={item.id}>
+              {playing => item.mobile ? <GalleryMobileExample id={item.id} /> : (
+                <GalleryLiveExample id={item.id} playing={playing}>
                   {previews[item.id as keyof typeof previews]}
                 </GalleryLiveExample>
               )}
