@@ -78,15 +78,19 @@ test('a slider drag pauses immediately and retains the live thumb outside the ca
 });
 
 
-test('display-only cards play without offering a fake entry control', async ({ page }) => {
+test('display-only cards remain stable without playback controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
   await page.goto('/#/overview');
   for (const id of ['card', 'badge', 'summary-list', 'avatar', 'separator', 'table']) {
     const stage = page.locator(`[data-preview="${id}"]`);
     await stage.scrollIntoViewIfNeeded();
-    await expect(stage.locator('[data-gallery-stage]')).toBeVisible();
-    await expect(stage).toHaveAttribute('data-replay-step', /[0-3]/);
-    await expect(stage.locator('.gallery-live-toggle')).toHaveCount(0);
-    await expect(stage.getByRole('button', { name: /^Pause .* preview$/ })).toBeVisible();
+    const content = stage.locator('[data-gallery-stage]');
+    await expect(content).toBeVisible();
+    await expect(stage).toHaveAttribute('data-mode', 'static');
+    await expect(stage.locator('.gallery-motion-toggle')).toHaveCount(0);
+    const markup = await content.innerHTML();
+    await page.clock.runFor(2000);
+    expect(await content.innerHTML()).toBe(markup);
   }
 });
