@@ -35,79 +35,70 @@ it('renders the selected category without a duplicate gallery search', () => {
   expect(container.querySelector('[data-preview="avatar"]')).not.toBeInTheDocument();
 });
 
-it('keeps hover passive and freezes just the chosen frame until resumed', () => {
+it('keeps hover passive and pauses only the requested live preview', () => {
   vi.useFakeTimers();
   const { container, getByRole } = renderGallery();
-  const buttonStage = container.querySelector('[data-preview="button"]')!;
-  const inputStage = container.querySelector('[data-preview="input"]')!;
-  const step = (stage: Element) => stage.querySelector('.gallery-replay-frame')?.getAttribute('data-step');
+  const checkbox = container.querySelector('[data-preview="checkbox"]')!;
+  const input = container.querySelector('[data-preview="input"]')!;
 
-  expect(step(buttonStage)).toBe('0');
-  fireEvent.pointerEnter(buttonStage);
+  expect(checkbox).toHaveAttribute('data-live-step', '0');
+  fireEvent.pointerEnter(checkbox);
   act(() => vi.advanceTimersByTime(previewTokens.galleryStepDurations[0]));
-  expect(step(buttonStage)).toBe('1');
-
-  fireEvent.click(getByRole('button', { name: 'Pause Button preview' }));
+  expect(checkbox).toHaveAttribute('data-live-step', '1');
+  fireEvent.click(getByRole('button', { name: 'Pause Checkbox preview' }));
   act(() => vi.advanceTimersByTime(previewTokens.galleryStepDurations[1]));
-  expect(step(buttonStage)).toBe('1');
-  expect(inputStage).toHaveAttribute('data-live-step', '2');
-
-  fireEvent.click(getByRole('button', { name: 'Resume Button preview' }));
-  expect(step(buttonStage)).toBe('1');
+  expect(checkbox).toHaveAttribute('data-live-step', '1');
+  expect(input).toHaveAttribute('data-live-step', '2');
+  fireEvent.click(getByRole('button', { name: 'Resume Checkbox preview' }));
   act(() => vi.advanceTimersByTime(previewTokens.galleryStepDurations[1]));
-  expect(step(buttonStage)).toBe('2');
+  expect(checkbox).toHaveAttribute('data-live-step', '2');
 });
 
-it('does not start previews when reduced motion is enabled', () => {
+it('keeps interactive controls available with reduced motion', () => {
   const { container, getByRole } = renderGallery(true);
-  expect(getByRole('button', { name: 'Button preview paused by reduced motion' })).toBeDisabled();
-  expect(container.querySelector('[data-preview="button"] .gallery-replay-frame')).not.toBeInTheDocument();
+  expect(getByRole('button', { name: 'Input preview paused by reduced motion' })).toBeDisabled();
+  expect(container.querySelector('[data-preview="input"]')).toHaveAttribute('data-live-step', '0');
+  expect(getByRole('textbox', { name: 'Project name' })).toBeEnabled();
 });
 
-it('reveals the working example without activating the simulated control', () => {
+it('runs the project action on the first click with no gate', () => {
   const { getByRole, container } = renderGallery();
   const stage = container.querySelector('[data-preview="button"]')!;
-  fireEvent.click(getByRole('button', { name: 'Try it — Button' }));
-  expect(stage).toHaveAttribute('data-mode', 'interactive');
-  expect(stage.querySelector('[data-gallery-stage]')).toHaveFocus();
-  expect(getByRole('button', { name: 'Create project' })).toHaveAttribute('aria-busy', 'false');
+  const button = getByRole('button', { name: 'Create project' });
+  expect(button).toHaveAttribute('aria-busy', 'false');
+  expect(stage.querySelector('.gallery-live-toggle')).toBeNull();
+  expect(stage.querySelector('.gallery-motion-toggle')).toBeNull();
+  fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-busy', 'true');
 });
 
-it('keeps a legacy session pause until the selected card is resumed', () => {
+it('keeps a legacy session pause until the selected animated card is resumed', () => {
   sessionStorage.setItem('om-docs-previews-paused', 'true');
   const { container, getByRole } = renderGallery();
-  const button = container.querySelector('[data-preview="button"]');
+  const checkbox = container.querySelector('[data-preview="checkbox"]');
   const input = container.querySelector('[data-preview="input"]');
-  expect(button).toHaveAttribute('data-mode', 'paused');
+  expect(checkbox).toHaveAttribute('data-mode', 'paused');
   expect(input).toHaveAttribute('data-mode', 'paused');
-  fireEvent.click(getByRole('button', { name: 'Resume Button preview' }));
-  expect(button).toHaveAttribute('data-mode', 'loop');
+  fireEvent.click(getByRole('button', { name: 'Resume Checkbox preview' }));
+  expect(checkbox).toHaveAttribute('data-mode', 'loop');
   expect(input).toHaveAttribute('data-mode', 'paused');
 });
 
 it('recovers from malformed per-card preferences', () => {
   sessionStorage.setItem('om-docs-paused-gallery-previews', 'not json');
   const { getByRole } = renderGallery();
-  expect(getByRole('button', { name: 'Pause Button preview' })).toBeEnabled();
+  expect(getByRole('button', { name: 'Pause Input preview' })).toBeEnabled();
 });
 
-it('keeps focus on the live entry when hiding and restoring the document', () => {
-  const { container, getByRole } = renderGallery();
-  const stage = container.querySelector('[data-preview="button"]')!;
-  const replay = () => stage.querySelector('.gallery-replay-frame');
-  const tryButton = getByRole('button', { name: 'Try it — Button' });
-  act(() => tryButton.focus());
-  expect(tryButton).toHaveFocus();
-
+it('keeps the real control and its focus when hiding and restoring the document', () => {
+  const { getByRole } = renderGallery();
+  const button = getByRole('button', { name: 'Create project' });
+  act(() => button.focus());
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
   fireEvent(document, new Event('visibilitychange'));
-  expect(replay()).not.toBeInTheDocument();
-  expect(tryButton).toHaveFocus();
-
+  expect(button).toHaveFocus();
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   fireEvent(document, new Event('visibilitychange'));
-  expect(tryButton).toHaveFocus();
-  fireEvent.click(tryButton);
-  expect(stage.querySelector('[data-gallery-stage]')).toHaveFocus();
-  expect(getByRole('button', { name: 'Create project' })).toHaveAttribute('aria-busy', 'false');
+  expect(button).toHaveFocus();
+  expect(button).toHaveAttribute('aria-busy', 'false');
 });

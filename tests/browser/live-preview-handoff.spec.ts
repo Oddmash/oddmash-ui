@@ -33,6 +33,10 @@ test('Textarea stays mounted through hover, first input and replay resume', asyn
   await expect(input).toHaveValue(/^Author /);
 
   await input.evaluate(element => (element as HTMLElement).blur());
+  await expect(stage).toHaveAttribute('data-mode', 'paused');
+  await page.clock.runFor(1700);
+  await expect(input).toHaveValue(/^Author /);
+  await stage.getByRole('button', { name: 'Resume Textarea preview' }).click();
   await expect(stage).toHaveAttribute('data-mode', 'loop');
   await page.clock.runFor(1700);
   await expect(stage).not.toHaveAttribute('data-live-step', whileEditing!);
@@ -96,12 +100,12 @@ test('Calendar selects an enabled day on the first click and respects an explici
   await page.goto('/#/overview');
   const stage = page.locator('[data-preview="date-calendar"]');
   await stage.scrollIntoViewIfNeeded();
+  await stage.getByRole('button', { name: /Pause .* preview/ }).click();
   const day = stage.getByRole('grid').locator('button:not(:disabled):not([data-selected])').first();
   const dayName = (await day.getAttribute('aria-label'))!;
   await day.click();
   const selected = stage.getByRole('grid').getByRole('button', { name: dayName, exact: true });
   await expect(selected).toHaveAttribute('data-selected', 'true');
-  await stage.getByRole('button', { name: /Pause .* preview/ }).click();
   await moveOutside(stage);
   const held = await stage.getAttribute('data-live-step');
   await page.clock.runFor(2800);

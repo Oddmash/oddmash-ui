@@ -37,10 +37,17 @@ const normalizeLegacyInstallation = () => {
 };
 
 const readPage = (hash = location.hash): PageId => {
-  const candidate = hash.slice(2);
+  const candidate = hash.slice(2).split('#', 1)[0];
   if (candidate.startsWith('motion-gallery/')) return 'motion-gallery';
   return pages.find((page) => page.id === candidate)?.id ?? 'overview';
 };
+
+const readGuideSection = (hash = location.hash): string => {
+  if (!hash.startsWith('#/')) return '';
+  const section = hash.split('#')[2] ?? '';
+  return /^[a-z0-9-]+$/.test(section) ? section : '';
+};
+
 const sections = [
   { id: 'overview', label: 'Components' },
   { id: 'patterns', label: 'Patterns' },
@@ -95,6 +102,7 @@ const persistGalleryVisit = (visit: GalleryVisit) => {
 const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   const { locale, t } = useLocale();
   const [page, setPage] = useState<PageId>(readPage);
+  const [guideSection, setGuideSection] = useState(readGuideSection);
   const [themePreference, setThemePreference] = useState<ThemePreference>(readThemePreference);
   const [systemTheme, setSystemTheme] = useState(readSystemTheme);
   const theme = themePreference === 'system' ? systemTheme : themePreference;
@@ -127,6 +135,15 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     return () => observer.disconnect();
   }, []);
   useLayoutEffect(() => {
+    const sectionHeading = guideSection && componentIds.includes(page as ComponentId)
+      ? Array.from(main.current?.querySelectorAll<HTMLElement>('.doc-section h2[id]') ?? [])
+        .find((heading) => heading.id === guideSection)
+      : undefined;
+    if (sectionHeading) {
+      sectionHeading.focus({ preventScroll: true });
+      sectionHeading.scrollIntoView({ block: 'start' });
+      return;
+    }
     const heading = main.current?.querySelector<HTMLElement>('h1');
     const returnLink = page === 'overview' && galleryPosition.href
       ? Array.from(main.current?.querySelectorAll<HTMLAnchorElement>('.gallery-link') ?? [])
@@ -134,7 +151,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       : undefined;
     (returnLink || heading)?.focus({ preventScroll: true });
     window.scrollTo(0, page === 'overview' ? galleryPosition.scroll : 0);
-  }, [page, galleryPosition]);
+  }, [page, galleryPosition, guideSection]);
   useLayoutEffect(() => {
     if (page !== 'overview') return;
     const stored = readGalleryVisit();
@@ -175,6 +192,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
         setGalleryPosition(latestGalleryPosition.current);
       }
       setPage(next);
+      setGuideSection(readGuideSection());
     };
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
@@ -270,7 +288,6 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
       '--gallery-title-min': docsShellTokens.galleryTitleMin,
       '--gallery-title-max': docsShellTokens.galleryTitleMax,
       '--gallery-settle-duration': docsShellTokens.gallerySettleDuration,
-      '--gallery-replay-backdrop-tint': docsShellTokens.galleryReplayBackdropTint,
       '--gallery-header-layer': docsShellTokens.galleryHeaderLayer,
       '--gallery-interactive-layer': docsShellTokens.galleryInteractiveLayer,
       '--gallery-intro-top-min': docsShellTokens.galleryIntroTopMin,

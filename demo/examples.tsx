@@ -91,7 +91,12 @@ export const Example = ({ id }: { id: ComponentId }) => {
       </div>
     );
   }
-  if (id === 'tooltip') return <Tooltip content={t('Open the original reference')}><Button variant="secondary">{t('Reference')}</Button></Tooltip>;
+  if (id === 'tooltip') return (
+    <div className="guide-tooltip-example">
+      <Tooltip content={t('Open the original reference')}><Button>{t('Reference')}</Button></Tooltip>
+      <p>{t('Reveal a short description on hover or focus.')}</p>
+    </div>
+  );
   if (id === 'button')
     return (
       <div className="example-stack">
@@ -243,7 +248,6 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
     useState<NonNullable<ButtonProps['variant']>>('primary');
   const [size, setSize] = useState<NonNullable<ButtonProps['size']>>('md');
   const [disabled, setDisabled] = useState(false);
-  const [view, setView] = useState<'preview' | 'code'>('preview');
   const info = details[id];
   const buttonCode = `<Button variant="${variant}" size="${size}"${disabled ? ' disabled' : ''}>\n  Create project\n</Button>`;
   const code = info.code || buttonCode;
@@ -256,22 +260,26 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
     : '';
   return (
     <>
-      <nav className="docs-section-links" aria-label={t('Component guide sections')}>
+      <nav className="docs-section-links component-guide-sections" aria-label={t('Component guide sections')}>
         <span aria-hidden="true">{t('On this page')}</span>
-        {sections.map(([target, label]) => (
-          <Button key={target} variant="secondary" size="sm" onClick={() => {
-            const heading = document.getElementById(target);
-            heading?.focus({ preventScroll: true });
-            heading?.scrollIntoView({ block: 'start' });
-          }}>{t(label)}</Button>
-        ))}
+        <ul role="list">
+          {sections.map(([target, label]) => (
+            <li key={target}><a href={`#/${id}#${target}`} onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+              if (event.currentTarget.hash !== location.hash) return;
+              const heading = event.currentTarget.ownerDocument.getElementById(target);
+              if (!heading) return;
+              event.preventDefault();
+              heading.focus({ preventScroll: true });
+              heading.scrollIntoView({ block: 'start' });
+            }}>{t(label)}</a></li>
+          ))}
+        </ul>
       </nav>
-      <section className="doc-section" aria-labelledby="playground-heading">
-        <div className="section-title">
-          <h2 id="playground-heading" tabIndex={-1}>{t('Playground')}</h2>
-        </div>
-        <PreviewFrame view={view} onViewChange={setView}>
-          {view === 'preview' ? (
+      <section className="doc-section component-guide-playground" aria-labelledby="playground-heading">
+        <h2 id="playground-heading" tabIndex={-1}>{t('Playground')}</h2>
+        <PreviewFrame
+          preview={
             <Preview>
               {id === 'button' ? (
                 <div className="example-stack">
@@ -287,10 +295,9 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
                 <Example id={id} />
               )}
             </Preview>
-          ) : (
-            <Code>{`${reactImport}import { ${exports} } from '@oddmash/ui';\nimport '@oddmash/ui/styles.css';\n\n${code}`}</Code>
-          )}
-          {id === 'button' && (
+          }
+          code={<Code>{`${reactImport}import { ${exports} } from '@oddmash/ui';\nimport '@oddmash/ui/styles.css';\n\n${code}`}</Code>}
+          controls={id === 'button' && (
             <div className="playground-controls">
               <div className="playground-control">
                 <label htmlFor="button-variant">{t('Variant')}</label>
@@ -327,7 +334,7 @@ export const ComponentPage = ({ id }: { id: ComponentId }) => {
               </label>
             </div>
           )}
-        </PreviewFrame>
+        />
       </section>
       <section className="doc-section" id="usage" aria-labelledby="usage-heading">
         <h2 id="usage-heading" tabIndex={-1}>{t('Usage')}</h2>

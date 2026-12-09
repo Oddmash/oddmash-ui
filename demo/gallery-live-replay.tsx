@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
-import { Checkbox, DateCalendar, Field, Input, Radio, Select, Slider, Switch, Textarea } from '@oddmash/ui';
+import { Checkbox, DateCalendar, Field, Input, Radio, Select, Slider, Textarea } from '@oddmash/ui';
 import { pickerLabels } from './component-previews';
 import { useLocale } from './locale';
 
 const liveReplayIds = [
-  'textarea', 'select', 'date-calendar', 'input', 'checkbox', 'radio', 'switch', 'field', 'slider',
+  'textarea', 'select', 'date-calendar', 'input', 'checkbox', 'radio', 'field', 'slider',
 ] as const;
 
 export type LiveReplayId = typeof liveReplayIds[number];
@@ -70,33 +70,32 @@ export const useLiveReplayInteraction = (stage: RefObject<HTMLDivElement | null>
   };
 };
 
-export const LiveReplayPreview = ({ id, step, running, interactive }: { id: LiveReplayId; step: number; running: boolean; interactive: boolean }) => {
+export const LiveReplayPreview = ({ id, step, resetVersion, onEdit, interactive }: { id: LiveReplayId; step: number; resetVersion: number; onEdit: () => void; interactive: boolean }) => {
   const { t, locale } = useLocale();
   const [manual, setManual] = useState<string>();
   const [manualField, setManualField] = useState<Partial<Record<'focus' | 'pointer', boolean>>>({});
-  const previousStep = useRef(step);
   const changed = step === 1 || step === 2;
 
   useEffect(() => {
-    const advanced = previousStep.current !== step;
-    previousStep.current = step;
-    // A touch can release pointer ownership before its native click commits.
-    if (running && advanced) {
-      setManual(undefined);
-      setManualField(current => Object.keys(current).length ? {} : current);
-    }
-  }, [running, step]);
+    setManual(undefined);
+    setManualField({});
+  }, [resetVersion]);
+
+  const updateValue = (value: string) => {
+    setManual(value);
+    onEdit();
+  };
 
   if (id === 'textarea') {
     return <label className="gallery-sample-stack">{t('Release notes')}
       <Textarea rows={3} value={manual ?? (changed ? t('Project saved') : '')}
-        onChange={event => setManual(event.target.value)} placeholder={t('Describe what changed')} />
+        onChange={event => updateValue(event.target.value)} placeholder={t('Describe what changed')} />
     </label>;
   }
   if (id === 'select') {
     return <div className="gallery-sample-stack"><span>{t('Environment')}</span>
       <Select aria-label={t('Environment')} value={manual ?? (changed ? 'production' : 'staging')}
-        onValueChange={setManual} options={[
+        onValueChange={updateValue} options={[
           { value: 'staging', label: t('Staging') },
           { value: 'preview', label: t('Preview'), disabled: true },
           { value: 'production', label: t('Production') },
@@ -106,15 +105,14 @@ export const LiveReplayPreview = ({ id, step, running, interactive }: { id: Live
   if (id === 'input') {
     return <label className="gallery-sample-stack">{t('Project name')}
       <Input value={manual ?? ['', 'Odd', 'Oddmash', 'Oddmash'][step]}
-        onChange={event => setManual(event.target.value)} placeholder={t('Your next idea')} />
+        onChange={event => updateValue(event.target.value)} placeholder={t('Your next idea')} />
     </label>;
   }
-  if (id === 'checkbox' || id === 'switch') {
-    const Control = id === 'checkbox' ? Checkbox : Switch;
+  if (id === 'checkbox') {
     return <label className="example-choice">
-      <Control checked={manual === undefined ? changed : manual === 'checked'}
-        onChange={event => setManual(event.target.checked ? 'checked' : 'unchecked')} />
-      <span>{t(id === 'checkbox' ? 'Capture keyboard events' : 'Capture interactions')}</span>
+      <Checkbox checked={manual === undefined ? changed : manual === 'checked'}
+        onChange={event => updateValue(event.target.checked ? 'checked' : 'unchecked')} />
+      <span>{t('Capture keyboard events')}</span>
     </label>;
   }
   if (id === 'radio') {
@@ -122,7 +120,7 @@ export const LiveReplayPreview = ({ id, step, running, interactive }: { id: Live
     return <Field legend={t('Event order')}><div className="example-primitives">
       {(['newest', 'oldest'] as const).map(value =>
         <label key={value} className="example-choice">
-          <Radio name="gallery-event-order" value={value} checked={selected === value} onChange={() => setManual(value)} />
+          <Radio name="gallery-event-order" value={value} checked={selected === value} onChange={() => updateValue(value)} />
           <span>{t(value === 'newest' ? 'Newest first' : 'Oldest first')}</span>
         </label>,
       )}
@@ -137,6 +135,7 @@ export const LiveReplayPreview = ({ id, step, running, interactive }: { id: Live
             onChange={event => {
               const checked = event.target.checked;
               setManualField(current => ({ ...current, [value]: checked }));
+              onEdit();
             }} />
           <span>{t(value === 'focus' ? 'Focus' : 'Pointer')}</span>
         </label>,
@@ -146,10 +145,10 @@ export const LiveReplayPreview = ({ id, step, running, interactive }: { id: Live
   if (id === 'slider') {
     return <label className="gallery-sample-stack">{t('Width')}
       <Slider min={100} max={600} value={manual ?? [220, 380, 520, 320][step]}
-        onChange={event => setManual(event.target.value)} />
+        onChange={event => updateValue(event.target.value)} />
     </label>;
   }
   return <DateCalendar locale={locale} labels={pickerLabels(t)} announcePeriod={interactive}
     value={manual ?? `${changed ? 2027 : 2026}-11-${step === 2 ? '25' : '17'}`}
-    onValueChange={setManual} minDate="2025-10-15" maxDate="2027-12-20" />;
+    onValueChange={updateValue} minDate="2025-10-15" maxDate="2027-12-20" />;
 };

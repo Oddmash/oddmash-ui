@@ -272,14 +272,12 @@ export const getComponentPreviews = (
     </LoadingPreview>
   ),
   skeleton: (
-    <LoadingPreview>
-      <div className="example-primitives" role="status">
-        <span>{t('Loading event details')}</span>
-        <Skeleton style={{ width: '60%' }} />
-        <Skeleton />
-        <Skeleton style={{ width: '80%' }} />
-      </div>
-    </LoadingPreview>
+    <div className="example-primitives guide-skeleton-example" role="status">
+      <span>{t('Loading event details')}</span>
+      <Skeleton style={{ width: '60%' }} />
+      <Skeleton />
+      <Skeleton style={{ width: '80%' }} />
+    </div>
   ),
   'empty-state': (
     <EmptyState>

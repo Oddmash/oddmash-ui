@@ -19,6 +19,10 @@ test('the real input survives playback, accepts typing and resumes without swapp
   await page.clock.runFor(2800);
   await expect(input).toHaveValue('My project');
   await page.getByRole('button', { name: 'All', exact: true }).focus();
+  await expect(stage).toHaveAttribute('data-mode', 'paused');
+  await page.clock.runFor(1700);
+  await expect(input).toHaveValue('My project');
+  await stage.getByRole('button', { name: 'Resume Input preview' }).click();
   await page.clock.runFor(1700);
   await expect(input).not.toHaveValue('My project');
   await expect(input).toHaveAttribute('data-probe', 'original');
@@ -68,6 +72,8 @@ test('a slider drag pauses immediately and retains the live thumb outside the ca
   await expect(stage).toHaveAttribute('data-live-step', step!);
   await page.mouse.up();
   await page.getByRole('button', { name: 'All', exact: true }).focus();
+  await expect(stage).toHaveAttribute('data-mode', 'paused');
+  await stage.getByRole('button', { name: 'Resume Slider preview' }).click();
   await expect(stage).toHaveAttribute('data-mode', 'loop');
 });
 
@@ -78,7 +84,8 @@ test('display-only cards play without offering a fake entry control', async ({ p
   for (const id of ['card', 'badge', 'summary-list', 'avatar', 'separator', 'table']) {
     const stage = page.locator(`[data-preview="${id}"]`);
     await stage.scrollIntoViewIfNeeded();
-    await expect(stage.locator('.gallery-replay-frame')).toBeVisible();
+    await expect(stage.locator('[data-gallery-stage]')).toBeVisible();
+    await expect(stage).toHaveAttribute('data-replay-step', /[0-3]/);
     await expect(stage.locator('.gallery-live-toggle')).toHaveCount(0);
     await expect(stage.getByRole('button', { name: /^Pause .* preview$/ })).toBeVisible();
   }

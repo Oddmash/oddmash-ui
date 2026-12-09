@@ -4,6 +4,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { componentIds, type ComponentId } from '../../demo/content';
 import { tabToAllControls } from './keyboard';
 
+const tabThroughPreviewPanel = async (page: Page, browserName: string) => {
+  const tab = tabToAllControls(browserName);
+  await page.getByRole('button', { name: 'Expand preview' }).press(tab);
+  const panel = page.getByRole('tabpanel', { name: 'Preview' });
+  await expect(panel).toBeFocused();
+  await page.keyboard.press(tab);
+};
+
 const previewChecks = {
   tooltip: async (preview, page) => {
     const trigger = preview.getByRole('button', { name: 'Reference' });
@@ -81,10 +89,10 @@ const previewChecks = {
   'link-card': async (preview, page, browserName) => {
     const card = preview.getByRole('link', { name: /Usage guide/ });
     await expect(card).toHaveAttribute('href', '#/link-card');
-    await page.locator('.view-switch').getByRole('button', { name: 'Code' }).press(tabToAllControls(browserName));
+    await page.getByRole('tab', { name: 'Preview', exact: true }).press(tabToAllControls(browserName));
     const expand = page.getByRole('button', { name: 'Expand preview' });
     await expect(expand).toBeFocused();
-    await expand.press(tabToAllControls(browserName));
+    await tabThroughPreviewPanel(page, browserName);
     await expect(card).toBeFocused();
     await expect(card).toHaveCSS('background-size', '100% 100%');
     await expect(card).toHaveCSS('outline-style', 'solid');
@@ -126,7 +134,7 @@ const previewChecks = {
     await expect(grid).toHaveAttribute('aria-pressed', 'true');
     await expect(grid).toHaveAttribute('tabindex', '0');
     await expect(views.getByRole('button', { name: 'Compact view' })).toBeDisabled();
-    await page.getByRole('button', { name: 'Expand preview' }).press(tabToAllControls(browserName));
+    await tabThroughPreviewPanel(page, browserName);
     await expect(grid).toBeFocused();
     await expect(grid).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('ArrowRight');
@@ -234,10 +242,10 @@ const previewChecks = {
   },
   button: async (preview, page, browserName) => {
     const button = preview.getByRole('button', { name: 'Create project' });
-    await page.locator('.view-switch').getByRole('button', { name: 'Code' }).press(tabToAllControls(browserName));
+    await page.getByRole('tab', { name: 'Preview', exact: true }).press(tabToAllControls(browserName));
     const expand = page.getByRole('button', { name: 'Expand preview' });
     await expect(expand).toBeFocused();
-    await expand.press(tabToAllControls(browserName));
+    await tabThroughPreviewPanel(page, browserName);
     await expect(button).toBeFocused();
     await expect(button).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Enter');
@@ -248,7 +256,7 @@ const previewChecks = {
     const repository = preview.getByRole('textbox', { name: 'Repository URL' });
     const icon = preview.locator('.om-input-leading-icon');
     await expect(icon).toHaveAttribute('aria-hidden', 'true');
-    await page.getByRole('button', { name: 'Expand preview' }).press(tabToAllControls(browserName));
+    await tabThroughPreviewPanel(page, browserName);
     await expect(name).toBeFocused();
     await expect(name).toHaveCSS('outline-style', 'solid');
     await name.fill('Oddmash');
@@ -320,7 +328,6 @@ const previewChecks = {
     await expect(preview.getByRole('separator')).toBeVisible();
   },
   skeleton: async (preview) => {
-    await preview.getByRole('button', { name: 'Show loading state' }).press('Enter');
     await expect(preview.getByRole('status')).toHaveText('Loading event details');
     await expect(preview.locator('.om-skeleton')).toHaveCount(3);
   },
@@ -375,7 +382,7 @@ const previewChecks = {
     const docsUrl = page.url();
 
     await expect(pageTwo).toHaveAttribute('aria-current', 'page');
-    await page.getByRole('button', { name: 'Expand preview' }).press(tab);
+    await tabThroughPreviewPanel(page, browserName);
     await expect(pageOne).toBeFocused();
     await page.keyboard.press(tab);
     await expect(pageTwo).toBeFocused();

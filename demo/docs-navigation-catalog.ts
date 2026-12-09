@@ -39,25 +39,47 @@ export const documentationNavigationComponents = {
     accessibility: 'Preserve section IDs, indicate the current location and allow mobile users to return focus to the disclosure or heading.',
     props: [['headings', 'readonly TocHeading[]', 'Required'], ['label', 'string', 'Required'], ['contentId', 'string', 'Document body'], ['offset', 'number', '0'], ['activeId', 'string | null', 'Observed'], ['mobileLabel', 'string', 'None'], ['onNavigate', 'function', 'Native anchor']],
     exports: 'TableOfContents',
-    code: `<>
-  <TableOfContents label="On this page" mobileLabel="Browse sections"
-    contentId="om-toc-demo-article"
-    headings={[
-      { id: 'om-toc-demo-setup', label: 'Installation', level: 2 },
-      { id: 'om-toc-demo-usage', label: 'Usage guide', level: 3 }
-    ]}
-    onNavigate={(heading, event) => {
-      event.preventDefault();
-      document.getElementById(heading.id)?.scrollIntoView({ block: 'start' });
-    }}
-  />
-  <article id="om-toc-demo-article">
-    <h3 id="om-toc-demo-setup" tabIndex={-1}>Installation</h3>
-    <p>Install the package.</p>
-    <h3 id="om-toc-demo-usage" tabIndex={-1}>Usage guide</h3>
-    <p>Learn how to use the library.</p>
-  </article>
-</>`,
+    reactImports: ['useRef', 'useState'],
+    code: `const Example = () => {
+  const article = useRef<HTMLElement>(null);
+  const [activeId, setActiveId] = useState('om-toc-demo-setup');
+  const sections = [
+    { id: 'om-toc-demo-setup', label: 'Installation', level: 3, copy: 'Install the package.' },
+    { id: 'om-toc-demo-usage', label: 'Usage guide', level: 3, copy: 'Learn how to use the library.' },
+  ];
+
+  return (
+    <>
+      <TableOfContents label="On this page" mobileLabel="Browse sections"
+        activeId={activeId} headings={sections}
+        onNavigate={(heading, event) => {
+          event.preventDefault();
+          const viewport = article.current;
+          const target = viewport?.ownerDocument.getElementById(heading.id);
+          const section = target?.parentElement;
+          if (!viewport || !target || !section || !viewport.contains(section)) return;
+          const top = section.getBoundingClientRect().top - viewport.getBoundingClientRect().top - viewport.clientTop;
+          viewport.scrollTop += top;
+          target.focus({ preventScroll: true });
+          setActiveId(heading.id);
+        }}
+      />
+      <article ref={article} style={{ blockSize: '12rem', overflow: 'auto', overscrollBehavior: 'contain' }} onScroll={(event) => {
+        const viewport = event.currentTarget;
+        const top = viewport.getBoundingClientRect().top + viewport.clientTop;
+        const active = Array.from(viewport.children).reverse().find(section => section.getBoundingClientRect().top <= top + 1);
+        if (active?.firstElementChild?.id) setActiveId(active.firstElementChild.id);
+      }}>
+        {sections.map(section => (
+          <section key={section.id} style={{ minBlockSize: '100%' }}>
+            <h3 id={section.id} tabIndex={-1}>{section.label}</h3>
+            <p>{section.copy}</p>
+          </section>
+        ))}
+      </article>
+    </>
+  );
+};`,
   },
   'scroll-header': {
     title: 'Scroll Header',
