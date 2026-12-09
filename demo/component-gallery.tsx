@@ -258,6 +258,7 @@ export const ComponentGallery = ({
     <>
       <header className="gallery-heading">
         <h1 id="page-title" tabIndex={-1}>{t('Components')}</h1>
+        <div className="gallery-reference"><a className="text-link" href={`./reference/${locale}/`}>{t('Component reference')}</a></div>
         <p>{t('Pause or resume each preview in its top-right corner. Try the controls in each card, or open its guide for props and usage.')}</p>
       </header>
       <div className="gallery-tools">

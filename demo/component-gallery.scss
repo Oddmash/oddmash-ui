@@ -52,6 +52,10 @@
   letter-spacing: var(--gallery-title-tracking);
 }
 
+.gallery-reference {
+  margin-block-start: var(--om-semantic-space-sm);
+}
+
 .gallery-heading p {
   margin-block: var(--om-semantic-space-md) 0;
   max-inline-size: 44ch;

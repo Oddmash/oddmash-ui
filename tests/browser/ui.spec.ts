@@ -268,6 +268,15 @@ test('interaction lab captures keyboard events and keeps a bounded history', asy
   await expect(history).toHaveCount(0);
 });
 
+test('gallery links to the on-site package setup and component example', async ({ page }) => {
+  await page.goto('/#/installation');
+  await page.locator('.gallery-heading').getByRole('link', { name: 'Component reference' }).click();
+  await expect(page.getByText('npm install @oddmash/ui', { exact: true })).toBeVisible();
+  await expect(page.getByText("import '@oddmash/ui/styles.css';", { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Button', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
+});
+
 test('legacy installation bookmarks lead to the gallery with one package link', async ({ page }) => {
   await page.goto('/#/installation');
   await expect(page).toHaveURL(/#\/overview$/);
