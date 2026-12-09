@@ -219,6 +219,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
   useEffect(() => {
     document.title = `${t(current.title)} | Oddmash UI`;
   }, [current.title, t]);
+  const pendingSearchDestination = useRef<(() => void) | null>(null);
   const searchItems = [...pages.map((item) => ({
     id: item.id,
     label: t(item.title),
@@ -226,11 +227,13 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     description: t(item.description),
     keywords: [item.id, item.title, item.group, item.description, ...componentSearchKeywords(item.id, t), ...documentationAliases(item.id, t)],
     onSelect: () => {
-      if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
-      else {
-        if (page === 'overview') rememberGallery();
-        location.hash = `/${item.id}`;
-      }
+      pendingSearchDestination.current = () => {
+        if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+        else {
+          if (page === 'overview') rememberGallery();
+          location.hash = `/${item.id}`;
+        }
+      };
     },
   })), ...mobileGalleryItems.map(({ id, title, description }) => ({
     id,
@@ -320,6 +323,13 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
             items={searchItems}
             filter={(item, query) => matchesDocumentationItem(item, query, locale)}
             theme={theme}
+            onCloseAutoFocus={(event) => {
+              const destination = pendingSearchDestination.current;
+              if (!destination) return;
+              pendingSearchDestination.current = null;
+              event.preventDefault();
+              destination();
+            }}
             shortcut
           />
           <div className="header-actions">
