@@ -345,15 +345,18 @@ test('notification stacks and overlay states are visible without activating thei
 
 test('controlled replay shows distinct prop values and stops when the card leaves view', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
   await page.goto('/#/overview');
   const slider = page.locator('[data-preview="slider"]');
-  await expect(slider.locator('.gallery-playback')).toBeEmpty();
-  await slider.scrollIntoViewIfNeeded();
-  const range = slider.locator('.gallery-playback input[type="range"]');
+  const range = slider.getByRole('slider', { name: 'Width' });
   await expect(range).toHaveValue('220');
+  await slider.scrollIntoViewIfNeeded();
   await expect(range).toHaveValue('380');
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(slider.locator('.gallery-playback')).toBeEmpty();
+  await expect(slider).not.toHaveAttribute('data-in-view');
+  const lastValue = await range.inputValue();
+  await page.clock.runFor(2800);
+  await expect(range).toHaveValue(lastValue);
 });
 
 test('a gallery link updates its existing status region without leaving the page', async ({ page }) => {
@@ -522,15 +525,17 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
 test.describe('touch gallery', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('the first tap reveals the live control without activating it or navigating', async ({ page }) => {
+  test('the first tap activates the live Switch without navigating', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
     await page.goto('/#/overview');
     const preview = page.locator('.gallery-sample[data-preview="switch"]');
     const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
     const checked = await toggle.isChecked();
 
     await preview.scrollIntoViewIfNeeded();
-    await preview.getByRole('button', { name: 'Try it — Switch' }).tap();
-    await expect(toggle).toBeChecked({ checked });
+    await expect(preview.getByRole('button', { name: 'Try it — Switch' })).toHaveCount(0);
     await toggle.tap();
     await expect(toggle).toBeChecked({ checked: !checked });
     await expect(page).toHaveURL(/#\/overview$/);
