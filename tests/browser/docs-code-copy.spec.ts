@@ -16,7 +16,7 @@ for (const width of [320, 1200]) {
       if (theme === 'dark') await page.reload();
       await chooseDocsTheme(page, theme === 'dark' ? 'Dark' : 'Light');
       const playground = page.locator('.playground');
-      const codeTab = playground.getByRole('button', { name: 'Code', exact: true });
+      const codeTab = playground.getByRole('tab', { name: 'Code', exact: true });
       await codeTab.click();
       const copy = playground.locator('.om-clipboard-button');
       await expect(copy).toHaveAccessibleName('Copy code');
@@ -28,6 +28,9 @@ for (const width of [320, 1200]) {
       const expand = playground.getByRole('button', { name: 'Expand preview' });
       await expect(expand).toBeFocused();
       await expand.press(tabToAllControls(browserName));
+      const panel = playground.getByRole('tabpanel', { name: 'Code' });
+      await expect(panel).toBeFocused();
+      await panel.press(tabToAllControls(browserName));
       await expect(copy).toBeFocused();
       await expect(copy).toHaveCSS('outline-style', 'solid');
       await page.keyboard.press('Enter');

@@ -249,7 +249,46 @@ const GalleryToast = () => {
   );
 };
 
-const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' | 'skeleton' }) => {
+const GalleryTooltip = ({ playing }: { playing: boolean }) => {
+  const { t, locale } = useLocale();
+  const description = t('Open the original reference');
+
+  return (
+    <div className="gallery-tooltip-demo" data-cue-playing={playing || undefined}>
+      <div className="gallery-tooltip-target">
+        <Tooltip content={description}>
+          <ButtonLink href={`./reference/${locale}/tooltip/`} variant="secondary">{t('Reference')}</ButtonLink>
+        </Tooltip>
+        <div className="gallery-tooltip-cue" aria-hidden="true">
+          <span className="gallery-tooltip-cue-message">{description}</span>
+          <svg className="gallery-tooltip-cue-pointer" viewBox="0 0 20 20" focusable="false">
+            <path d="M4 2l12 9-6 1.2-2.6 5.2L4 2Z" fill="currentColor" />
+          </svg>
+        </div>
+      </div>
+      <small className="gallery-tooltip-hint">{t('Reveal a short description on hover or focus.')}</small>
+    </div>
+  );
+};
+
+const GallerySkeleton = ({ playing }: { playing: boolean }) => {
+  const { t } = useLocale();
+
+  return (
+    <div className="gallery-skeleton-example" data-motion-running={playing || undefined}>
+      <div className="gallery-skeleton-content" aria-hidden="true">
+        <Skeleton className="gallery-skeleton-avatar" />
+        <div className="gallery-skeleton-lines">
+          <Skeleton />
+          <Skeleton />
+        </div>
+      </div>
+      <small>{t('Loading placeholder')}</small>
+    </div>
+  );
+};
+
+const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' }) => {
   const { t } = useLocale();
   const [visible, setVisible] = useState(false);
   const [complete, setComplete] = useState(false);
@@ -261,16 +300,15 @@ const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' | 'skeleton' })
   }, [complete, visible]);
 
   const running = visible && !complete;
-  const label = kind === 'progress' ? 'Exporting events (65%)' : kind === 'spinner' ? 'Connecting to inspector' : 'Loading event details';
+  const label = kind === 'progress' ? 'Exporting events (65%)' : 'Connecting to inspector';
   const status = visible ? t(complete ? 'Done' : label) : '';
-  const glyph = kind === 'progress' ? '▰' : kind === 'spinner' ? '◔' : '▤';
+  const glyph = kind === 'progress' ? '▰' : '◔';
 
   return (
     <div className="gallery-example-controls gallery-loading-example" data-running={running || undefined}>
       {visible && (!complete || kind === 'progress') && <div className="gallery-loading-mark" aria-hidden="true">
         {kind === 'progress' && <Progress value={complete ? 100 : 65} max={100} data-om-progress-motion />}
         {kind === 'spinner' && <Spinner />}
-        {kind === 'skeleton' && <><Skeleton /><Skeleton style={{ width: '65%' }} /></>}
       </div>}
       <div className={complete ? undefined : 'gallery-visually-hidden'} role="status">{status}</div>
       <Button variant="secondary" size="sm" onClick={() => {
@@ -284,21 +322,48 @@ const GalleryLoading = ({ kind }: { kind: 'progress' | 'spinner' | 'skeleton' })
 const GalleryContents = () => {
   const { t } = useLocale();
   const id = useId();
-  const [selected, setSelected] = useState(`${id}-installation`);
+  const article = useRef<HTMLElement>(null);
+  const sections = [
+    { id: `${id}-installation`, label: t('Installation'), body: t('Install the package.') },
+    { id: `${id}-usage`, label: t('Usage guide'), body: t('Learn how to use the library.') },
+  ];
+  const [selected, setSelected] = useState(sections[0].id);
+
   return (
-    <TableOfContents
-      label={t('On this page')}
-      mobileLabel={t('Browse sections')}
-      activeId={selected}
-      headings={[
-        { id: `${id}-installation`, label: t('Installation'), level: 2 },
-        { id: `${id}-usage`, label: t('Usage guide'), level: 3 },
-      ]}
-      onNavigate={(heading, event) => {
-        event.preventDefault();
-        setSelected(heading.id);
-      }}
-    />
+    <div className="gallery-toc-example">
+      <TableOfContents
+        label={t('On this page')}
+        mobileLabel={t('Browse sections')}
+        activeId={selected}
+        headings={sections}
+        onNavigate={(heading, event) => {
+          const pane = article.current;
+          const target = pane?.ownerDocument.getElementById(heading.id);
+          const section = target?.parentElement;
+          if (!pane || !target || !section || !pane.contains(section)) return;
+          event.preventDefault();
+          const top = section.getBoundingClientRect().top - pane.getBoundingClientRect().top - pane.clientTop;
+          pane.scrollTop += top;
+          setSelected(heading.id);
+          target.focus({ preventScroll: true });
+        }}
+      />
+      <article ref={article} className="gallery-toc-article" aria-label={t('Usage guide')} onScroll={(event) => {
+        const pane = event.currentTarget;
+        const top = pane.getBoundingClientRect().top + pane.clientTop;
+        const visibleHeading = Array.from(pane.children).reverse().find(section =>
+          section.getBoundingClientRect().top <= top + 1,
+        )?.firstElementChild;
+        if (visibleHeading?.id) setSelected(visibleHeading.id);
+      }}>
+        {sections.map(section => (
+          <section key={section.id}>
+            <h3 id={section.id} tabIndex={-1}>{section.label}</h3>
+            <p>{section.body}</p>
+          </section>
+        ))}
+      </article>
+    </div>
   );
 };
 
@@ -311,50 +376,68 @@ const GalleryScrollHeader = () => {
       <Button variant="ghost" size="sm" aria-pressed={locked} onClick={() => setLocked(!locked)}>
         {t('Keep header visible')}
       </Button>
+      <small>{t('Scroll down to hide the header and slightly upward to reveal it.')}</small>
     </div>
   );
 };
 
 const LocalLinkSample = ({ type }: { type: 'link-controls' | 'link-card' | 'site-layout' }) => {
   const { t } = useLocale();
+  const id = useId();
   const [selection, setSelection] = useState('');
-  const choose = (event: MouseEvent<HTMLAnchorElement>, value: string) => {
+  const guideId = `${id}-guide`;
+  const examplesId = `${id}-examples`;
+  const choose = (event: MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    setSelection(value);
+    setSelection(targetId);
   };
 
   return (
     <div className="gallery-example-controls">
       {type === 'link-controls' && (
         <div className="gallery-example-actions">
-          <ButtonLink href="#/link-controls" onClick={event => choose(event, 'Usage guide')}>{t('Read guide')}</ButtonLink>
+          <ButtonLink href={`#${encodeURIComponent(guideId)}`} onClick={event => choose(event, guideId)}>{t('Read guide')}</ButtonLink>
         </div>
       )}
       {type === 'link-card' && (
-        <LinkCard href="#/link-card" onClick={event => choose(event, 'Usage guide')}>
+        <LinkCard href={`#${encodeURIComponent(guideId)}`} onClick={event => choose(event, guideId)}>
           <strong>{t('Usage guide')}</strong>
           <span className="om-link-card-arrow" aria-hidden="true">→</span>
         </LinkCard>
       )}
       {type === 'site-layout' && (
-        <>
-          <SiteHeader>
-            <SiteHeaderInner>
-              <strong>Oddmash</strong>
-              <SiteNav aria-label={t('Header navigation example')}>
-                <a href="#/site-layout" onClick={event => choose(event, 'Docs')}>{t('Docs')}</a>
-                <a href="#/site-layout" onClick={event => choose(event, 'Examples')}>{t('Examples')}</a>
-              </SiteNav>
-            </SiteHeaderInner>
-          </SiteHeader>
-        </>
+        <SiteHeader>
+          <SiteHeaderInner>
+            <strong>Oddmash</strong>
+            <SiteNav aria-label={t('Header navigation example')}>
+              <a href={`#${encodeURIComponent(guideId)}`} aria-current={selection === guideId ? 'location' : undefined}
+                onClick={event => choose(event, guideId)}>{t('Docs')}</a>
+              <a href={`#${encodeURIComponent(examplesId)}`} aria-current={selection === examplesId ? 'location' : undefined}
+                onClick={event => choose(event, examplesId)}>{t('Examples')}</a>
+            </SiteNav>
+          </SiteHeaderInner>
+        </SiteHeader>
       )}
-      <div role="status">
-        {selection && <Card className="gallery-example-controls">
-          <strong>{t(selection)}</strong>
-          <span>{t('Learn how to use the library.')}</span>
-        </Card>}
+      <div className="gallery-link-result" data-selected={selection || undefined}>
+        <div id={guideId} hidden={selection !== guideId}>
+          <Card className="gallery-example-controls">
+            <strong>{t(type === 'site-layout' ? 'Docs' : 'Usage guide')}</strong>
+            <span>{t('Learn how to use the library.')}</span>
+          </Card>
+        </div>
+        {type === 'site-layout' && (
+          <div id={examplesId} hidden={selection !== examplesId}>
+            <Card className="gallery-example-controls">
+              <strong>{t('Examples')}</strong>
+              <span>{t('Check the available props and defaults.')}</span>
+            </Card>
+          </div>
+        )}
       </div>
+      <span role="status" className="gallery-visually-hidden">
+        {selection === guideId ? t(type === 'site-layout' ? 'Docs' : 'Usage guide') : selection === examplesId ? t('Examples') : ''}
+      </span>
     </div>
   );
 };
@@ -372,7 +455,11 @@ const GalleryEmptyState = () => {
   );
 };
 
-export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children?: ReactNode }) => {
+export const GalleryLiveExample = ({ id, children, playing = false }: {
+  id: ComponentId;
+  children?: ReactNode;
+  playing?: boolean;
+}) => {
   const { t } = useLocale();
   switch (id) {
     case 'button':
@@ -406,7 +493,7 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
     case 'dialog':
       return <GalleryOverlay>{container => <ProjectDialog container={container} />}</GalleryOverlay>;
     case 'tooltip':
-      return <Tooltip content={t('Open the original reference')}><Button variant="secondary">{t('Reference')}</Button></Tooltip>;
+      return <GalleryTooltip playing={playing} />;
     case 'command-palette':
       return <GalleryOverlay>{container => <GalleryCommands container={container} />}</GalleryOverlay>;
     case 'alert':
@@ -417,8 +504,9 @@ export const GalleryLiveExample = ({ id, children }: { id: ComponentId; children
       return <ToastProviderPreview t={t} gallery />;
     case 'progress':
     case 'spinner':
-    case 'skeleton':
       return <GalleryLoading kind={id} />;
+    case 'skeleton':
+      return <GallerySkeleton playing={playing} />;
     case 'scroll-header':
       return <GalleryScrollHeader />;
     case 'empty-state':

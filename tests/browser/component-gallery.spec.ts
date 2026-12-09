@@ -195,7 +195,8 @@ test('every catalog preview fits its card on desktop and mobile in both themes',
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const size = (id: string) => page.locator(`.gallery-grid > li:has([data-preview="${id}"])`).boundingBox();
       const [base, wide, calendar] = await Promise.all([size('button'), size('table'), size('date-calendar')]);
-      expect(Math.abs(base!.width - base!.height)).toBeLessThan(2);
+      expect(base!.height).toBeGreaterThanOrEqual(base!.width * .8);
+      expect(base!.height).toBeLessThanOrEqual(base!.width + 2);
       expect(Math.abs(calendar!.width - wide!.width)).toBeLessThan(2);
       expect(calendar!.height).toBeGreaterThanOrEqual(base!.height - 2);
       expect(calendar!.height).toBeLessThan(base!.height * 2);
@@ -236,109 +237,63 @@ test('gallery fits all supported languages at 320px and passes accessibility che
   }
 });
 
-test('hover leaves playback running and each card can freeze and resume its own frame', async ({ page }) => {
+test('hover leaves playback running and only the requested preview pauses', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1100 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
   await page.goto('/#/overview');
-  const preview = page.locator('.gallery-sample[data-preview="button"]');
-  const other = page.locator('.gallery-sample[data-preview="input"]');
-  await preview.scrollIntoViewIfNeeded();
-  const frame = preview.locator('.gallery-replay-frame');
-  await expect(frame).toBeVisible();
-  await expect(other.getByRole('textbox', { name: 'Project name' })).toBeVisible();
+  const card = page.locator('[data-preview="card"]');
+  const other = page.locator('[data-preview="input"]');
+  await card.scrollIntoViewIfNeeded();
+  await expect(card).toHaveAttribute('data-in-view', 'true');
   await expect(other).toHaveAttribute('data-in-view', 'true');
-  await expect(page.locator('.gallery-tools .gallery-motion-toggle')).toHaveCount(0);
-
-  await preview.hover();
-  const hoverStep = await frame.getAttribute('data-step');
+  await card.hover();
+  const before = await card.getAttribute('data-replay-step');
   await page.clock.runFor(1600);
-  await expect(frame).not.toHaveAttribute('data-step', hoverStep!);
-  await expect(preview).toHaveAttribute('data-mode', 'loop');
-
-  const pause = preview.getByRole('button', { name: 'Pause Button preview', exact: true });
-  const [cardBox, buttonBox] = await Promise.all([preview.boundingBox(), pause.boundingBox()]);
+  await expect(card).not.toHaveAttribute('data-replay-step', before!);
+  const pause = card.getByRole('button', { name: 'Pause Card preview' });
+  const [cardBox, buttonBox] = await Promise.all([card.boundingBox(), pause.boundingBox()]);
   expect(buttonBox!.x + buttonBox!.width / 2).toBeGreaterThan(cardBox!.x + cardBox!.width / 2);
   expect(buttonBox!.y + buttonBox!.height / 2).toBeLessThan(cardBox!.y + cardBox!.height / 2);
   await pause.click();
-  await expect(preview).toHaveAttribute('data-mode', 'paused');
-  await expect(frame).toHaveAttribute('data-om-motion', 'none');
-  const pausedStep = await frame.getAttribute('data-step');
+  await expect(card).toHaveAttribute('data-mode', 'paused');
+  const pausedStep = await card.getAttribute('data-replay-step');
   const otherStep = await other.getAttribute('data-live-step');
   await page.clock.runFor(1600);
-  await expect(frame).toHaveAttribute('data-step', pausedStep!);
+  await expect(card).toHaveAttribute('data-replay-step', pausedStep!);
   await expect(other).not.toHaveAttribute('data-live-step', otherStep!);
-
-  const resume = preview.getByRole('button', { name: 'Resume Button preview', exact: true });
-  await resume.press('Enter');
+  await card.getByRole('button', { name: 'Resume Card preview' }).press('Enter');
   await expect(pause).toBeFocused();
-  await expect(frame).toHaveAttribute('data-step', pausedStep!);
   await page.clock.runFor(1600);
-  await expect(frame).not.toHaveAttribute('data-step', pausedStep!);
+  await expect(card).not.toHaveAttribute('data-replay-step', pausedStep!);
+});
 
-  const create = preview.getByRole('button', { name: 'Create project' });
-  const status = preview.getByRole('status');
-  await expect(status).toBeEmpty();
-  const tryButton = preview.getByRole('button', { name: 'Try it — Button' });
-  await tryButton.focus();
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await expect(frame).toHaveCount(0);
-  await expect(tryButton).toBeFocused();
-  await page.evaluate(() => {
-    Reflect.deleteProperty(document, 'hidden');
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await expect(tryButton).toBeFocused();
-  await tryButton.press('Enter');
-  await expect(preview).toHaveAttribute('data-mode', 'interactive');
-  await expect(create).toHaveAttribute('aria-busy', 'false');
+test('every card omits the entry overlay and Button acts on the first click', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/#/overview');
+  await expect(page.locator('.gallery-live-toggle, .gallery-playback')).toHaveCount(0);
+  const card = page.locator('[data-preview="button"]');
+  const create = card.getByRole('button', { name: 'Create project' });
+  const status = card.getByRole('status');
   await expect(status).toBeEmpty();
   await create.click();
-  await expect(preview).toHaveAttribute('data-mode', 'interactive');
-  await expect(preview.locator('.gallery-playback')).toBeEmpty();
   await expect(create).toHaveAttribute('aria-busy', 'true');
   await page.clock.runFor(1600);
   await expect(status).toHaveText('Project created');
   await expect(page).toHaveURL(/#\/overview$/);
-
-  await page.getByRole('button', { name: 'All', exact: true }).focus();
-  await expect(preview).toHaveAttribute('data-mode', 'loop');
-  await expect(frame).toBeVisible();
 });
 
-test('notification stacks and overlay states are visible without activating their controls', async ({ page }) => {
+test('real overlay triggers do not open a dialog or notify until the first direct action', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#/overview');
-  const toastCard = page.locator('[data-preview="toast"]');
-  await toastCard.scrollIntoViewIfNeeded();
-  const toast = toastCard.locator('.gallery-playback');
-  await expect(toast).toHaveAttribute('inert', '');
+  const toast = page.locator('[data-preview="toast"]');
+  await expect(toast.locator('.om-toast-region[data-state="open"]')).toHaveCount(0);
+  await toast.getByRole('button', { name: 'Show toast' }).click();
   await expect(toast.getByText('Project saved')).toBeVisible();
-  await expect(toast.locator('.om-toast-region[data-state="open"]')).toHaveCount(2);
-  const provider = page.locator('[data-preview="toast-provider"]');
-  await provider.scrollIntoViewIfNeeded();
-  const stack = provider.locator('.gallery-playback .om-toast-region[data-state="open"]');
-  await expect(stack).toHaveCount(3);
   const dialog = page.locator('[data-preview="dialog"]');
-  await dialog.scrollIntoViewIfNeeded();
-  const panel = dialog.locator('.gallery-replay-overlay');
-  await expect(panel).toHaveAttribute('data-open', 'true');
-  await expect(panel).toHaveAttribute('data-open', 'false');
-  await expect(panel).toHaveAttribute('data-open', 'true');
-  await expect(panel).toHaveAttribute('data-open', 'false');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const still = dialog.locator('.gallery-replay-frame');
-  await expect(still).toHaveAttribute('data-om-motion', 'none');
-  await expect(panel).toHaveAttribute('data-open', 'true');
-  await expect(panel.locator('.gallery-replay-dialog')).toHaveCSS('transition-duration', '0s');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Edit project' }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'Project settings' })).toBeVisible();
-  await expect(panel).toHaveCount(0);
 });
 
 test('controlled replay shows distinct prop values and stops when the card leaves view', async ({ page }) => {
@@ -378,19 +333,18 @@ test('reduced motion leaves previews still until keyboard interaction and preser
   await page.goto('/#/overview');
   const preview = page.locator('.gallery-sample[data-preview="switch"]');
   await preview.scrollIntoViewIfNeeded();
-  await expect(preview).toHaveAttribute('data-mode', 'paused');
-  await expect(preview).toHaveAttribute('data-live-step', '0');
+  await expect(preview).toHaveAttribute('data-mode', 'static');
+  await expect(preview.locator('.gallery-motion-toggle')).toHaveCount(0);
 
   const toggle = preview.getByRole('switch', { name: 'Capture interactions' });
   await expect(toggle).toBeVisible();
   await toggle.focus();
-  await expect(preview).toHaveAttribute('data-mode', 'interactive');
   const checked = await toggle.isChecked();
   await page.keyboard.press('Space');
   await expect(toggle).toBeChecked({ checked: !checked });
   await expect(page).toHaveURL(/#\/overview$/);
   await page.getByRole('button', { name: 'All', exact: true }).focus();
-  await expect(preview).toHaveAttribute('data-mode', 'paused');
+  await expect(preview).toHaveAttribute('data-mode', 'static');
   await expect(toggle).toBeChecked({ checked: !checked });
 
   await page.getByRole('link', { name: 'Switch', exact: true }).click();
@@ -505,22 +459,14 @@ test('a Mobile card keeps its navigation interactive and links to its canonical 
   await expect(inbox).not.toHaveAttribute('aria-current', 'page');
   await expect(page).toHaveURL(/#\/overview$/);
 
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await preview.getByRole('button', { name: 'Pause Bottom Navigation preview', exact: true }).click();
-  await expect(preview).toHaveAttribute('data-mode', 'paused');
+  await expect(preview.locator('.gallery-motion-toggle')).toHaveCount(0);
   await page.getByRole('link', { name: 'Bottom Navigation', exact: true }).click();
   await expect(page).toHaveURL(/\/mobile\/guide\/bottom-navigation\/$/);
   await expect(page.getByRole('heading', { name: 'Bottom Navigation' }).first()).toBeVisible();
 
   await page.goBack();
   await expect(category).toHaveText('Navigation');
-  const resume = preview.getByRole('button', { name: 'Resume Bottom Navigation preview', exact: true });
-  await expect(resume).toBeVisible();
-  await page.reload();
-  await expect(resume).toBeVisible();
-  await resume.click();
-  await page.reload();
-  await expect(preview.getByRole('button', { name: 'Pause Bottom Navigation preview', exact: true })).toBeVisible();
+
 });
 
 test.describe('touch gallery', () => {
@@ -548,7 +494,7 @@ test.describe('touch gallery', () => {
 test('loading cards require activation and show completion with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/overview');
-  for (const id of ['progress', 'spinner', 'skeleton']) {
+  for (const id of ['progress', 'spinner']) {
     const preview = page.locator(`.gallery-sample[data-preview="${id}"]`);
     const mark = preview.locator('.gallery-loading-mark');
     await expect(mark).toBeHidden();

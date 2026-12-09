@@ -40,7 +40,7 @@ export const translations: Record<string, Translation> = {
   'Documentation UI': ['문서 UI', 'ドキュメント UI', '文档界面'],
   'Documentation sections': ['문서 섹션', 'ドキュメントのセクション', '文档分区'],
   'Design tokens': ['디자인 토큰', 'デザイントークン', '设计令牌'],
-  'Pause or resume each preview in its top-right corner. Try the controls in each card, or open its guide for props and usage.': ['미리보기 오른쪽 위에서 각각 멈추거나 다시 재생할 수 있어요. 카드에서 직접 조작하고, 자세한 사용법은 가이드에서 확인하세요.', '各プレビューの右上で一時停止や再生ができます。カードで直接操作するか、ガイドで使い方を確認できます。', '在每个预览的右上角暂停或继续播放。在卡片中试用控件，或打开指南查看用法。'],
+  'Try components here or open a guide for usage and code.': ['카드에서 직접 조작하거나 가이드에서 사용법과 코드를 확인하세요.', 'カードで操作するか、ガイドで使い方とコードを確認できます。', '直接试用卡片中的组件，或打开指南查看用法和代码。'],
   'Try it': ['직접 조작', '試す', '试用'],
   'Pause {component} preview': ['{component} 미리보기 일시정지', '{component} のプレビューを一時停止', '暂停{component}预览'],
   'Resume {component} preview': ['{component} 미리보기 재개', '{component} のプレビューを再開', '继续播放{component}预览'],
@@ -491,10 +491,10 @@ export const translations: Record<string, Translation> = {
     'インスペクターに接続中',
     '正在连接检查器',
   ],
-  'Loading event details': [
-    '이벤트 상세 불러오는 중',
-    'イベント詳細を読み込み中',
-    '正在加载事件详情',
+  'Loading placeholder': [
+    '로딩 자리 표시 예시',
+    '読み込みのプレースホルダー',
+    '加载占位示例',
   ],
   'No events captured': [
     '기록된 이벤트가 없습니다',

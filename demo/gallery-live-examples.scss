@@ -135,3 +135,167 @@
 .gallery-loading-example:not([data-running]) .om-skeleton::after {
   animation: none;
 }
+
+.gallery-tooltip-demo {
+  display: grid;
+  justify-items: center;
+  gap: var(--om-semantic-space-sm);
+  inline-size: min(100%, var(--gallery-sample-width));
+  text-align: center;
+}
+
+.gallery-tooltip-target {
+  position: relative;
+  inline-size: 100%;
+}
+
+.gallery-tooltip-cue {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gallery-tooltip-cue-message {
+  position: absolute;
+  inset-block-end: calc(100% + var(--om-semantic-space-xs));
+  left: 50%;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  padding: var(--om-semantic-space-xs) var(--om-semantic-space-sm);
+  border: var(--om-semantic-border-default);
+  border-radius: var(--om-semantic-radius-sm);
+  background: var(--om-semantic-color-surface);
+  color: var(--om-semantic-color-text);
+  font-size: var(--om-semantic-font-small);
+  opacity: 0;
+}
+
+.gallery-tooltip-cue-pointer {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--om-semantic-dimension-rem-1-125);
+  color: var(--om-semantic-color-text);
+  opacity: 0;
+}
+
+.gallery-tooltip-hint,
+.gallery-skeleton-example small {
+  color: var(--om-semantic-color-muted);
+}
+
+@media (hover: none) {
+  .gallery-tooltip-hint { display: none; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gallery-tooltip-demo[data-cue-playing]:not(:focus-within, :has(.om-tooltip:not([hidden]))) .gallery-tooltip-cue {
+    display: block;
+  }
+
+  .gallery-tooltip-cue-pointer,
+  .gallery-tooltip-cue-message {
+    animation-duration: calc(var(--om-semantic-duration-ms-1600) * 2);
+    animation-iteration-count: infinite;
+  }
+
+  .gallery-tooltip-cue-pointer {
+    animation-name: gallery-tooltip-pointer;
+    animation-timing-function: var(--om-semantic-motion-ease);
+  }
+
+  .gallery-tooltip-cue-message {
+    animation-name: gallery-tooltip-message;
+  }
+}
+
+@keyframes gallery-tooltip-pointer {
+  0%, 12% { opacity: 0; transform: translate(180%, 130%); }
+  18% { opacity: 1; }
+  32%, 68% { opacity: 1; transform: translate(35%, 0); }
+  84%, 100% { opacity: 0; transform: translate(180%, 130%); }
+}
+
+@keyframes gallery-tooltip-message {
+  0%, 39% { opacity: 0; }
+  44%, 67% { opacity: 1; }
+  72%, 100% { opacity: 0; }
+}
+
+.gallery-skeleton-example {
+  display: grid;
+  gap: var(--om-semantic-space-sm);
+  inline-size: min(100%, var(--gallery-sample-width));
+  text-align: center;
+}
+
+.gallery-skeleton-content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--om-semantic-space-sm);
+}
+
+.gallery-skeleton-content > .gallery-skeleton-avatar {
+  inline-size: var(--om-semantic-control-height);
+  block-size: var(--om-semantic-control-height);
+  border-radius: 50%;
+}
+
+.gallery-skeleton-lines {
+  display: grid;
+  gap: var(--om-semantic-space-xs);
+}
+
+.gallery-skeleton-lines > .om-skeleton:first-child { inline-size: 70%; }
+.gallery-skeleton-lines > .om-skeleton:last-child { inline-size: 95%; }
+
+.gallery-skeleton-example:not([data-motion-running]) .om-skeleton,
+.gallery-skeleton-example:not([data-motion-running]) .om-skeleton::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-skeleton-example[data-motion-running] .om-skeleton {
+    animation-iteration-count: infinite;
+  }
+}
+
+.gallery-toc-example {
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  gap: var(--om-semantic-space-xs);
+  align-items: start;
+  inline-size: 100%;
+  text-align: start;
+}
+
+.gallery-toc-article {
+  box-sizing: border-box;
+  block-size: calc(var(--om-semantic-control-height) * 3);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--om-semantic-border-default);
+  border-radius: var(--om-semantic-radius-sm);
+  background: var(--om-semantic-color-surface);
+}
+
+.gallery-toc-article > section {
+  box-sizing: border-box;
+  min-block-size: 100%;
+  padding: var(--om-semantic-space-sm);
+  overflow-wrap: anywhere;
+}
+
+.gallery-toc-article :is(h3, p) {
+  margin: 0;
+  line-height: var(--om-semantic-font-line);
+  font-size: var(--om-semantic-font-small);
+}
+
+.gallery-toc-article h3 + p { margin-block-start: var(--om-semantic-space-xs); }
+.gallery-link-result:not([data-selected]) { position: absolute; }

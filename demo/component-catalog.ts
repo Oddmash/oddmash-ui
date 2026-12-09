@@ -455,7 +455,7 @@ export const SaveNotice = () => (
       'Skeleton shapes are decorative. Announce loading separately if the user needs feedback.',
     props: [['style', 'CSSProperties', 'None']],
     exports: 'Skeleton',
-    code: "<div role=\"status\">\n  <span>Loading event details</span>\n  <Skeleton style={{ width: '60%' }} />\n  <Skeleton />\n  <Skeleton style={{ width: '80%' }} />\n</div>",
+    code: "<div>\n  <span>Loading placeholder</span>\n  <Skeleton style={{ width: '60%' }} />\n  <Skeleton />\n  <Skeleton style={{ width: '80%' }} />\n</div>",
   },
   'empty-state': {
     title: 'EmptyState',
