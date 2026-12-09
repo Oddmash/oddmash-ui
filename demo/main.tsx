@@ -234,7 +234,7 @@ const App = ({ onLocale }: { onLocale: (locale: Locale) => void }) => {
     keywords: [item.id, item.title, item.group, item.description, ...componentSearchKeywords(item.id, t), ...documentationAliases(item.id, t)],
     onSelect: () => {
       pendingSearchDestination.current = () => {
-        if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+        if (page === item.id) main.current?.querySelector<HTMLElement>('h1')?.focus();
         else {
           if (page === 'overview') rememberGallery();
           location.hash = `/${item.id}`;

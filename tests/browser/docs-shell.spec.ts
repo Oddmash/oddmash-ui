@@ -48,15 +48,20 @@ test('global search opens from shortcut or trigger, navigates, and restores focu
   await expect(trigger).toBeFocused();
 });
 
-test('pointer selection focuses the current guide instead of the search trigger', async ({ page }) => {
+test('pointer selection brings a scrolled current guide heading back into view', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto('/#/button');
+  const heading = page.locator('#page-title');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(heading).not.toBeInViewport();
   const trigger = page.getByRole('button', { name: 'Search documentation' });
   const dialog = page.getByRole('dialog', { name: 'Search documentation' });
   await trigger.click();
   await dialog.getByRole('combobox').fill('button');
   await dialog.getByRole('option', { name: 'Button', exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator('#page-title')).toBeFocused();
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
   await expect(page).toHaveURL(/#\/button$/);
 });
 
