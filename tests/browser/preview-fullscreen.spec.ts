@@ -31,6 +31,37 @@ test('fullscreen keeps the current preview, supports nested controls and restore
   await expect(page).toHaveURL(/#\/select$/);
 });
 
+test('Escape closes the year menu, Calendar and fullscreen preview in order', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/?lang=en#/date-picker');
+  const expand = page.getByRole('button', { name: 'Expand preview' });
+  await expand.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Fullscreen preview' });
+  await expect(dialog.getByRole('button', { name: 'Exit fullscreen preview' })).toBeFocused();
+  const calendar = dialog.locator('.om-date-calendar');
+  const grid = calendar.getByRole('grid', { name: 'November 2026' });
+  const trigger = dialog.getByRole('button', { name: 'Calendar' });
+  await trigger.press('Enter');
+  await expect(grid.getByRole('button', { name: 'Wednesday, November 25, 2026' })).toBeFocused();
+
+  const year = calendar.getByRole('combobox', { name: 'Year' });
+  await year.press('Enter');
+  const menu = page.getByRole('listbox');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(year).toBeFocused();
+  await expect(grid).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(grid).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(expand).toBeFocused();
+});
+
 test('toast controls stay above the embedded viewport and local notifications survive expansion', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 800 });
   await page.goto('/#/toast');
