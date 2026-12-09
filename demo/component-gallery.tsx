@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton, Input, Select } from '@oddmash/ui';
 import { componentIds, pages, type ComponentId } from './content';
 import { getComponentPreviews } from './component-previews';
-import { GalleryPlayback, hasStaticReplay, useGalleryReplayStep } from './gallery-playback';
+import { GalleryPlayback, hasStaticReplay, useGalleryReplayStep, type PreviewId } from './gallery-playback';
 import { GalleryLiveExample } from './gallery-live-examples';
+import { isLiveReplayPilot, LiveReplayPreview, useLiveReplayInteraction } from './gallery-live-replay';
 import {
   GalleryMobileExample,
   getMobileGalleryHref,
@@ -110,7 +111,7 @@ const GalleryStage = ({
   caption,
   children,
 }: {
-  id: ComponentProps<typeof GalleryPlayback>['id'];
+  id: PreviewId;
   label: string;
   paused: boolean;
   reduced: boolean;
@@ -124,9 +125,12 @@ const GalleryStage = ({
   const { t } = useLocale();
   const [focused, setFocused] = useState(false);
   const liveStage = useRef<HTMLDivElement>(null);
-  const mode = focused || interacting ? 'interactive' : paused || reduced ? 'paused' : 'loop';
-  const showingReplay = mode !== 'interactive' && inView && documentVisible && (!reduced || hasStaticReplay(id));
-  const running = mode === 'loop' && showingReplay;
+  const pilot = isLiveReplayPilot(id);
+  const liveInteraction = useLiveReplayInteraction(liveStage, pilot);
+  const userEngaged = pilot ? liveInteraction.active : focused || interacting;
+  const mode = userEngaged ? 'interactive' : paused || reduced ? 'paused' : 'loop';
+  const showingReplay = !pilot && mode !== 'interactive' && inView && documentVisible && (!reduced || hasStaticReplay(id));
+  const running = mode === 'loop' && (pilot ? inView && documentVisible : showingReplay);
   const step = useGalleryReplayStep(running);
   const motionLabel = t(reduced ? '{component} preview paused by reduced motion' : paused ? 'Resume {component} preview' : 'Pause {component} preview')
     .replace('{component}', label);
@@ -134,6 +138,8 @@ const GalleryStage = ({
   return (
     <li data-gallery-shape={galleryShapes[id]}>
       <div className="gallery-sample" data-preview={id} data-mode={mode} data-in-view={inView || undefined}
+        data-live-step={pilot ? step : undefined}
+        onPointerLeave={pilot ? liveInteraction.leave : undefined}
         data-replaying={showingReplay || undefined} data-om-motion={foldSamples.has(id) ? 'fold' : undefined}>
         <IconButton className="gallery-motion-toggle" variant="secondary" size="sm"
           aria-label={motionLabel} title={motionLabel} disabled={reduced} onClick={onToggle}>
@@ -146,22 +152,25 @@ const GalleryStage = ({
           data-gallery-stage
           ref={liveStage}
           tabIndex={-1}
-          onFocus={() => setFocused(true)}
-          onBlur={(event) => {
+          onPointerDownCapture={pilot ? liveInteraction.start : undefined}
+          onFocus={pilot ? undefined : () => setFocused(true)}
+          onBlur={pilot ? undefined : (event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
           }}
-        >{children}</div>
-        <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
-          {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
-        </div>
-        <Button
-          className="gallery-live-toggle"
-          variant="ghost"
-          aria-label={`${t('Try it')} — ${label}`}
-          onClick={() => liveStage.current?.focus({ preventScroll: true })}
-        >
-          <span>{t('Try it')}</span>
-        </Button>
+        >{pilot ? <LiveReplayPreview id={id} step={step} running={running} /> : children}</div>
+        {!pilot && <>
+          <div className="gallery-playback" aria-hidden="true" ref={makeReplayInert}>
+            {showingReplay && <GalleryPlayback id={id} running={running} step={reduced ? 2 : step} />}
+          </div>
+          <Button
+            className="gallery-live-toggle"
+            variant="ghost"
+            aria-label={`${t('Try it')} — ${label}`}
+            onClick={() => liveStage.current?.focus({ preventScroll: true })}
+          >
+            <span>{t('Try it')}</span>
+          </Button>
+        </>}
       </div>
       {caption}
     </li>
