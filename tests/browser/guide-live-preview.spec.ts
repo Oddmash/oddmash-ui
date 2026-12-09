@@ -76,7 +76,13 @@ test('guide loading shapes remain visible with reduced motion and after reading 
   await expect(shapes.first()).toBeVisible();
   await expect(shapes.first()).toHaveCSS('animation-name', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(shapes.first()).toHaveCSS('animation-iteration-count', 'infinite');
+  await expect(shapes.first()).toHaveCSS('animation-name', 'om-skeleton-pulse');
+  const runTime = await shapes.first().evaluate(element => {
+    const style = getComputedStyle(element);
+    return Number.parseFloat(style.animationDuration) * Number(style.animationIterationCount);
+  });
+  expect(runTime).toBeGreaterThan(0);
+  expect(runTime).toBeLessThanOrEqual(5);
   await page.getByRole('tab', { name: 'Code', exact: true }).click();
   await page.getByRole('tab', { name: 'Preview', exact: true }).click();
   await expect(shapes.first()).toBeVisible();
