@@ -209,6 +209,11 @@
   color: var(--om-semantic-color-muted);
 }
 
+// The tooltip's decorative cue only runs on hover-capable fine pointers.
+@media not all and (hover: hover) and (pointer: fine) {
+  .gallery-sample[data-preview='tooltip'] > .gallery-motion-toggle { display: none; }
+}
+
 .gallery-tools > .gallery-compact-filter { display: none; }
 
 @media (max-width: $compact) {

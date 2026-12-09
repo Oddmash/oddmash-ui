@@ -57,6 +57,10 @@ for (const width of [320, 1100]) {
     await expect(usage).toHaveAttribute('aria-current', 'location');
     await article.evaluate(element => { element.scrollTop = 0; });
     await expect(setup).toHaveAttribute('aria-current', 'location');
+    await expect(article).toHaveCSS('overscroll-behavior', 'contain');
+    await page.getByRole('tab', { name: 'Code', exact: true }).click();
+    await expect(page.getByRole('tabpanel', { name: 'Code' }))
+      .toContainText("overscrollBehavior: 'contain'");
   });
 }
 

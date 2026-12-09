@@ -64,7 +64,7 @@ export const documentationNavigationComponents = {
           setActiveId(heading.id);
         }}
       />
-      <article ref={article} style={{ blockSize: '12rem', overflow: 'auto' }} onScroll={(event) => {
+      <article ref={article} style={{ blockSize: '12rem', overflow: 'auto', overscrollBehavior: 'contain' }} onScroll={(event) => {
         const viewport = event.currentTarget;
         const top = viewport.getBoundingClientRect().top + viewport.clientTop;
         const active = Array.from(viewport.children).reverse().find(section => section.getBoundingClientRect().top <= top + 1);

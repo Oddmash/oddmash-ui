@@ -93,3 +93,23 @@ test('gallery link and tabs reveal real local content on the first activation', 
   await expect(tabs.getByRole('tabpanel', { name: 'Settings' })).toHaveText('Project settings');
   await expect(page).toHaveURL(/#\/overview$/);
 });
+
+test.describe('preview playback with touch input', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 780 } });
+
+  test('the tooltip pause affordance matches availability of the decorative cue', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/?lang=en#/overview');
+    const sample = page.locator('[data-preview="tooltip"]');
+    const trigger = sample.getByRole('link', { name: 'Reference' });
+    await trigger.scrollIntoViewIfNeeded();
+    await expect(trigger).toBeVisible();
+    const fineHover = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+    const pause = sample.locator('.gallery-motion-toggle');
+    if (fineHover) await expect(pause).toBeVisible();
+    else {
+      await expect(pause).toBeHidden();
+      await expect(sample.locator('.gallery-tooltip-cue')).toBeHidden();
+    }
+  });
+});
