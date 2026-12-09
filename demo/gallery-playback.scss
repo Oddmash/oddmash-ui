@@ -26,8 +26,6 @@
   inline-size: min(100%, var(--gallery-sample-width));
 }
 
-.gallery-replay-frame > .om-date-calendar { inline-size: min(100%, var(--gallery-preview-measure)); }
-
 .gallery-replay-overlay {
   position: absolute;
   inset: 0;

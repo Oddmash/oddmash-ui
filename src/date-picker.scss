@@ -31,7 +31,15 @@
     gap: var(--om-semantic-space-xs);
   }
   &-period {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: var(--om-semantic-space-xs);
     min-inline-size: 0;
+  }
+  &-period-label {
+    white-space: nowrap;
   }
   &-period > .om-select-dropdown {
     display: inline-block;

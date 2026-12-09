@@ -83,6 +83,13 @@ export const DateCalendar = forwardRef<HTMLDivElement, DateCalendarProps>(({
     });
     return { years: options, yearSuffix: suffix };
   }, [firstYear, lastYear, locale]);
+  const periodParts = monthFormatter.formatToParts(first);
+  const yearPart = periodParts.findIndex(part => part.type === 'year');
+  const showYearSelect = years.length > 1 && yearPart !== -1;
+  const beforeYear = periodParts.slice(0, yearPart).map(part => part.value).join('').trim();
+  const afterYear = periodParts.slice(yearPart + 1).map(part => part.value).join('');
+  const afterYearLabel = (afterYear.startsWith(yearSuffix) ? afterYear.slice(yearSuffix.length) : afterYear).trim();
+  const periodLabel = periodParts.map(part => part.value).join('');
   const weekdayFormatter = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC', calendar: 'gregory' });
   const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC', calendar: 'gregory' });
   const totalDays = addMonths(first, 1).getTime() - first.getTime();
@@ -137,17 +144,14 @@ export const DateCalendar = forwardRef<HTMLDivElement, DateCalendarProps>(({
     <div className="om-date-calendar-header">
       <Button size="sm" variant="ghost" aria-label={strings.previousMonth} disabled={disabled || first.getTime() <= monthStart(minimum).getTime()} onClick={() => move(addMonths(active, -1))}><span aria-hidden="true">‹</span></Button>
       <div className="om-date-calendar-period">
-        <span id={monthId} className="om-date-calendar-announcement" aria-live="polite">{monthFormatter.format(first)}</span>
-        {monthFormatter.formatToParts(first).map((part, index, parts) => {
-          if (part.type === 'year' && years.length > 1) {
-            return <Select key={index} className="om-date-calendar-year" aria-label={strings.year ?? 'Year'} aria-describedby={monthId}
-              options={years} value={String(year)} disabled={disabled}
-              onValueChange={next => move(addMonths(active, (Number(next) - year) * 12))} />;
-          }
-          const followsYear = years.length > 1 && part.type === 'literal' && parts[index - 1]?.type === 'year';
-          const text = followsYear && part.value.startsWith(yearSuffix) ? part.value.slice(yearSuffix.length) : part.value;
-          return <span key={index} aria-hidden="true">{text}</span>;
-        })}
+        <span id={monthId} className="om-date-calendar-announcement" aria-live="polite">{periodLabel}</span>
+        {showYearSelect ? <>
+          {beforeYear && <span className="om-date-calendar-period-label" aria-hidden="true">{beforeYear}</span>}
+          <Select className="om-date-calendar-year" aria-label={strings.year ?? 'Year'} aria-describedby={monthId}
+            options={years} value={String(year)} disabled={disabled}
+            onValueChange={next => move(addMonths(active, (Number(next) - year) * 12))} />
+          {afterYearLabel && <span className="om-date-calendar-period-label" aria-hidden="true">{afterYearLabel}</span>}
+        </> : <span aria-hidden="true">{periodLabel}</span>}
       </div>
       <Button size="sm" variant="ghost" aria-label={strings.nextMonth} disabled={disabled || first.getTime() >= monthStart(maximum).getTime()} onClick={() => move(addMonths(active, 1))}><span aria-hidden="true">›</span></Button>
     </div>
