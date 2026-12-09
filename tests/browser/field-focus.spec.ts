@@ -23,6 +23,11 @@ for (const theme of ['Light', 'Dark'] as const) {
     await textarea.evaluate(element => element.setAttribute('aria-invalid', 'true'));
     await expect(textarea).not.toHaveCSS('border-top-color', validBorder);
     await expect(textarea).toHaveCSS('outline-offset', '2px');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(textarea).toHaveCSS('border-top-style', 'dashed');
+    await expect(textarea).toHaveCSS('outline-style', 'solid');
+    await expect(textarea).toHaveCSS('outline-offset', '2px');
+    await page.emulateMedia({ forcedColors: 'none' });
 
     await page.goto('/?lang=en#/select');
     const select = preview.getByRole('combobox', { name: 'Environment' });
@@ -36,6 +41,12 @@ for (const theme of ['Light', 'Dark'] as const) {
     await expect(preview.getByRole('listbox')).toBeHidden();
     await expect(select).toBeFocused();
     await expect(select).toHaveCSS('outline-offset', '2px');
+    await select.evaluate(element => element.setAttribute('aria-invalid', 'true'));
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(select).toHaveCSS('border-top-style', 'dashed');
+    await expect(select).toHaveCSS('outline-style', 'solid');
+    await expect(select).toHaveCSS('outline-offset', '2px');
+    await page.emulateMedia({ forcedColors: 'none' });
 
     await page.goto('/?lang=en#/date-picker');
     const year = preview.getByRole('combobox', { name: 'Year' });

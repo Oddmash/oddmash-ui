@@ -27,7 +27,6 @@ const loadingExample = (content: string, announce = false) => `const Example = (
   );
 };`;
 
-
 export const extendedComponents = {
   ...documentationNavigationComponents,
   ...notificationComponents,
