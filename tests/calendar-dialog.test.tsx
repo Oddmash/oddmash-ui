@@ -1,9 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { Button, DatePicker, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../src';
 
-it.each(['day', 'year list'])('dismisses a nested %s before the outer Dialog', async (startingControl) => {
+it.each(['day', 'year list', 'calendar heading'])('dismisses a nested %s before the outer Dialog', async (startingControl) => {
   const user = userEvent.setup();
   render(
     <Dialog>
@@ -39,7 +39,11 @@ it.each(['day', 'year list'])('dismisses a nested %s before the outer Dialog', a
     expect(dialog).toBeInTheDocument();
   }
 
-  await user.keyboard('{Escape}');
+  if (startingControl === 'calendar heading') {
+    fireEvent.keyDown(within(panel).getAllByRole('columnheader')[0], { key: 'Escape' });
+  } else {
+    await user.keyboard('{Escape}');
+  }
   expect(panel).not.toBeInTheDocument();
   expect(dialog).toBeInTheDocument();
   expect(calendarTrigger).toHaveAttribute('aria-expanded', 'false');
