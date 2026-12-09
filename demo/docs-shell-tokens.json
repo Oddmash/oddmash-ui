@@ -11,6 +11,7 @@
   "docsBodySize": "1rem",
   "docsHeadingCopyMeasure": "64ch",
   "gallerySampleHeight": "13rem",
+  "gallerySingleColumnTileHeight": "10rem",
   "gallerySampleWidth": "13rem",
   "galleryTitleMin": "2.5rem",
   "galleryTitleMax": "4rem",

@@ -45,13 +45,6 @@ export const PreviewFrame = ({ preview, code, controls }: {
           const target = event.target;
           if (target instanceof Node && host.contains(target)) event.preventDefault();
         }}
-        onEscapeKeyDown={(event) => {
-          const active = document.activeElement;
-          if (active instanceof HTMLButtonElement && active.matches('.om-select-dropdown-trigger[aria-expanded="true"]')) {
-            event.preventDefault();
-            active.click();
-          }
-        }}
       >
         <DialogTitle className="sr-only">{t('Fullscreen preview')}</DialogTitle>
         <div className="preview-host-slot" ref={attachExpanded} />

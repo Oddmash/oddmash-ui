@@ -1,6 +1,32 @@
 import { documentationNavigationComponents } from './docs-navigation-catalog';
 import { notificationComponents } from './notification-catalog';
 
+export const dateGuideYears = { minYear: 2025, maxYear: 2027 } as const;
+const dateGuideYearProps = `minYear={${dateGuideYears.minYear}} maxYear={${dateGuideYears.maxYear}}`;
+
+const loadingExample = (content: string, announce = false) => `const Example = () => {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <Button
+        variant="secondary"
+        aria-expanded={visible}
+        aria-controls={id}
+        onClick={() => setVisible((current) => !current)}
+      >
+        {visible ? 'Reset demo' : 'Show loading state'}
+      </Button>
+      <div id={id} ${announce ? 'role="status"' : 'hidden={!visible}'}>
+        {visible && (
+          ${content}
+        )}
+      </div>
+    </>
+  );
+};`;
+
 export const extendedComponents = {
   ...documentationNavigationComponents,
   ...notificationComponents,
@@ -24,8 +50,33 @@ export const extendedComponents = {
     usage: 'Keep the status mounted while idle. Supply a short label for loading, success, and error as the operation changes state.',
     accessibility: 'The live region announces text politely. Decorative indicators stay hidden from assistive technology.',
     props: [['state', 'idle | loading | success | error', 'loading'], ['label', 'string', 'Required']],
-    exports: 'InlineLoading',
-    code: '<InlineLoading state="loading" label="Saving project" />',
+    exports: 'Button, InlineLoading',
+    reactImports: ['useEffect', 'useState'],
+    code: `const Example = () => {
+  const [state, setState] = useState<'idle' | 'loading' | 'success'>('idle');
+
+  useEffect(() => {
+    if (state !== 'loading') return;
+    const timer = window.setTimeout(() => setState('success'), 800);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
+  return (
+    <div>
+      <Button
+        size="sm"
+        aria-disabled={state === 'loading' || undefined}
+        onClick={() => { if (state !== 'loading') setState('loading'); }}
+      >
+        Save project
+      </Button>
+      <InlineLoading
+        state={state}
+        label={state === 'success' ? 'Project saved' : 'Saving project'}
+      />
+    </div>
+  );
+};`,
   },
   "link-controls": {
     "title": "Link Controls",
@@ -233,7 +284,7 @@ export const extendedComponents = {
     accessibility: 'Each native select has a visible label. The group has a legend and supports keyboard and touch selection. Use required to prevent clearing.',
     props: [['label', 'ReactNode', 'Required'], ['labels', 'Partial<DateSelectLabels>', 'English'], ['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['minYear / maxYear', 'number', '1900 / 2100'], ['required', 'boolean', 'false'], ['name', 'string', 'None']],
     exports: 'DateSelect',
-    code: '<DateSelect label="Date and time" defaultValue="2026-11-25T14:30:42" />',
+    code: `<DateSelect label="Date and time" ${dateGuideYearProps} defaultValue="2026-11-25T14:30:42" />`,
   },
   'date-calendar': {
     title: 'Date Calendar', group: 'Forms', description: 'Choose a day in a monthly calendar.',
@@ -249,7 +300,7 @@ export const extendedComponents = {
     accessibility: 'Native selects and a calendar disclosure provide keyboard and touch selection. Escape closes the calendar and restores focus.',
     props: [['label', 'ReactNode', 'Required'], ['mode', 'date | year-month | date-time', 'date'], ['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['labels', 'Partial<DatePickerLabels>', 'English'], ['locale', 'string', 'en'], ['showCalendar', 'boolean', 'true'], ['minYear / maxYear', 'number', '1900 / 2100'], ['required / disabled', 'boolean', 'false'], ['name', 'string', 'None']],
     exports: 'DatePicker',
-    code: '<DatePicker label="Date" defaultValue="2026-11-25" />',
+    code: `<DatePicker label="Date" ${dateGuideYearProps} defaultValue="2026-11-25" />`,
   },
   'date-range-picker': {
     title: 'Date Range Picker', group: 'Forms', description: 'Choose independent start and end dates.',
@@ -257,7 +308,7 @@ export const extendedComponents = {
     accessibility: 'Each bound has a named group. An invalid range has visible feedback and blocks native form submission.',
     props: [['label / startLabel / endLabel', 'ReactNode', 'Required / Start date / End date'], ['value / defaultValue', 'DateRange', '{ start: "", end: "" }'], ['onValueChange', '(value: DateRange) => void', 'None'], ['withTime', 'boolean', 'false'], ['labels', 'Partial<DatePickerLabels>', 'English'], ['locale', 'string', 'en'], ['startName / endName', 'string', 'None'], ['required / disabled', 'boolean', 'false'], ['invalidMessage', 'string', 'English'], ['minYear / maxYear', 'number', '1900 / 2100'], ['showCalendar', 'boolean', 'true']],
     exports: 'DateRangePicker',
-    code: '<DateRangePicker label="Date range" defaultValue={{ start: "2026-11-01", end: "2026-11-25" }} />',
+    code: `<DateRangePicker label="Date range" ${dateGuideYearProps} defaultValue={{ start: "2026-11-01", end: "2026-11-25" }} />`,
   },
   select: {
     title: 'Select',
@@ -430,8 +481,12 @@ export const SaveNotice = () => (
     accessibility:
       'Use an accessible name. Show the percentage in visible text when progress is determinate.',
     props: [['value', 'number', 'None']],
-    exports: 'Progress',
-    code: '<label>Exporting events (65%)\n  <Progress value={65} max={100} data-om-progress-motion />\n</label>',
+    exports: 'Button, Progress',
+    reactImports: ['useId', 'useState'],
+    code: loadingExample(`<label>
+            Exporting events (65%)
+            <Progress value={65} max={100} data-om-progress-motion />
+          </label>`),
   },
   spinner: {
     title: 'Spinner',
@@ -442,8 +497,11 @@ export const SaveNotice = () => (
     accessibility:
       'Provide either visible status text or the spinner label. Animation stops when reduced motion is enabled.',
     props: [['label', 'string', 'None']],
-    exports: 'Spinner',
-    code: '<div role="status">\n  <Spinner /> Connecting to inspector\n</div>',
+    exports: 'Button, Spinner',
+    reactImports: ['useId', 'useState'],
+    code: loadingExample(`<>
+            <Spinner /> Connecting to inspector
+          </>`, true),
   },
   skeleton: {
     title: 'Skeleton',
@@ -486,12 +544,34 @@ export const SaveNotice = () => (
     group: 'Navigation',
     description: 'Show the current page within a hierarchy.',
     usage:
-      'Render list items with links to parent pages. Use aria-current on the current item.',
+      'Use links to parent pages in a site hierarchy. Set aria-current="page" on the current item. The demo uses buttons to let you change the current crumb on this page.',
     accessibility:
       'Give the landmark a distinct accessible name when the page has multiple navigation regions.',
     props: [['aria-label', 'string', 'Breadcrumb']],
     exports: 'Breadcrumbs',
-    code: '<Breadcrumbs aria-label="Example breadcrumb">\n  <li><a href="#/overview">Overview</a></li>\n  <li><a href="#/colors">Foundations</a></li>\n  <li><span aria-current="page">Colors</span></li>\n</Breadcrumbs>',
+    reactImports: ['useState'],
+    code: `const Example = () => {
+  const [selected, setSelected] = useState('Colors');
+
+  return (
+    <Breadcrumbs aria-label="Example breadcrumb">
+      {['Overview', 'Foundations', 'Colors'].map((page) => (
+        <li key={page}>
+          <button
+            type="button"
+            aria-current={page === selected ? 'page' : undefined}
+            onClick={(event) => {
+              setSelected(page);
+              event.currentTarget.focus();
+            }}
+          >
+            {page}
+          </button>
+        </li>
+      ))}
+    </Breadcrumbs>
+  );
+};`,
   },
   pagination: {
     title: 'Pagination',

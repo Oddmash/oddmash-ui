@@ -53,7 +53,7 @@ import {
   Table,
   Textarea,
 } from '@oddmash/ui';
-import type { ExtendedComponentId } from './component-catalog';
+import { dateGuideYears, type ExtendedComponentId } from './component-catalog';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from './locale';
 
@@ -213,10 +213,10 @@ export const getComponentPreviews = (
       />
     </div>
   ),
-  'date-select': <DateSelect label={t('Date and time')} minYear={2025} maxYear={2027} defaultValue="2026-11-25T14:30:42" labels={pickerLabels(t, true)} />,
+  'date-select': <DateSelect label={t('Date and time')} {...dateGuideYears} defaultValue="2026-11-25T14:30:42" labels={pickerLabels(t, true)} />,
   'date-calendar': <DateCalendar locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-17" minDate="2025-10-15" maxDate="2027-12-20" />,
-  'date-picker': <DatePicker label={t('Date')} minYear={2025} maxYear={2027} locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-25" />,
-  'date-range-picker': <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} minYear={2025} maxYear={2027} locale={locale} labels={pickerLabels(t)} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} invalidMessage={t('End date must not precede start date.')} />,
+  'date-picker': <DatePicker label={t('Date')} {...dateGuideYears} locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-25" />,
+  'date-range-picker': <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} {...dateGuideYears} locale={locale} labels={pickerLabels(t)} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} invalidMessage={t('End date must not precede start date.')} />,
   checkbox: (
     <label className="example-choice">
       <Checkbox name="events" value="keyboard" defaultChecked />
@@ -265,8 +265,8 @@ export const getComponentPreviews = (
     </LoadingPreview>
   ),
   spinner: (
-    <LoadingPreview>
-      <div className="example-choice" role="status">
+    <LoadingPreview announce>
+      <div className="example-choice">
         <Spinner /> {t('Connecting to inspector')}
       </div>
     </LoadingPreview>

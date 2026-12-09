@@ -98,7 +98,7 @@ export const BreadcrumbPreview = () => {
   );
 };
 
-export const LoadingPreview = ({ children }: { children: ReactNode }) => {
+export const LoadingPreview = ({ children, announce = false }: { children: ReactNode; announce?: boolean }) => {
   const { t } = useLocale();
   const id = useId();
   const [visible, setVisible] = useState(false);
@@ -113,7 +113,7 @@ export const LoadingPreview = ({ children }: { children: ReactNode }) => {
       >
         {t(visible ? 'Reset demo' : 'Show loading state')}
       </Button>
-      <div id={id} hidden={!visible}>
+      <div id={id} hidden={!announce && !visible} role={announce ? 'status' : undefined}>
         {visible && children}
       </div>
     </>
