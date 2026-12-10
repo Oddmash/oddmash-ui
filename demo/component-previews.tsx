@@ -55,7 +55,7 @@ import {
   Table,
   Textarea,
 } from '@oddmash/ui';
-import { dateGuideYears, scheduleExampleDate, scheduleExampleEvents, type ExtendedComponentId } from './component-catalog';
+import { dateGuideYears, dateSelectExampleDate, dateSelectExampleTime, scheduleExampleDate, scheduleExampleEvents, type ExtendedComponentId } from './component-catalog';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from './locale';
 
@@ -123,6 +123,19 @@ const ToggleGroupPreview = ({ t }: { t: (text: string) => string }) => {
         <ToggleGroupItem value="italic">{t('Italic')}</ToggleGroupItem>
       </ToggleGroup>
     </div>
+  );
+};
+
+const DateSelectPreview = ({ t }: { t: (text: string) => string }) => {
+  const [date, setDate] = useState(dateSelectExampleDate);
+  return (
+    <>
+      <DateSelect label={t('Date and time')} {...dateGuideYears} defaultValue={dateSelectExampleTime} labels={pickerLabels(t, true)} />
+      <div>
+        <DateSelect label={t('Date only')} mode="date" {...dateGuideYears} showClear={false} value={date} onValueChange={setDate} labels={pickerLabels(t)} />
+        <Button variant="ghost" size="sm" aria-disabled={!date} onClick={() => { if (date) setDate(''); }}>{t('Reset date filter')}</Button>
+      </div>
+    </>
   );
 };
 
@@ -236,7 +249,7 @@ export const getComponentPreviews = (
       />
     </div>
   ),
-  'date-select': <DateSelect label={t('Date and time')} {...dateGuideYears} defaultValue="2026-11-25T14:30:42" labels={pickerLabels(t, true)} />,
+  'date-select': <DateSelectPreview t={t} />,
   'date-calendar': <DateCalendar locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-17" minDate="2025-10-15" maxDate="2027-12-20" />,
   'schedule-calendar': <ScheduleCalendarPreview locale={locale} t={t} />,
   'date-picker': <DatePicker label={t('Date')} {...dateGuideYears} locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-25" />,
