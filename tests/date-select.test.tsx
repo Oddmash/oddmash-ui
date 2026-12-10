@@ -102,3 +102,16 @@ describe('DateSelect', () => {
     }
   });
 });
+
+it('supports a date-only value with a shared external reset control', async () => {
+  const user = userEvent.setup();
+  const onValueChange = vi.fn();
+  render(<form data-testid="date-only"><DateSelect mode="date" showClear={false} label="Start date"
+    defaultValue="2024-02-29" minYear={2023} maxYear={2025} name="from" onValueChange={onValueChange} /></form>);
+  expect(screen.getAllByRole('combobox')).toHaveLength(3);
+  expect(screen.queryByRole('button', { name: 'Clear date' })).not.toBeInTheDocument();
+  expect(new FormData(screen.getByTestId<HTMLFormElement>('date-only')).get('from')).toBe('2024-02-29');
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Year' }), '2025');
+  expect(onValueChange).toHaveBeenLastCalledWith('2025-02-28');
+  expect(new FormData(screen.getByTestId<HTMLFormElement>('date-only')).get('from')).toBe('2025-02-28');
+});
