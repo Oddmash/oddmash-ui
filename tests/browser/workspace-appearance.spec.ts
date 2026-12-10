@@ -62,6 +62,7 @@ test('workspace fields keep errors visible and tabs keep a non-color selection c
     await expect(input).toHaveCSS('outline-style', 'solid');
     const active = page.getByRole('tab', { selected: true });
     await expect(active).toHaveCSS('font-weight', '600');
+    await expect(page.getByRole('tab', { selected: false })).toHaveCSS('font-weight', '600');
     const activeLine = await active.evaluate((element) => getComputedStyle(element).borderBottomColor);
     await expect(page.getByRole('tab', { selected: false })).not.toHaveCSS('border-bottom-color', activeLine);
   }

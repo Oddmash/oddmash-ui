@@ -34,9 +34,8 @@
   .om-tabs-trigger {
     gap: var(--om-semantic-space-xs);
     padding-inline: var(--om-semantic-space-sm);
+    font-weight: var(--om-semantic-number-weight-600);
   }
-
-  .om-tabs-trigger[data-state='active'] { font-weight: var(--om-semantic-number-weight-600); }
   .om-tabs-trigger[data-state='inactive']:hover:not(:disabled) { background: var(--om-semantic-workspace-hover); }
 
   .om-select-dropdown > [role='listbox'] { border-radius: var(--om-semantic-radius-md); }
