@@ -39,3 +39,20 @@ it('shows week events, exposes month counts and keeps keyboard focus across mont
   await user.click(screen.getByRole('button', { name: 'Today' }));
   expect(screen.getByRole('link', { name: 'Interview' })).toBeInTheDocument();
 });
+
+it('keeps the week range in list mode and omits dates without events', async () => {
+  const user = userEvent.setup();
+  const range = getScheduleRange('agenda', '2026-12-31');
+  expect(range).toEqual(getScheduleRange('week', '2026-12-31'));
+  expect(shiftScheduleDate('agenda', '2026-12-31', 1)).toBe('2027-01-07');
+  const { container } = render(<Fixture />);
+  expect(container.querySelectorAll('.om-schedule-date-heading')).toHaveLength(7);
+  expect(container.querySelector('time[aria-current="date"]')).toHaveTextContent('Thu31');
+  await user.click(screen.getByRole('button', { name: 'List' }));
+  expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true');
+  expect(container.querySelectorAll('.om-schedule-date-heading')).toHaveLength(1);
+  expect(screen.getByRole('link', { name: 'Interview' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Next period' }));
+  expect(screen.queryByRole('link', { name: 'Interview' })).not.toBeInTheDocument();
+  expect(screen.getByText('No events')).toBeInTheDocument();
+});

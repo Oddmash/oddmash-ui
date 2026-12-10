@@ -1,4 +1,4 @@
-export type ScheduleView = 'day' | 'week' | 'month';
+export type ScheduleView = 'day' | 'week' | 'month' | 'agenda';
 export type ScheduleWeekStart = 0 | 1;
 
 export const scheduleDate = (key: string) => {
@@ -26,7 +26,7 @@ const weekStart = (date: Date, firstDay: ScheduleWeekStart) =>
 export const addScheduleDays = (date: string, days: number) => dateKey(offset(scheduleDate(date), days));
 
 export const shiftScheduleDate = (view: ScheduleView, key: string, direction: -1 | 1) => {
-  if (view !== 'month') return addScheduleDays(key, direction * (view === 'week' ? 7 : 1));
+  if (view !== 'month') return addScheduleDays(key, direction * (view === 'day' ? 1 : 7));
   const date = scheduleDate(key);
   const monthEnd = offset(monthStart(date, direction + 1), -1);
   return dateKey(offset(monthStart(date, direction), Math.min(date.getUTCDate(), monthEnd.getUTCDate()) - 1));

@@ -18,6 +18,7 @@ export interface ScheduleCalendarLabels {
   day: string;
   week: string;
   month: string;
+  agenda?: string;
   previous: string;
   next: string;
   today: string;
@@ -42,11 +43,11 @@ export interface ScheduleCalendarProps extends Omit<ComponentPropsWithoutRef<'se
 }
 
 const defaultLabels: ScheduleCalendarLabels = {
-  day: 'Day', week: 'Week', month: 'Month', previous: 'Previous period', next: 'Next period',
+  day: 'Day', week: 'Week', month: 'Month', agenda: 'List', previous: 'Previous period', next: 'Next period',
   today: 'Today', view: 'Calendar view', empty: 'No events', openDay: 'Open day view',
   eventCount: (count) => `${count} ${count === 1 ? 'event' : 'events'}`,
 };
-const views = ['day', 'week', 'month'] as const;
+const views = ['day', 'week', 'month', 'agenda'] as const;
 const directions = new Map([['ArrowLeft', -1], ['ArrowRight', 1], ['ArrowUp', -7], ['ArrowDown', 7]]);
 
 const Chevron = ({ next = false }: { next?: boolean }) => <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={next ? 'm6 3 5 5-5 5' : 'm10 3-5 5 5 5'} /></svg>;
@@ -64,11 +65,11 @@ export const ScheduleCalendar = ({
   const { days } = getScheduleRange(view, date, weekStartsOn);
   const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC', calendar: 'gregory' });
   const full = formatter({ year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
-  const compact = formatter({ month: 'short', day: 'numeric' });
-  const dayOfMonth = formatter({ day: 'numeric' });
+  const number = new Intl.NumberFormat(locale);
+  const dayOfMonth = (key: string) => number.format(scheduleDate(key).getUTCDate());
   const weekday = formatter({ weekday: 'short' });
   const heading = view === 'month' ? formatter({ year: 'numeric', month: 'long' }).format(scheduleDate(date))
-    : view === 'week' ? formatter({ year: 'numeric', month: 'short', day: 'numeric' }).formatRange(scheduleDate(days[0]), scheduleDate(days[6]))
+    : view === 'week' || view === 'agenda' ? formatter({ year: 'numeric', month: 'short', day: 'numeric' }).formatRange(scheduleDate(days[0]), scheduleDate(days[6]))
       : full.format(scheduleDate(date));
   const byDate = new Map<string, ScheduleEvent[]>();
   for (const event of events) {
@@ -76,6 +77,7 @@ export const ScheduleCalendar = ({
     group.push(event);
     byDate.set(event.date, group);
   }
+  const daysWithEvents = days.filter((key) => byDate.has(key));
   useLayoutEffect(() => {
     if (pendingFocus.current === date) {
       monthRef.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
@@ -108,7 +110,7 @@ export const ScheduleCalendar = ({
         {today && <Button size="sm" variant="ghost" onClick={() => onDateChange(today)}>{labels.today}</Button>}
         <IconButton size="sm" aria-label={labels.next} onClick={() => onDateChange(shiftScheduleDate(view, date, 1))}><Chevron next /></IconButton>
         <ToggleGroup type="single" aria-label={labels.view} value={view} onValueChange={(value) => {
-          if (value === 'day' || value === 'week' || value === 'month') onViewChange(value);
+          if (value === 'day' || value === 'week' || value === 'month' || value === 'agenda') onViewChange(value);
         }}>{views.map((item) => <ToggleGroupItem key={item} value={item} ref={item === 'day' ? dayToggle : undefined}>{labels[item]}</ToggleGroupItem>)}</ToggleGroup>
       </div>
     </header>
@@ -132,7 +134,7 @@ export const ScheduleCalendar = ({
                   pendingFocus.current = next;
                   onDateChange(next);
                 }}>
-                <time dateTime={key}>{dayOfMonth.format(scheduleDate(key))}</time>
+                <time dateTime={key}>{dayOfMonth(key)}</time>
                 {count > 0 && <small aria-hidden="true">{count}</small>}
               </button>
             </td>;
@@ -149,11 +151,20 @@ export const ScheduleCalendar = ({
         </div>
         {status || agenda(date)}
       </div>
-    </> : status ? <div className="om-schedule-status">{status}</div> : <div className={view === 'week' ? 'om-schedule-week' : undefined}>
-      {days.map((key) => <div className="om-schedule-agenda" key={key} data-today={key === today || undefined}>
-        {view === 'week' && <h4><time dateTime={key}>{weekday.format(scheduleDate(key))} {compact.format(scheduleDate(key))}</time>{key === today && <small>{labels.today}</small>}</h4>}
-        {agenda(key)}
-      </div>)}
-    </div>}
+    </> : status ? <div className="om-schedule-status">{status}</div>
+      : view === 'day' ? <div className="om-schedule-agenda">{agenda(date)}</div>
+        : <div className={view === 'week' ? 'om-schedule-week' : 'om-schedule-list'}>
+          {view === 'agenda' && daysWithEvents.length === 0 && <p className="om-schedule-status om-schedule-empty">{labels.empty}</p>}
+          {(view === 'week' ? days : daysWithEvents).map((key) => <div className="om-schedule-agenda" key={key}>
+            <h4 className="om-schedule-date-heading">
+              <time dateTime={key} aria-current={key === today ? 'date' : undefined} aria-label={full.format(scheduleDate(key))}>
+                <span aria-hidden="true">{weekday.format(scheduleDate(key))}</span>
+                <strong aria-hidden="true">{dayOfMonth(key)}</strong>
+              </time>
+            </h4>
+            {byDate.has(key) && agenda(key)}
+          </div>)}
+          {view === 'week' && daysWithEvents.length === 0 && <p className="om-schedule-week-empty om-schedule-status om-schedule-empty">{labels.empty}</p>}
+        </div>}
   </section>;
 };
