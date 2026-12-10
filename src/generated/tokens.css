@@ -1,5 +1,9 @@
 /* Generated from tokens JSON. Run pnpm run tokens. */
 :root, :host, [data-om-theme="light"] {
+  --om-primitive-color-workspace-light-hover: #f4f4f3;
+  --om-primitive-color-workspace-dark-hover: #202021;
+  --om-primitive-color-workspace-light-selected: #eaeaea;
+  --om-primitive-color-workspace-dark-selected: #29292b;
   --om-primitive-color-white: #ffffff;
   --om-primitive-color-ink: #171717;
   --om-primitive-color-paper: #fafafa;
@@ -113,6 +117,8 @@
   --om-primitive-dimension-px-12: var(--om-primitive-space-12);
   --om-primitive-dimension-px-8: var(--om-primitive-space-8);
   --om-primitive-duration-ms-120: var(--om-primitive-motion-fast);
+  --om-semantic-workspace-hover: var(--om-primitive-color-workspace-light-hover);
+  --om-semantic-workspace-selected: var(--om-primitive-color-workspace-light-selected);
   --om-semantic-color-bg: var(--om-primitive-color-paper);
   --om-semantic-color-surface: var(--om-primitive-color-white);
   --om-semantic-color-text: var(--om-primitive-color-ink);
@@ -213,6 +219,8 @@
   --om-semantic-easing-curve-0-4-0-0-2-1: var(--om-primitive-easing-curve-0-4-0-0-2-1);
   --om-semantic-easing-curve-0-2-0-8-0-2-1: var(--om-primitive-easing-curve-0-2-0-8-0-2-1);
   --om-semantic-easing-curve-0-45-0-0-55-1: var(--om-primitive-easing-curve-0-45-0-0-55-1);
+  --om-semantic-workspace-line: var(--om-semantic-color-border-subtle);
+  --om-semantic-workspace-selected-text: var(--om-semantic-color-text);
   --om-semantic-color-focus: var(--om-semantic-color-text);
   --om-semantic-border-default: var(--om-primitive-border-width) solid var(--om-semantic-color-border);
   --om-semantic-motion-press-duration: var(--om-primitive-duration-ms-120);
@@ -229,6 +237,10 @@
   --om-semantic-focus-offset: var(--om-primitive-dimension-px-2);
 }
 [data-om-theme="dark"] {
+  --om-primitive-color-workspace-light-hover: #f4f4f3;
+  --om-primitive-color-workspace-dark-hover: #202021;
+  --om-primitive-color-workspace-light-selected: #eaeaea;
+  --om-primitive-color-workspace-dark-selected: #29292b;
   --om-primitive-color-white: #ffffff;
   --om-primitive-color-ink: #171717;
   --om-primitive-color-paper: #fafafa;
@@ -342,6 +354,8 @@
   --om-primitive-dimension-px-12: var(--om-primitive-space-12);
   --om-primitive-dimension-px-8: var(--om-primitive-space-8);
   --om-primitive-duration-ms-120: var(--om-primitive-motion-fast);
+  --om-semantic-workspace-hover: var(--om-primitive-color-workspace-dark-hover);
+  --om-semantic-workspace-selected: var(--om-primitive-color-workspace-dark-selected);
   --om-semantic-color-bg: var(--om-primitive-color-night);
   --om-semantic-color-surface: var(--om-primitive-color-surface);
   --om-semantic-color-text: var(--om-primitive-color-bright);
@@ -442,6 +456,8 @@
   --om-semantic-easing-curve-0-4-0-0-2-1: var(--om-primitive-easing-curve-0-4-0-0-2-1);
   --om-semantic-easing-curve-0-2-0-8-0-2-1: var(--om-primitive-easing-curve-0-2-0-8-0-2-1);
   --om-semantic-easing-curve-0-45-0-0-55-1: var(--om-primitive-easing-curve-0-45-0-0-55-1);
+  --om-semantic-workspace-line: var(--om-semantic-color-border-subtle);
+  --om-semantic-workspace-selected-text: var(--om-semantic-color-text);
   --om-semantic-color-focus: var(--om-semantic-color-text);
   --om-semantic-border-default: var(--om-primitive-border-width) solid var(--om-semantic-color-border);
   --om-semantic-motion-press-duration: var(--om-primitive-duration-ms-120);

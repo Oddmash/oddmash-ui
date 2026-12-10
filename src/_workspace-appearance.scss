@@ -1,0 +1,85 @@
+// Quiet surfaces are opt-in. Keep control boundaries, focus, errors and forced colors intact.
+[data-om-appearance='workspace'] {
+  --om-workspace-row-space: var(--om-semantic-space-sm);
+
+  :is(.om-button, .om-input, .om-select, .om-textarea, .om-tabs-trigger, .om-toggle-group-item) {
+    font-size: var(--om-semantic-font-small);
+  }
+
+  .om-card {
+    border-color: var(--om-semantic-workspace-line);
+    box-shadow: none;
+  }
+
+  .om-table {
+    :is(th, td) {
+      padding-block: var(--om-workspace-row-space);
+      border-block-end-color: var(--om-semantic-workspace-line);
+    }
+
+    thead th {
+      background: var(--om-semantic-color-bg);
+      color: var(--om-semantic-color-muted);
+      font-weight: var(--om-semantic-font-weight);
+    }
+
+    tbody tr:hover { background: var(--om-semantic-workspace-hover); }
+    tbody tr:last-child :is(th, td) { border-block-end: 0; }
+  }
+
+  .om-accordion > summary {
+    padding-block: var(--om-workspace-row-space);
+  }
+
+  .om-empty-state {
+    border: 0;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .om-toggle-group:not([data-orientation='vertical']) { gap: var(--om-semantic-space-xs); }
+
+  .om-toggle-group-item {
+    padding-inline: var(--om-semantic-space-sm);
+  }
+
+  .om-schedule-toolbar,
+  .om-schedule-month :is(th, td),
+  .om-schedule-week > * + * {
+    border-color: var(--om-semantic-workspace-line);
+  }
+
+  .om-schedule-week [data-today] h4 time {
+    text-decoration: underline;
+    text-underline-offset: var(--om-semantic-space-xs);
+  }
+
+  .om-schedule-month button:hover { background: var(--om-semantic-workspace-hover); }
+
+  .om-schedule-month button[aria-pressed='true'] {
+    background: var(--om-semantic-workspace-selected);
+    color: var(--om-semantic-workspace-selected-text);
+    font-weight: var(--om-semantic-number-weight-600);
+    box-shadow: inset 0 0 0 var(--om-semantic-border-width) var(--om-semantic-color-muted);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where([data-om-appearance='workspace']:not([data-om-density]), [data-om-appearance='workspace'][data-om-density='compact']) {
+    --om-profile-control-height: var(--om-semantic-dimension-px-32);
+  }
+}
+
+@media (pointer: coarse) {
+  [data-om-appearance='workspace'] {
+    :is(.om-button, .om-input, .om-select, .om-tabs-trigger, .om-toggle-group-item, .om-schedule-month button) {
+      min-block-size: var(--om-semantic-control-touch-target);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  [data-om-appearance='workspace'] .om-schedule-month button[aria-pressed='true'] {
+    border: var(--om-semantic-border-width) solid Highlight;
+  }
+}

@@ -1,5 +1,23 @@
 {
   "semantic": {
+    "workspace": {
+      "line": {
+        "$type": "color",
+        "$value": "{semantic.color.border-subtle}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{primitive.color.workspaceLightHover}"
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{primitive.color.workspaceLightSelected}"
+      },
+      "selected-text": {
+        "$type": "color",
+        "$value": "{semantic.color.text}"
+      }
+    },
     "color": {
       "bg": {
         "$type": "color",
