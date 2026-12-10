@@ -28,3 +28,7 @@ Load the usual `@oddmash/ui/styles.css`. Apply the attribute at the app root (or
 ## Component details
 
 The profile styles inputs, text areas, choice fields, tabs, popovers, dialogs, feedback, tables, document controls, and web overlays. Form boundaries, error and focus indicators, progress meaning, and disabled states remain intact. Pointer hover uses a steady surface rather than the showcase edge pulse. Use tabs for views of the same content scope, such as active and archived items. Use links for navigation between separate pages. The native renderer packages and their platform-specific motion are unchanged.
+
+For date-only filters that should not expose a calendar popup, use `DateSelect` with `mode="date"`. Its value is `YYYY-MM-DD`; the existing default remains second-precision date-time. Use `showClear={false}` when a form owns a shared reset for several fields.
+
+여러 날짜 필터의 공통 초기화가 필요하면 `DateSelect`에서 `mode="date"`와 `showClear={false}`를 사용할 수 있습니다. 日付だけの条件には `mode="date"` を指定し、フォーム側の一括リセットを使う場合は `showClear={false}` を指定します。仅选择日期时使用 `mode="date"`，由表单统一重置时使用 `showClear={false}`。

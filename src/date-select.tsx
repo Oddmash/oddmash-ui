@@ -18,9 +18,11 @@ export type DateSelectProps = Omit<ComponentPropsWithoutRef<'fieldset'>, 'childr
   maxYear?: number;
   name?: string;
   required?: boolean;
+  mode?: 'date' | 'date-time';
+  showClear?: boolean;
 };
 export type DatePickerLabels = DateSelectLabels & DateCalendarLabels & { calendar: string };
-export type DatePickerProps = Omit<DateSelectProps, 'labels'> & {
+export type DatePickerProps = Omit<DateSelectProps, 'labels' | 'mode'> & {
   labels?: Partial<DatePickerLabels>;
   mode?: 'date' | 'year-month' | 'date-time';
   locale?: string;
@@ -50,7 +52,7 @@ const range = (first: number, last: number) => Array.from({ length: last - first
 
 type DateFieldsProps = DatePickerProps & { picker?: boolean };
 const DateFields = forwardRef<HTMLFieldSetElement, DateFieldsProps>(({
-  label, labels, value, defaultValue = '', onValueChange, minYear = 1900, maxYear = 2100, name, required, disabled, className, form, mode = 'date-time', locale, showCalendar = false, picker, ...props
+  label, labels, value, defaultValue = '', onValueChange, minYear = 1900, maxYear = 2100, name, required, disabled, className, form, mode = 'date-time', locale, showCalendar = false, showClear = true, picker, ...props
 }, ref) => {
   if (!Number.isInteger(minYear) || !Number.isInteger(maxYear) || minYear < 1 || maxYear > 9999 || minYear > maxYear) throw new RangeError('DateSelect requires an ordered year range from 1 to 9999.');
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -114,7 +116,7 @@ const DateFields = forwardRef<HTMLFieldSetElement, DateFieldsProps>(({
     if (calendarEnabled && calendarOpen && !disabled) calendarPanel.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
   }, [calendarEnabled, calendarOpen, disabled]);
   const closeCalendar = () => { setCalendarOpen(false); calendarTrigger.current?.focus(); };
-  const clear = !required && <Button type="button" className="om-date-select-clear" variant="ghost" size="sm" disabled={!parsed || disabled} onClick={() => { update(''); setCalendarOpen(false); yearControl.current?.focus(); }}>{fieldLabels.clear}</Button>;
+  const clear = showClear && !required && <Button type="button" className="om-date-select-clear" variant="ghost" size="sm" disabled={!parsed || disabled} onClick={() => { update(''); setCalendarOpen(false); yearControl.current?.focus(); }}>{fieldLabels.clear}</Button>;
 
   return <fieldset {...props} ref={ref} className={cx('om-date-select', picker ? 'om-date-picker' : undefined, className)} disabled={disabled} form={form}>
     <legend>{label}</legend>
@@ -131,7 +133,8 @@ const DateFields = forwardRef<HTMLFieldSetElement, DateFieldsProps>(({
   </fieldset>;
 });
 DateFields.displayName = 'DateFields';
-export const DateSelect = forwardRef<HTMLFieldSetElement, DateSelectProps>((props, ref) => <DateFields {...props} ref={ref} />);
+export const DateSelect = forwardRef<HTMLFieldSetElement, DateSelectProps>(({ mode = 'date-time', labels, ...props }, ref) =>
+  <DateFields {...props} mode={mode} labels={{ clear: mode === 'date' ? 'Clear date' : defaultLabels.clear, ...labels }} ref={ref} />);
 DateSelect.displayName = 'DateSelect';
 
 export const DatePicker = forwardRef<HTMLFieldSetElement, DatePickerProps>(({ mode = 'date', showCalendar = true, labels, ...props }, ref) => <DateFields {...props} labels={{ clear: mode === 'date-time' ? 'Clear date and time' : 'Clear date', ...labels }} mode={mode} showCalendar={showCalendar} picker ref={ref} />);
