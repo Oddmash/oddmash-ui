@@ -104,18 +104,19 @@ test('workspace field chrome is quieter and maintains boundary contrast', async 
     expect(contrast(profile.border, profile.surface)).toBeGreaterThanOrEqual(3);
     expect(contrast(profile.border, profile.fill)).toBeLessThan(contrast(baseBorder, profile.fill));
 
-    for (const field of [workspace.getByRole('textbox', { name: 'Notes' }), workspace.getByRole('combobox', { name: 'Day' }), workspace.getByRole('combobox', { name: 'Status' })]) {
+    const hoverBorder = await page.getByTestId('hover-border-color').evaluate((element) => getComputedStyle(element).color);
+    expect(contrast(hoverBorder, profile.fill)).toBeGreaterThan(contrast(profile.border, profile.fill));
+    for (const field of [name, workspace.getByRole('textbox', { name: 'Notes' }), workspace.getByRole('combobox', { name: 'Day' }), workspace.getByRole('combobox', { name: 'Status' })]) {
       await expect(field).toHaveCSS('border-top-color', profile.border);
       await expect(field).toHaveCSS('border-top-left-radius', profile.radius);
+      const rest = await field.boundingBox();
+      await field.hover();
+      await expect(field).toHaveCSS('border-top-color', hoverBorder);
+      expect(await field.boundingBox()).toEqual(rest);
+      await page.mouse.move(0, 0);
+      await expect(field).toHaveCSS('border-top-color', profile.border);
     }
     const rest = await name.boundingBox();
-    await name.hover();
-    const hoverBorder = await page.getByTestId('hover-border-color').evaluate((element) => getComputedStyle(element).color);
-    await expect(name).toHaveCSS('border-top-color', hoverBorder);
-    expect(contrast(hoverBorder, profile.fill)).toBeGreaterThan(contrast(profile.border, profile.fill));
-    expect(await name.boundingBox()).toEqual(rest);
-    await page.mouse.move(0, 0);
-    await expect(name).toHaveCSS('border-top-color', profile.border);
     await page.keyboard.press('Tab');
     await expect(name).toBeFocused();
     await expect(name).toHaveCSS('outline-style', 'solid');

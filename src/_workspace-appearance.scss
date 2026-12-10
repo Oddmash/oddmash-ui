@@ -19,7 +19,8 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      :is(.om-input, .om-textarea, .om-select):hover:not(:disabled, [aria-disabled='true'], [aria-invalid='true'], :user-invalid) {
+      // Keep the same specificity as the standard hover guards before adding the workspace scope.
+      :is(.om-input, .om-textarea, .om-select):hover:not(:disabled, [aria-disabled='true']):not([aria-invalid='true']):not(:user-invalid) {
         border-color: var(--om-semantic-color-border);
       }
     }
