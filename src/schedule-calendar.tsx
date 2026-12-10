@@ -115,7 +115,7 @@ export const ScheduleCalendar = ({
       </div>
       <div className="om-schedule-actions">
         {today && <Button size="sm" variant="ghost" className="om-schedule-return" disabled={date === today}
-          data-reserved={date === today || undefined} onClick={() => {
+          aria-hidden={date === today || undefined} data-reserved={date === today || undefined} onClick={() => {
           if (view === 'month') pendingFocus.current = today;
           else (activeToggle.current ?? previousButton.current)?.focus();
           onDateChange(today);
