@@ -121,3 +121,77 @@
     border-inline-start: var(--om-semantic-border-default);
   }
 }
+
+.om-schedule .om-schedule-date-heading time {
+  display: flex;
+  align-items: baseline;
+  gap: var(--om-semantic-space-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--om-semantic-font-line);
+}
+
+.om-schedule-date-heading time span {
+  font-size: var(--om-semantic-font-small);
+  color: var(--om-semantic-color-muted);
+  font-weight: var(--om-semantic-font-weight);
+}
+
+.om-schedule-date-heading time strong {
+  font-size: calc(var(--om-semantic-font-heading) + var(--om-semantic-space-xs));
+}
+
+.om-schedule-date-heading time[aria-current='date'] strong {
+  text-decoration: underline;
+  text-underline-offset: var(--om-semantic-space-xs);
+}
+
+.om-schedule-list .om-schedule-agenda {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--om-semantic-space-md);
+  align-items: start;
+}
+
+.om-schedule-list .om-schedule-agenda + .om-schedule-agenda {
+  border-block-start: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
+}
+
+.om-schedule-list .om-schedule-events { margin-block: 0; }
+.om-schedule-week > .om-schedule-week-empty { margin: 0; }
+
+.om-schedule-month button {
+  min-block-size: calc(var(--om-semantic-control-height) + var(--om-semantic-space-sm));
+  padding-inline: var(--om-semantic-space-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.om-schedule-month button small {
+  color: inherit;
+  border: var(--om-semantic-border-width) solid currentColor;
+  border-radius: var(--om-semantic-radius-pill);
+  padding-inline: var(--om-semantic-space-xs);
+}
+
+@container (min-width: #{bp.$compact}) {
+  .om-schedule-week .om-schedule-date-heading time {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .om-schedule-week > .om-schedule-week-empty {
+    grid-column: 1 / -1;
+    border-inline-start: 0;
+    border-block-start: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
+  }
+}
+
+@container (width < #{bp.$compact}) {
+  .om-schedule-month button {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0;
+    padding-inline: 0;
+  }
+}
