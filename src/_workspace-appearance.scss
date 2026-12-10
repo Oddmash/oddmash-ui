@@ -6,6 +6,94 @@
     font-size: var(--om-semantic-font-small);
   }
 
+  // A field looks like a field in both themes. Preserve semantic invalid borders
+  // and the shared focus treatment instead of replacing them with muted outlines.
+  :is(.om-input, .om-textarea, .om-select) {
+    background-color: var(--om-semantic-color-surface);
+  }
+
+  :is(.om-checkbox, .om-radio):not(:checked):not(:indeterminate) {
+    background-color: var(--om-semantic-color-surface);
+  }
+
+  :is(.om-input, .om-textarea)::placeholder { color: var(--om-semantic-color-muted); }
+
+  :is(.om-field, .om-date-select, .om-date-range-picker) > legend {
+    color: var(--om-semantic-color-text);
+    font-size: var(--om-semantic-font-small);
+    font-weight: var(--om-semantic-number-weight-600);
+  }
+
+  .om-textarea { line-height: calc(var(--om-semantic-font-line) + .15); }
+
+  .om-tabs-list {
+    gap: var(--om-semantic-space-sm);
+    border-color: var(--om-semantic-workspace-line);
+  }
+
+  .om-tabs-trigger {
+    gap: var(--om-semantic-space-xs);
+    padding-inline: var(--om-semantic-space-sm);
+  }
+
+  .om-tabs-trigger[data-state='active'] { font-weight: var(--om-semantic-number-weight-600); }
+  .om-tabs-trigger[data-state='inactive']:hover:not(:disabled) { background: var(--om-semantic-workspace-hover); }
+
+  .om-select-dropdown > [role='listbox'] { border-radius: var(--om-semantic-radius-md); }
+
+  .om-command-list [aria-selected='true'] {
+    background: var(--om-semantic-workspace-selected);
+    color: var(--om-semantic-workspace-selected-text);
+  }
+
+  :is(.om-dialog-content, .om-overlay) {
+    border-color: var(--om-semantic-workspace-line);
+    border-radius: var(--om-radius-surface, var(--om-semantic-radius-lg));
+  }
+
+  .om-slider { accent-color: var(--om-semantic-color-action); }
+
+  .om-spinner-label { font-size: var(--om-semantic-font-small); }
+
+  :is(.om-dialog-content, .om-overlay) :where(h2) {
+    margin-block: 0 var(--om-semantic-space-sm);
+    font-size: var(--om-semantic-font-heading);
+    font-weight: var(--om-semantic-number-weight-650);
+  }
+
+  :is(.om-toast, .om-alert, .om-tooltip) {
+    border-radius: var(--om-semantic-radius-md);
+  }
+
+  .om-alert:not([data-tone='danger']) { border-color: var(--om-semantic-workspace-line); }
+
+  :is(.om-summary-list-row, .om-separator, .om-link-card, .om-code-block, .om-site-header, .om-site-footer) {
+    border-color: var(--om-semantic-workspace-line);
+  }
+
+  :is(.om-breadcrumbs, .om-pagination, .om-inline-loading, .om-kbd) {
+    font-size: var(--om-semantic-font-small);
+  }
+
+  .om-pagination > [aria-current='page'] {
+    font-weight: var(--om-semantic-number-weight-600);
+  }
+
+  .om-badge--neutral, .om-avatar {
+    background: var(--om-semantic-workspace-hover);
+  }
+
+  .om-skeleton { background-color: var(--om-semantic-workspace-hover); }
+
+  .om-progress { background-color: var(--om-semantic-workspace-hover); }
+
+  .om-kbd { border-color: var(--om-semantic-workspace-line); }
+
+  .om-bottom-nav {
+    border-color: var(--om-semantic-workspace-line);
+    background: var(--om-semantic-color-surface);
+  }
+
   .om-card {
     border-color: var(--om-semantic-workspace-line);
     box-shadow: none;
