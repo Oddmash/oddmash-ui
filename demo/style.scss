@@ -1396,7 +1396,7 @@ pre:focus-visible,
   text-align: start;
 }
 
-.example-primitives:has(> .om-date-range-picker) {
+.example-primitives:has(> :is(.om-date-range-picker, .om-schedule)) {
   width: min(100%, 720px);
 }
 
