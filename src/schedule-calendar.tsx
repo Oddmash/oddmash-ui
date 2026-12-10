@@ -59,6 +59,7 @@ export const ScheduleCalendar = ({
 }: ScheduleCalendarProps) => {
   const labels = { ...defaultLabels, ...overrides };
   const headingId = useId();
+  const agendaHeadingId = useId();
   const monthRef = useRef<HTMLTableElement>(null);
   const pendingFocus = useRef<string | null>(null);
   const activeToggle = useRef<HTMLButtonElement>(null);
@@ -106,14 +107,15 @@ export const ScheduleCalendar = ({
   };
 
   return <section aria-labelledby={headingId} {...sectionProps} className={cx('om-schedule', className)}>
-    <header className="om-schedule-toolbar">
+    <header className={cx('om-schedule-toolbar', view === 'month' ? 'om-schedule-month-toolbar' : undefined)} data-om-fixed-view={!onViewChange || undefined}>
       <div className="om-schedule-period">
         <IconButton ref={previousButton} size="sm" aria-label={labels.previous} onClick={() => onDateChange(shiftScheduleDate(view, date, -1))}><Chevron /></IconButton>
         <h3 id={headingId} aria-live="polite">{heading}</h3>
         <IconButton size="sm" aria-label={labels.next} onClick={() => onDateChange(shiftScheduleDate(view, date, 1))}><Chevron next /></IconButton>
       </div>
       <div className="om-schedule-actions">
-        {today && date !== today && <Button size="sm" variant="ghost" className="om-schedule-return" onClick={() => {
+        {today && <Button size="sm" variant="ghost" className="om-schedule-return" disabled={date === today}
+          data-reserved={date === today || undefined} onClick={() => {
           if (view === 'month') pendingFocus.current = today;
           else (activeToggle.current ?? previousButton.current)?.focus();
           onDateChange(today);
@@ -124,37 +126,39 @@ export const ScheduleCalendar = ({
       </div>
     </header>
     {view === 'month' ? <div className="om-schedule-month-layout">
-      <table ref={monthRef} className="om-schedule-month" aria-labelledby={headingId}>
-        <thead><tr>{days.slice(0, 7).map((key) => <th key={key} scope="col">{weekday.format(scheduleDate(key))}</th>)}</tr></thead>
-        <tbody>{Array.from({ length: days.length / 7 }, (_, row) => <tr key={days[row * 7]}>
-          {days.slice(row * 7, row * 7 + 7).map((key) => {
-            const count = byDate.get(key)?.length ?? 0;
-            return <td key={key} data-adjacent={key.slice(0, 7) !== date.slice(0, 7) || undefined}>
-              <button type="button" aria-current={key === today ? 'date' : undefined} aria-pressed={key === date}
-                aria-label={status ? full.format(scheduleDate(key)) : `${full.format(scheduleDate(key))}, ${count ? labels.eventCount(count) : labels.empty}`}
-                tabIndex={key === date ? 0 : -1} onClick={() => {
-                  if (key !== date) pendingFocus.current = key;
-                  onDateChange(key);
-                }} onKeyDown={(event) => {
-                  const amount = directions.get(event.key);
-                  if (!amount) return;
-                  event.preventDefault();
-                  const next = addScheduleDays(key, amount);
-                  pendingFocus.current = next;
-                  onDateChange(next);
-                }}>
-                <time dateTime={key}>
-                  <span className="om-schedule-date-number">{dayOfMonth(key)}</span>
-                  {count > 0 && <span className="om-schedule-date-dot" aria-hidden="true" />}
-                </time>
-              </button>
-            </td>;
-          })}
-        </tr>)}</tbody>
-      </table>
-      <div className="om-schedule-month-agenda">
+      <div className="om-schedule-month-panel">
+        <table ref={monthRef} className="om-schedule-month" aria-labelledby={headingId}>
+          <thead><tr>{days.slice(0, 7).map((key) => <th key={key} scope="col">{weekday.format(scheduleDate(key))}</th>)}</tr></thead>
+          <tbody>{Array.from({ length: days.length / 7 }, (_, row) => <tr key={days[row * 7]}>
+            {days.slice(row * 7, row * 7 + 7).map((key) => {
+              const count = byDate.get(key)?.length ?? 0;
+              return <td key={key} data-adjacent={key.slice(0, 7) !== date.slice(0, 7) || undefined}>
+                <button type="button" aria-current={key === today ? 'date' : undefined} aria-pressed={key === date}
+                  aria-label={status ? full.format(scheduleDate(key)) : `${full.format(scheduleDate(key))}, ${count ? labels.eventCount(count) : labels.empty}`}
+                  tabIndex={key === date ? 0 : -1} onClick={() => {
+                    if (key !== date) pendingFocus.current = key;
+                    onDateChange(key);
+                  }} onKeyDown={(event) => {
+                    const amount = directions.get(event.key);
+                    if (!amount) return;
+                    event.preventDefault();
+                    const next = addScheduleDays(key, amount);
+                    pendingFocus.current = next;
+                    onDateChange(next);
+                  }}>
+                  <time dateTime={key}>
+                    <span className="om-schedule-date-number">{dayOfMonth(key)}</span>
+                    {count > 0 && <span className="om-schedule-date-dot" aria-hidden="true" />}
+                  </time>
+                </button>
+              </td>;
+            })}
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <div className="om-schedule-month-agenda" role="region" aria-labelledby={agendaHeadingId} tabIndex={0}>
         <div className="om-schedule-toolbar om-schedule-agenda-heading">
-          <h4 aria-live="polite">{full.format(scheduleDate(date))}</h4>
+          <h4 id={agendaHeadingId} aria-live="polite">{full.format(scheduleDate(date))}</h4>
           {onViewChange && <Button size="sm" variant="ghost" onClick={() => {
             focusDayToggle.current = true;
             onViewChange('day');
