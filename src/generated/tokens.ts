@@ -1,4 +1,5 @@
 export const tokens = {
+  "workspace.field-border": "var(--om-semantic-workspace-field-border)",
   "workspace.line": "var(--om-semantic-workspace-line)",
   "workspace.hover": "var(--om-semantic-workspace-hover)",
   "workspace.selected": "var(--om-semantic-workspace-selected)",
