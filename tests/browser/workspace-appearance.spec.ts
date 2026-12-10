@@ -66,3 +66,20 @@ test('workspace fields keep errors visible and tabs keep a non-color selection c
     await expect(page.getByRole('tab', { selected: false })).not.toHaveCSS('border-bottom-color', activeLine);
   }
 });
+
+test('workspace hover stays steady instead of replaying the standard edge pulse', async ({ page }) => {
+  const { css } = await compileStringAsync(await readFile('src/styles.scss', 'utf8'), { loadPaths: ['src'] });
+  const tokens = await readFile('src/generated/tokens.css', 'utf8');
+  await page.setContent(`<main data-om-appearance="workspace">
+    <button class="om-button om-button--primary">Save</button>
+    <button class="om-button om-button--ghost">Edit</button>
+  </main>`);
+  await page.addStyleTag({ content: tokens + css });
+  for (const name of ['Save', 'Edit']) {
+    const button = page.getByRole('button', { name });
+    const resting = await button.evaluate((element) => getComputedStyle(element).backgroundColor);
+    await button.hover();
+    await expect(button).toHaveCSS('animation-name', 'none');
+    await expect(button).not.toHaveCSS('background-color', resting);
+  }
+});

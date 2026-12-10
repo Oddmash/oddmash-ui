@@ -27,4 +27,4 @@ Load the usual `@oddmash/ui/styles.css`. Apply the attribute at the app root (or
 
 ## Component details
 
-The profile styles inputs, text areas, choice fields, tabs, popovers, dialogs, feedback, tables, document controls, and web overlays. Form boundaries, error and focus indicators, progress meaning, and disabled states remain intact. Use tabs for views of the same content scope, such as active and archived items. Use links for navigation between separate pages. The native renderer packages and their platform-specific motion are unchanged.
+The profile styles inputs, text areas, choice fields, tabs, popovers, dialogs, feedback, tables, document controls, and web overlays. Form boundaries, error and focus indicators, progress meaning, and disabled states remain intact. Pointer hover uses a steady surface rather than the showcase edge pulse. Use tabs for views of the same content scope, such as active and archived items. Use links for navigation between separate pages. The native renderer packages and their platform-specific motion are unchanged.

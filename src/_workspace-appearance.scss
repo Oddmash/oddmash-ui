@@ -164,3 +164,18 @@
     border: var(--om-semantic-border-width) solid Highlight;
   }
 }
+
+// Workspaces use one steady hover state instead of replaying the showcase edge pulse.
+@media (hover: hover) and (pointer: fine) {
+  [data-om-appearance='workspace'] :is(button, a).om-button:hover:not(:disabled, [aria-disabled='true'], :active) {
+    animation: none;
+  }
+
+  [data-om-appearance='workspace'] :is(button, a).om-button--primary:hover:not(:disabled, [aria-disabled='true'], :active) {
+    background-color: var(--om-semantic-color-action-hover);
+  }
+
+  [data-om-appearance='workspace'] :is(button, a):is(.om-button--secondary, .om-button--ghost):hover:not(:disabled, [aria-disabled='true'], :active) {
+    background-color: var(--om-semantic-workspace-hover);
+  }
+}
