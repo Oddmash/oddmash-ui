@@ -21,13 +21,16 @@ test('workspace uses quieter boundaries without sacrificing header contrast or f
   const source = await readFile('src/styles.scss', 'utf8');
   const { css } = await compileStringAsync(source, { loadPaths: ['src'] });
   const tokens = await readFile('src/generated/tokens.css', 'utf8');
+  // The stock workspace and standard card borders may resolve to the same
+  // color. Vary their semantic inputs to prove customization stays scoped.
+  const customWorkspaceLine = 'rgb(128, 128, 128)';
   for (const theme of ['light', 'dark']) {
-    await page.setContent(`<div data-om-theme="${theme}"><div data-om-appearance="workspace">${markup}</div><div>${markup}</div></div>`);
+    await page.setContent(`<div data-om-theme="${theme}" style="--om-semantic-workspace-line: ${customWorkspaceLine}"><div data-om-appearance="workspace">${markup}</div><div data-testid="standard">${markup}</div></div>`);
     await page.addStyleTag({ content: tokens + css });
     const workspace = page.locator('[data-om-appearance="workspace"]');
-    const defaultCard = page.getByText('Workspace', { exact: true }).last();
-    const profileBorder = await workspace.getByText('Workspace', { exact: true }).evaluate((element) => getComputedStyle(element).borderTopColor);
-    await expect(defaultCard).not.toHaveCSS('border-top-color', profileBorder);
+    const defaultCard = page.getByTestId('standard').getByText('Workspace', { exact: true });
+    await expect(workspace.getByText('Workspace', { exact: true })).toHaveCSS('border-top-color', customWorkspaceLine);
+    await expect(defaultCard).not.toHaveCSS('border-top-color', customWorkspaceLine);
     const header = await workspace.getByRole('columnheader', { name: 'Company' }).evaluate((element) => {
       const style = getComputedStyle(element);
       return [style.color, style.backgroundColor];
@@ -79,11 +82,13 @@ test('workspace field chrome is quieter and maintains boundary contrast', async 
   for (const theme of ['light', 'dark']) {
     await page.setContent(`<main data-om-theme="${theme}" style="background: var(--om-semantic-color-bg)">
       <div data-om-appearance="workspace">${fields}</div>
-      <div>${fields}</div>
+      <div data-testid="standard-fields">${fields}</div>
+      <span data-testid="hover-border-color" hidden style="color: var(--om-semantic-color-border)"></span>
     </main>`);
     await page.addStyleTag({ content: tokens + css });
+    await page.mouse.move(0, 0);
     const workspace = page.locator('[data-om-appearance="workspace"]');
-    const standard = page.locator('main > div').last();
+    const standard = page.getByTestId('standard-fields');
     const name = workspace.getByRole('textbox', { name: 'Name' });
     const baseBorder = await standard.getByRole('textbox', { name: 'Name' }).evaluate((element) => getComputedStyle(element).borderTopColor);
     const profile = await name.evaluate((element) => {
@@ -105,7 +110,12 @@ test('workspace field chrome is quieter and maintains boundary contrast', async 
     }
     const rest = await name.boundingBox();
     await name.hover();
-    await expect(name).toHaveCSS('border-top-color', baseBorder);
+    const hoverBorder = await page.getByTestId('hover-border-color').evaluate((element) => getComputedStyle(element).color);
+    await expect(name).toHaveCSS('border-top-color', hoverBorder);
+    expect(contrast(hoverBorder, profile.fill)).toBeGreaterThan(contrast(profile.border, profile.fill));
+    expect(await name.boundingBox()).toEqual(rest);
+    await page.mouse.move(0, 0);
+    await expect(name).toHaveCSS('border-top-color', profile.border);
     await page.keyboard.press('Tab');
     await expect(name).toBeFocused();
     await expect(name).toHaveCSS('outline-style', 'solid');
