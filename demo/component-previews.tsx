@@ -53,7 +53,7 @@ import {
   Table,
   Textarea,
 } from '@oddmash/ui';
-import { dateGuideYears, type ExtendedComponentId } from './component-catalog';
+import { dateGuideYears, dateSelectExampleDate, dateSelectExampleTime, type ExtendedComponentId } from './component-catalog';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from './locale';
 
@@ -121,6 +121,19 @@ const ToggleGroupPreview = ({ t }: { t: (text: string) => string }) => {
         <ToggleGroupItem value="italic">{t('Italic')}</ToggleGroupItem>
       </ToggleGroup>
     </div>
+  );
+};
+
+const DateSelectPreview = ({ t }: { t: (text: string) => string }) => {
+  const [date, setDate] = useState(dateSelectExampleDate);
+  return (
+    <>
+      <DateSelect label={t('Date and time')} {...dateGuideYears} defaultValue={dateSelectExampleTime} labels={pickerLabels(t, true)} />
+      <div>
+        <DateSelect label={t('Date only')} mode="date" {...dateGuideYears} showClear={false} value={date} onValueChange={setDate} labels={pickerLabels(t)} />
+        <Button variant="ghost" size="sm" disabled={!date} onClick={() => setDate('')}>{t('Reset date filter')}</Button>
+      </div>
+    </>
   );
 };
 
@@ -213,7 +226,7 @@ export const getComponentPreviews = (
       />
     </div>
   ),
-  'date-select': <DateSelect label={t('Date and time')} {...dateGuideYears} defaultValue="2026-11-25T14:30:42" labels={pickerLabels(t, true)} />,
+  'date-select': <DateSelectPreview t={t} />,
   'date-calendar': <DateCalendar locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-17" minDate="2025-10-15" maxDate="2027-12-20" />,
   'date-picker': <DatePicker label={t('Date')} {...dateGuideYears} locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-25" />,
   'date-range-picker': <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} {...dateGuideYears} locale={locale} labels={pickerLabels(t)} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} invalidMessage={t('End date must not precede start date.')} />,

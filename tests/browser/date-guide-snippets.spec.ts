@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const [id, yearCount, segmentCount] of [
-  ['date-select', 1, 6],
+  ['date-select', 2, 9],
   ['date-picker', 1, 3],
   ['date-range-picker', 2, 6],
 ] as const) {
@@ -25,3 +25,29 @@ for (const [id, yearCount, segmentCount] of [
     });
   }
 }
+
+test('date-only input omits time controls and supports a consumer-owned clear action at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/?lang=en#/date-select');
+  const preview = page.getByRole('tabpanel', { name: 'Preview' });
+  const date = preview.getByRole('group', { name: 'Date only' });
+  const dateTime = preview.getByRole('group', { name: 'Date and time' });
+  const reset = preview.getByRole('button', { name: 'Reset date filter' });
+  await expect(date.getByRole('combobox')).toHaveCount(3);
+  await expect(date.getByRole('button')).toHaveCount(0);
+  await expect(dateTime.getByRole('combobox')).toHaveCount(6);
+  await expect(dateTime.getByRole('button', { name: 'Clear date and time' })).toBeVisible();
+  await reset.click();
+  await expect(date.getByRole('combobox', { name: 'Year' })).toHaveValue('');
+  await expect(dateTime.getByRole('combobox', { name: 'Year' })).toHaveValue('2026');
+  await expect(reset).toBeDisabled();
+  await date.getByRole('combobox', { name: 'Year' }).selectOption('2027');
+  await expect(reset).toBeEnabled();
+  expect(await preview.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  const code = page.getByRole('tabpanel', { name: 'Code' });
+  await expect(code).toContainText('mode="date"');
+  await expect(code).toContainText('showClear={false}');
+  await page.getByRole('tab', { name: 'Preview', exact: true }).click();
+  await expect(date.getByRole('combobox', { name: 'Year' })).toHaveValue('2027');
+});
