@@ -132,9 +132,18 @@ export const ScheduleCalendar = ({
           <tbody>{Array.from({ length: days.length / 7 }, (_, row) => <tr key={days[row * 7]}>
             {days.slice(row * 7, row * 7 + 7).map((key) => {
               const count = byDate.get(key)?.length ?? 0;
+              const parts = full.formatToParts(scheduleDate(key));
+              const day = parts.find(part => part.type === 'day')?.value ?? dayOfMonth(key);
+              // Keep the visible day a separate word for voice control in locales with attached date units.
+              const dateLabel = parts.map((part, index) => {
+                if (part.type !== 'day') return part.value;
+                const before = /[\p{L}\p{N}\p{M}]$/u.test(parts[index - 1]?.value ?? '') ? ' ' : '';
+                const after = /^[\p{L}\p{N}\p{M}]/u.test(parts[index + 1]?.value ?? '') ? ' ' : '';
+                return before + part.value + after;
+              }).join('');
               return <td key={key} data-adjacent={key.slice(0, 7) !== date.slice(0, 7) || undefined}>
                 <button type="button" aria-current={key === today ? 'date' : undefined} aria-pressed={key === date}
-                  aria-label={status ? full.format(scheduleDate(key)) : `${full.format(scheduleDate(key))}, ${count ? labels.eventCount(count) : labels.empty}`}
+                  aria-label={status ? dateLabel : `${dateLabel}, ${count ? labels.eventCount(count) : labels.empty}`}
                   tabIndex={key === date ? 0 : -1} onClick={() => {
                     if (key !== date) pendingFocus.current = key;
                     onDateChange(key);
@@ -147,7 +156,7 @@ export const ScheduleCalendar = ({
                     onDateChange(next);
                   }}>
                   <time dateTime={key}>
-                    <span className="om-schedule-date-number">{dayOfMonth(key)}</span>
+                    <span className="om-schedule-date-number">{day}</span>
                     {count > 0 && <span className="om-schedule-date-dot" aria-hidden="true" />}
                   </time>
                 </button>
@@ -179,7 +188,8 @@ export const ScheduleCalendar = ({
           {view === 'agenda' && daysWithEvents.length === 0 && <p className="om-schedule-status om-schedule-empty">{labels.empty}</p>}
           {(view === 'week' ? days : daysWithEvents).map((key) => <div className="om-schedule-agenda" key={key}>
             <h4 className="om-schedule-date-heading">
-              <time dateTime={key} aria-current={key === today ? 'date' : undefined} aria-label={full.format(scheduleDate(key))}>
+              <time dateTime={key} aria-current={key === today ? 'date' : undefined}>
+                <span className="om-schedule-date-label">{full.format(scheduleDate(key))}</span>
                 <span aria-hidden="true">{weekday.format(scheduleDate(key))}</span>
                 <strong aria-hidden="true">{dayOfMonth(key)}</strong>
               </time>
