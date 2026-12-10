@@ -253,6 +253,15 @@
   font-weight: var(--om-semantic-font-weight);
 }
 
+.om-schedule-date-label {
+  position: absolute;
+  inline-size: var(--om-semantic-dimension-px-1);
+  block-size: var(--om-semantic-dimension-px-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .om-schedule-date-heading time strong {
   font-size: calc(var(--om-semantic-font-heading) + var(--om-semantic-space-xs));
 }
