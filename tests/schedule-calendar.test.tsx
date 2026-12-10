@@ -35,6 +35,7 @@ it('shows week events, exposes month counts and keeps keyboard focus across mont
   expect(screen.queryByRole('link', { name: 'Interview' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Open day view' }));
   expect(screen.getByRole('button', { name: 'Day' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Day' })).toHaveFocus();
   await user.click(screen.getByRole('button', { name: 'Today' }));
   expect(screen.getByRole('link', { name: 'Interview' })).toBeInTheDocument();
 });
