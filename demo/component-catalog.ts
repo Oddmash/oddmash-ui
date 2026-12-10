@@ -4,6 +4,12 @@ import { notificationComponents } from './notification-catalog';
 export const dateGuideYears = { minYear: 2025, maxYear: 2027 } as const;
 const dateGuideYearProps = `minYear={${dateGuideYears.minYear}} maxYear={${dateGuideYears.maxYear}}`;
 
+export const scheduleExampleDate = '2026-11-17';
+export const scheduleExampleEvents = [
+  { id: 'review', date: scheduleExampleDate, title: 'Portfolio review' },
+  { id: 'interview', date: '2026-11-19', title: 'Design interview' },
+] as const;
+
 const loadingExample = (content: string, announce = false) => `const Example = () => {
   const id = useId();
   const [visible, setVisible] = useState(false);
@@ -293,6 +299,44 @@ export const extendedComponents = {
     props: [['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['minYear / maxYear', 'number', '1900 / 2100'], ['minDate / maxDate', 'YYYY-MM-DD', 'Year bounds'], ['locale', 'string', 'en'], ['labels', 'Partial<DateCalendarLabels>', 'English'], ['disabled', 'boolean', 'false'], ['announcePeriod', 'boolean', 'true']],
     exports: 'DateCalendar',
     code: '<DateCalendar defaultValue="2026-11-17" minDate="2025-10-15" maxDate="2027-12-20" />',
+  },
+  'schedule-calendar': {
+    title: 'Schedule Calendar',
+    group: 'Data display',
+    description: 'Browse dated events in day, week, month, or list views.',
+    usage: 'Use Schedule Calendar for events, not date input. Pass local YYYY-MM-DD dates in the event timezone. Use getScheduleRange to fetch the visible start (inclusive) and end (exclusive). Omit onViewChange to keep a fixed view.',
+    accessibility: 'In month view, arrow keys move to another date. Dates with events announce their count. Provide localized labels alongside the locale.',
+    props: [
+      ['view', 'ScheduleView', 'Required'],
+      ['date / today', 'YYYY-MM-DD', 'Required / None'],
+      ['events', 'readonly ScheduleEvent[]', 'Required'],
+      ['onDateChange', '(date: string) => void', 'Required'],
+      ['onViewChange', '(view: ScheduleView) => void', 'None'],
+      ['locale / weekStartsOn', 'string / ScheduleWeekStart', 'en / 1 (Monday)'],
+      ['labels', 'Partial<ScheduleCalendarLabels>', 'English'],
+      ['renderEvent / status', 'Event renderer / ReactNode', 'None'],
+    ],
+    exports: 'ScheduleCalendar',
+    reactImports: ['useState'],
+    code: `import type { ScheduleView } from '@oddmash/ui/schedule-calendar';
+
+const events = ${JSON.stringify(scheduleExampleEvents, null, 2)};
+
+const Example = () => {
+  const [date, setDate] = useState('${scheduleExampleDate}');
+  const [view, setView] = useState<ScheduleView>('month');
+
+  return (
+    <ScheduleCalendar
+      date={date}
+      today="${scheduleExampleDate}"
+      view={view}
+      events={events}
+      onDateChange={setDate}
+      onViewChange={setView}
+    />
+  );
+};`,
   },
   'date-picker': {
     title: 'Date Picker', group: 'Forms', description: 'Pick a single date with an optional calendar.',

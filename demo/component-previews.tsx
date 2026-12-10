@@ -44,6 +44,8 @@ import {
   DateCalendar,
   DatePicker,
   DateRangePicker,
+  ScheduleCalendar,
+  type ScheduleView,
   Separator,
   Skeleton,
   Spinner,
@@ -53,7 +55,7 @@ import {
   Table,
   Textarea,
 } from '@oddmash/ui';
-import { dateGuideYears, type ExtendedComponentId } from './component-catalog';
+import { dateGuideYears, scheduleExampleDate, scheduleExampleEvents, type ExtendedComponentId } from './component-catalog';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from './locale';
 
@@ -122,6 +124,27 @@ const ToggleGroupPreview = ({ t }: { t: (text: string) => string }) => {
       </ToggleGroup>
     </div>
   );
+};
+
+const ScheduleCalendarPreview = ({ locale, t }: { locale: Locale; t: (text: string) => string }) => {
+  const [date, setDate] = useState<string>(scheduleExampleDate);
+  const [view, setView] = useState<ScheduleView>('month');
+  const number = new Intl.NumberFormat(locale);
+  return <ScheduleCalendar
+    date={date}
+    today={scheduleExampleDate}
+    view={view}
+    locale={locale}
+    labels={{
+      day: t('Day'), week: t('Week'), month: t('Month'), agenda: t('List'), today: t('Back to today'),
+      previous: t('Previous period'), next: t('Next period'), view: t('Calendar view'),
+      openDay: t('Open day view'), empty: t('No events'), nextEvent: t('Coming up'),
+      eventCount: (count) => t(count === 1 ? '{count} event' : '{count} events').replace('{count}', number.format(count)),
+    }}
+    events={scheduleExampleEvents.map(event => ({ ...event, title: t(event.title) }))}
+    onDateChange={setDate}
+    onViewChange={setView}
+  />;
 };
 
 export const getComponentPreviews = (
@@ -215,6 +238,7 @@ export const getComponentPreviews = (
   ),
   'date-select': <DateSelect label={t('Date and time')} {...dateGuideYears} defaultValue="2026-11-25T14:30:42" labels={pickerLabels(t, true)} />,
   'date-calendar': <DateCalendar locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-17" minDate="2025-10-15" maxDate="2027-12-20" />,
+  'schedule-calendar': <ScheduleCalendarPreview locale={locale} t={t} />,
   'date-picker': <DatePicker label={t('Date')} {...dateGuideYears} locale={locale} labels={pickerLabels(t)} defaultValue="2026-11-25" />,
   'date-range-picker': <DateRangePicker label={t('Date range')} startLabel={t('Start date')} endLabel={t('End date')} {...dateGuideYears} locale={locale} labels={pickerLabels(t)} defaultValue={{ start: '2026-11-01', end: '2026-11-25' }} invalidMessage={t('End date must not precede start date.')} />,
   checkbox: (
