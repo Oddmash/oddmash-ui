@@ -19,6 +19,7 @@ export interface ScheduleCalendarLabels {
   week: string;
   month: string;
   agenda?: string;
+  nextEvent?: string;
   previous: string;
   next: string;
   today: string;
@@ -44,7 +45,7 @@ export interface ScheduleCalendarProps extends Omit<ComponentPropsWithoutRef<'se
 
 const defaultLabels: ScheduleCalendarLabels = {
   day: 'Day', week: 'Week', month: 'Month', agenda: 'List', previous: 'Previous period', next: 'Next period',
-  today: 'Today', view: 'Calendar view', empty: 'No events', openDay: 'Open day view',
+  today: 'Back to today', view: 'Calendar view', empty: 'No events', openDay: 'Open day view', nextEvent: 'Coming up',
   eventCount: (count) => `${count} ${count === 1 ? 'event' : 'events'}`,
 };
 const views = ['day', 'week', 'month', 'agenda'] as const;
@@ -60,7 +61,7 @@ export const ScheduleCalendar = ({
   const headingId = useId();
   const monthRef = useRef<HTMLTableElement>(null);
   const pendingFocus = useRef<string | null>(null);
-  const dayToggle = useRef<HTMLButtonElement>(null);
+  const activeToggle = useRef<HTMLButtonElement>(null);
   const focusDayToggle = useRef(false);
   const { days } = getScheduleRange(view, date, weekStartsOn);
   const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC', calendar: 'gregory' });
@@ -78,6 +79,7 @@ export const ScheduleCalendar = ({
     byDate.set(event.date, group);
   }
   const daysWithEvents = days.filter((key) => byDate.has(key));
+  const followingDay = daysWithEvents.find((key) => key > date);
   useLayoutEffect(() => {
     if (pendingFocus.current === date) {
       monthRef.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
@@ -87,13 +89,13 @@ export const ScheduleCalendar = ({
 
   useLayoutEffect(() => {
     if (view === 'day' && focusDayToggle.current) {
-      dayToggle.current?.focus();
+      activeToggle.current?.focus();
       focusDayToggle.current = false;
     }
   }, [view]);
 
-  const agenda = (key: string) => {
-    const items = byDate.get(key);
+  const agenda = (key: string, limit?: number) => {
+    const items = byDate.get(key)?.slice(0, limit);
     return items?.length ? <ul className="om-schedule-events">{items.map((event) => {
       const content = <><strong>{event.title}</strong>{event.detail && <small>{event.detail}</small>}</>;
       return <li key={event.id}>{renderEvent ? renderEvent(event) : event.href
@@ -104,17 +106,23 @@ export const ScheduleCalendar = ({
 
   return <section aria-labelledby={headingId} {...sectionProps} className={cx('om-schedule', className)}>
     <header className="om-schedule-toolbar">
-      <h3 id={headingId} aria-live="polite">{heading}</h3>
-      <div className="om-schedule-actions">
+      <div className="om-schedule-period">
         <IconButton size="sm" aria-label={labels.previous} onClick={() => onDateChange(shiftScheduleDate(view, date, -1))}><Chevron /></IconButton>
-        {today && <Button size="sm" variant="ghost" onClick={() => onDateChange(today)}>{labels.today}</Button>}
+        <h3 id={headingId} aria-live="polite">{heading}</h3>
         <IconButton size="sm" aria-label={labels.next} onClick={() => onDateChange(shiftScheduleDate(view, date, 1))}><Chevron next /></IconButton>
-        <ToggleGroup type="single" aria-label={labels.view} value={view} onValueChange={(value) => {
+      </div>
+      <div className="om-schedule-actions">
+        {today && date !== today && <Button size="sm" variant="ghost" className="om-schedule-return" onClick={() => {
+          if (view === 'month') pendingFocus.current = today;
+          else activeToggle.current?.focus();
+          onDateChange(today);
+        }}>{labels.today}</Button>}
+        <ToggleGroup className="om-schedule-views" type="single" aria-label={labels.view} value={view} onValueChange={(value) => {
           if (value === 'day' || value === 'week' || value === 'month' || value === 'agenda') onViewChange(value);
-        }}>{views.map((item) => <ToggleGroupItem key={item} value={item} ref={item === 'day' ? dayToggle : undefined}>{labels[item]}</ToggleGroupItem>)}</ToggleGroup>
+        }}>{views.map((item) => <ToggleGroupItem key={item} value={item} ref={item === view ? activeToggle : undefined}>{labels[item]}</ToggleGroupItem>)}</ToggleGroup>
       </div>
     </header>
-    {view === 'month' ? <>
+    {view === 'month' ? <div className="om-schedule-month-layout">
       <table ref={monthRef} className="om-schedule-month" aria-labelledby={headingId}>
         <thead><tr>{days.slice(0, 7).map((key) => <th key={key} scope="col">{weekday.format(scheduleDate(key))}</th>)}</tr></thead>
         <tbody>{Array.from({ length: days.length / 7 }, (_, row) => <tr key={days[row * 7]}>
@@ -135,23 +143,30 @@ export const ScheduleCalendar = ({
                   onDateChange(next);
                 }}>
                 <time dateTime={key}>{dayOfMonth(key)}</time>
-                {count > 0 && <small aria-hidden="true">{count}</small>}
+                {count > 0 && <span className="om-schedule-date-dot" aria-hidden="true" />}
               </button>
             </td>;
           })}
         </tr>)}</tbody>
       </table>
-      <div className="om-schedule-agenda">
+      <div className="om-schedule-month-agenda">
         <div className="om-schedule-toolbar om-schedule-agenda-heading">
-          <h4>{full.format(scheduleDate(date))}</h4>
+          <h4 aria-live="polite">{full.format(scheduleDate(date))}</h4>
           <Button size="sm" variant="ghost" onClick={() => {
             focusDayToggle.current = true;
             onViewChange('day');
           }}>{labels.openDay}</Button>
         </div>
-        {status || agenda(date)}
+        {status || <>
+          {agenda(date)}
+          {!byDate.has(date) && followingDay && <div className="om-schedule-following">
+            <h5>{labels.nextEvent}</h5>
+            <time dateTime={followingDay}>{full.format(scheduleDate(followingDay))}</time>
+            {agenda(followingDay, 1)}
+          </div>}
+        </>}
       </div>
-    </> : status ? <div className="om-schedule-status">{status}</div>
+    </div> : status ? <div className="om-schedule-status">{status}</div>
       : view === 'day' ? <div className="om-schedule-agenda">{agenda(date)}</div>
         : <div className={view === 'week' ? 'om-schedule-week' : 'om-schedule-list'}>
           {view === 'agenda' && daysWithEvents.length === 0 && <p className="om-schedule-status om-schedule-empty">{labels.empty}</p>}
