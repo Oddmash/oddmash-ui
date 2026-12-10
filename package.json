@@ -82,6 +82,10 @@
       "types": "./dist/date-calendar.d.ts",
       "import": "./dist/date-calendar.js"
     },
+    "./schedule-calendar": {
+      "types": "./dist/schedule-calendar.d.ts",
+      "import": "./dist/schedule-calendar.js"
+    },
     "./date-picker": {
       "types": "./dist/date-picker.d.ts",
       "import": "./dist/date-picker.js"
