@@ -39,3 +39,30 @@ test('workspace uses quieter boundaries without sacrificing header contrast or f
     await expect(button).toHaveCSS('outline-style', 'solid');
   }
 });
+
+test('workspace fields keep errors visible and tabs keep a non-color selection cue', async ({ page }) => {
+  const { css } = await compileStringAsync(await readFile('src/styles.scss', 'utf8'), { loadPaths: ['src'] });
+  const tokens = await readFile('src/generated/tokens.css', 'utf8');
+  for (const theme of ['light', 'dark']) {
+    await page.setContent(`<main data-om-theme="${theme}" data-om-appearance="workspace">
+      <label>Company <input class="om-input" aria-invalid="true"></label>
+      <label>Memo <textarea class="om-textarea"></textarea></label>
+      <div class="om-tabs-list" role="tablist">
+        <button class="om-tabs-trigger" role="tab" data-state="active" aria-selected="true">Active</button>
+        <button class="om-tabs-trigger" role="tab" data-state="inactive" aria-selected="false">Archive</button>
+      </div>
+    </main>`);
+    await page.addStyleTag({ content: tokens + css });
+    const input = page.getByRole('textbox', { name: 'Company' });
+    const invalidBorder = await input.evaluate((element) => getComputedStyle(element).borderBlockStartColor);
+    await expect(page.getByRole('textbox', { name: 'Memo' })).not.toHaveCSS('border-block-start-color', invalidBorder);
+    await page.keyboard.press('Tab');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS('border-block-start-color', invalidBorder);
+    await expect(input).toHaveCSS('outline-style', 'solid');
+    const active = page.getByRole('tab', { selected: true });
+    await expect(active).toHaveCSS('font-weight', '600');
+    const activeLine = await active.evaluate((element) => getComputedStyle(element).borderBottomColor);
+    await expect(page.getByRole('tab', { selected: false })).not.toHaveCSS('border-bottom-color', activeLine);
+  }
+});

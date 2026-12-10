@@ -15,12 +15,16 @@ Load the usual `@oddmash/ui/styles.css`. Apply the attribute at the app root (or
 
 ## 한국어
 
-표·노트·일정을 다루는 앱에는 `data-om-appearance="workspace"`를 앱 루트에 적용합니다. 중립적인 표면과 명확한 컨트롤로 내용을 먼저 읽게 합니다. 영역마다 주 행동 하나를 강조하고, 아이콘 전용 버튼에는 접근 가능한 이름을 제공합니다. 테두리와 상태색은 의미가 있을 때만 사용하되, 입력 경계·키보드 포커스·터치 영역은 유지합니다. 좁은 화면과 넓은 화면에서 라이트·다크 및 실제 데이터·빈 상태·오류를 검증합니다.
+표·노트·일정을 다루는 앱에는 `data-om-appearance="workspace"`를 앱 루트에 적용합니다. 중립적인 표면과 명확한 컨트롤로 내용을 먼저 읽게 합니다. 영역마다 주 행동 하나를 강조하고, 아이콘 전용 버튼에는 접근 가능한 이름을 제공합니다. 테두리와 상태색은 의미가 있을 때만 사용하되, 입력 경계·키보드 포커스·터치 영역은 유지합니다. 입력·탭·팝업·피드백·표·문서 컨트롤에서 공용 기준을 사용합니다. 좁은 화면과 넓은 화면에서 라이트·다크 및 실제 데이터·빈 상태·오류를 검증합니다.
 
 ## 日本語
 
-表・ノート・予定を扱うアプリのルートに `data-om-appearance="workspace"` を指定します。無彩色の画面と明確な操作部で内容を優先します。領域を区切る線は重ねず、状態色にはテキストや形を組み合わせます。アイコンだけの操作には名前を付け、フォーカスやタッチターゲットを維持します。狭い画面と広い画面で、ライト・ダークと通常・空・エラー状態を確認します。
+表・ノート・予定を扱うアプリのルートに `data-om-appearance="workspace"` を指定します。無彩色の画面と明確な操作部で内容を優先します。領域を区切る線は重ねず、状態色にはテキストや形を組み合わせます。アイコンだけの操作には名前を付け、フォーカスやタッチターゲットを維持します。入力・タブ・ポップアップ・フィードバック・表・文書の操作で共通の外観を使います。狭い画面と広い画面で、ライト・ダークと通常・空・エラー状態を確認します。
 
 ## 简体中文
 
-在主要处理表格、笔记和日程的应用根元素上设置 `data-om-appearance="workspace"`。以中性色呈现内容，同时让操作清晰可见。每个区域突出一个主要操作，为纯图标控件提供可访问名称，并用文字或形状辅助表达状态。保留输入边界、键盘焦点和触摸目标。在宽屏和窄屏验证亮暗主题及正常、空白和错误状态。
+在主要处理表格、笔记和日程的应用根元素上设置 `data-om-appearance="workspace"`。以中性色呈现内容，同时让操作清晰可见。每个区域突出一个主要操作，为纯图标控件提供可访问名称，并用文字或形状辅助表达状态。保留输入边界、键盘焦点和触摸目标。输入、选项卡、弹层、反馈、表格和文档控件统一使用此样式。在宽屏和窄屏验证亮暗主题及正常、空白和错误状态。
+
+## Component details
+
+The profile styles inputs, text areas, choice fields, tabs, popovers, dialogs, feedback, tables, document controls, and web overlays. Form boundaries, error and focus indicators, progress meaning, and disabled states remain intact. Use tabs for views of the same content scope, such as active and archived items. Use links for navigation between separate pages. The native renderer packages and their platform-specific motion are unchanged.
