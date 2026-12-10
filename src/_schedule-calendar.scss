@@ -22,6 +22,23 @@
   border-block-end: var(--om-semantic-border-default);
 }
 
+.om-schedule-return[data-reserved] { visibility: hidden; }
+
+.om-schedule-month-toolbar[data-om-fixed-view] { flex-wrap: nowrap; }
+
+.om-schedule-month-toolbar .om-schedule-period {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  flex: 0 1 var(--om-semantic-dimension-rem-12);
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.om-schedule-month-toolbar .om-schedule-period h3 {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
 .om-schedule h3,
 .om-schedule h4 {
   margin: 0;
@@ -70,8 +87,20 @@
 }
 
 .om-schedule-month-layout {
+  --om-month-row-size: var(--om-semantic-control-height);
+  --om-month-calendar-size: calc(6 * var(--om-month-row-size) + 1lh + var(--om-semantic-space-lg) * 2);
   display: grid;
   align-items: start;
+}
+
+@media (pointer: coarse) {
+  .om-schedule-month-layout { --om-month-row-size: var(--om-semantic-control-touch-target); }
+}
+
+.om-schedule-month-panel {
+  display: flow-root;
+  min-inline-size: 0;
+  min-block-size: var(--om-month-calendar-size);
 }
 
 .om-schedule-month {
@@ -94,7 +123,7 @@
   display: grid;
   place-items: center;
   inline-size: 100%;
-  min-block-size: var(--om-semantic-control-height);
+  min-block-size: var(--om-month-row-size);
   padding: 0;
   border: 0;
   border-radius: var(--om-semantic-radius-sm);
@@ -135,8 +164,16 @@
 
 .om-schedule-month-agenda {
   min-inline-size: 0;
+  block-size: calc(4 * var(--om-month-row-size) + var(--om-semantic-space-lg) * 2);
+  overflow: auto;
+  scrollbar-gutter: stable;
   padding: var(--om-semantic-space-md);
   border-block-start: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
+}
+
+.om-schedule-month-agenda:focus-visible {
+  outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
+  outline-offset: calc(-1 * var(--om-semantic-focus-width));
 }
 
 .om-schedule-month-agenda .om-schedule-agenda-heading {
@@ -178,7 +215,6 @@
   border-color: var(--om-semantic-color-border-subtle);
   background: var(--om-semantic-color-surface);
   color: var(--om-semantic-color-text);
-  font-weight: var(--om-semantic-number-weight-600);
 }
 
 @media (forced-colors: active) {
@@ -267,6 +303,7 @@
   }
 
   .om-schedule-month-agenda {
+    block-size: var(--om-month-calendar-size);
     border-block-start: 0;
     border-inline-start: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
     padding: var(--om-semantic-space-lg);
