@@ -106,6 +106,7 @@
 }
 
 .om-schedule-month button time {
+  position: relative;
   display: grid;
   place-items: center;
   inline-size: min(100%, var(--om-semantic-dimension-px-32));
@@ -119,11 +120,12 @@
   background: var(--om-semantic-color-action);
 }
 
-.om-schedule-month button[aria-current='date'] time { text-decoration: underline; }
+.om-schedule-month button[aria-current='date']:not([aria-pressed='true']) .om-schedule-date-number { text-decoration: underline; }
+.om-schedule-month time:has(.om-schedule-date-dot) .om-schedule-date-number { transform: translateY(calc(-1 * var(--om-semantic-dimension-px-2))); }
 .om-schedule-date-dot {
   position: absolute;
   inset-inline-start: 50%;
-  inset-block-end: 0;
+  inset-block-end: var(--om-semantic-space-xs);
   inline-size: var(--om-semantic-space-xs);
   aspect-ratio: 1;
   border-radius: var(--om-semantic-radius-pill);
