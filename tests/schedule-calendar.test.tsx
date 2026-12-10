@@ -70,3 +70,18 @@ it('offers today only off the current date and previews the next occupied day', 
   expect(screen.getByRole('button', { name: /December 31, 2026, 1 event/ })).toHaveFocus();
   expect(screen.queryByRole('button', { name: 'Back to today' })).not.toBeInTheDocument();
 });
+
+it('omits view switching and day drill-down without a view change handler', async () => {
+  const user = userEvent.setup();
+  const Fixed = () => {
+    const [date, setDate] = useState('2026-12-31');
+    return <ScheduleCalendar view="month" date={date} today="2026-12-31" onDateChange={setDate} events={[]} />;
+  };
+  render(<Fixed />);
+  expect(screen.queryByRole('group', { name: 'Calendar view' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Open day view' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Next period' }));
+  expect(screen.getByRole('table', { name: 'January 2027' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Back to today' }));
+  expect(screen.getByRole('button', { name: /December 31, 2026, No events/ })).toHaveFocus();
+});

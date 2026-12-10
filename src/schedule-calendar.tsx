@@ -38,7 +38,7 @@ export interface ScheduleCalendarProps extends Omit<ComponentPropsWithoutRef<'se
   events: readonly ScheduleEvent[];
   labels?: Partial<ScheduleCalendarLabels>;
   onDateChange: (date: string) => void;
-  onViewChange: (view: ScheduleView) => void;
+  onViewChange?: (view: ScheduleView) => void;
   renderEvent?: (event: ScheduleEvent) => ReactNode;
   status?: ReactNode;
 }
@@ -62,6 +62,7 @@ export const ScheduleCalendar = ({
   const monthRef = useRef<HTMLTableElement>(null);
   const pendingFocus = useRef<string | null>(null);
   const activeToggle = useRef<HTMLButtonElement>(null);
+  const previousButton = useRef<HTMLButtonElement>(null);
   const focusDayToggle = useRef(false);
   const { days } = getScheduleRange(view, date, weekStartsOn);
   const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC', calendar: 'gregory' });
@@ -107,19 +108,19 @@ export const ScheduleCalendar = ({
   return <section aria-labelledby={headingId} {...sectionProps} className={cx('om-schedule', className)}>
     <header className="om-schedule-toolbar">
       <div className="om-schedule-period">
-        <IconButton size="sm" aria-label={labels.previous} onClick={() => onDateChange(shiftScheduleDate(view, date, -1))}><Chevron /></IconButton>
+        <IconButton ref={previousButton} size="sm" aria-label={labels.previous} onClick={() => onDateChange(shiftScheduleDate(view, date, -1))}><Chevron /></IconButton>
         <h3 id={headingId} aria-live="polite">{heading}</h3>
         <IconButton size="sm" aria-label={labels.next} onClick={() => onDateChange(shiftScheduleDate(view, date, 1))}><Chevron next /></IconButton>
       </div>
       <div className="om-schedule-actions">
         {today && date !== today && <Button size="sm" variant="ghost" className="om-schedule-return" onClick={() => {
           if (view === 'month') pendingFocus.current = today;
-          else activeToggle.current?.focus();
+          else (activeToggle.current ?? previousButton.current)?.focus();
           onDateChange(today);
         }}>{labels.today}</Button>}
-        <ToggleGroup className="om-schedule-views" type="single" aria-label={labels.view} value={view} onValueChange={(value) => {
+        {onViewChange && <ToggleGroup className="om-schedule-views" type="single" aria-label={labels.view} value={view} onValueChange={(value) => {
           if (value === 'day' || value === 'week' || value === 'month' || value === 'agenda') onViewChange(value);
-        }}>{views.map((item) => <ToggleGroupItem key={item} value={item} ref={item === view ? activeToggle : undefined}>{labels[item]}</ToggleGroupItem>)}</ToggleGroup>
+        }}>{views.map((item) => <ToggleGroupItem key={item} value={item} ref={item === view ? activeToggle : undefined}>{labels[item]}</ToggleGroupItem>)}</ToggleGroup>}
       </div>
     </header>
     {view === 'month' ? <div className="om-schedule-month-layout">
@@ -152,10 +153,10 @@ export const ScheduleCalendar = ({
       <div className="om-schedule-month-agenda">
         <div className="om-schedule-toolbar om-schedule-agenda-heading">
           <h4 aria-live="polite">{full.format(scheduleDate(date))}</h4>
-          <Button size="sm" variant="ghost" onClick={() => {
+          {onViewChange && <Button size="sm" variant="ghost" onClick={() => {
             focusDayToggle.current = true;
             onViewChange('day');
-          }}>{labels.openDay}</Button>
+          }}>{labels.openDay}</Button>}
         </div>
         {status || <>
           {agenda(date)}
