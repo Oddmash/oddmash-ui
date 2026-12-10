@@ -68,6 +68,57 @@ test('workspace fields keep errors visible and tabs keep a non-color selection c
   }
 });
 
+test('workspace field chrome is quieter and maintains boundary contrast', async ({ page }) => {
+  const { css } = await compileStringAsync(await readFile('src/styles.scss', 'utf8'), { loadPaths: ['src'] });
+  const tokens = await readFile('src/generated/tokens.css', 'utf8');
+  const fields = `<label>Name <input class="om-input"></label>
+    <label>Notes <textarea class="om-textarea"></textarea></label>
+    <label>Day <select class="om-select"><option>01</option></select></label>
+    <button class="om-select om-select-dropdown-trigger" role="combobox" aria-expanded="false" aria-label="Status">Draft</button>
+    <label>Invalid <input class="om-input" aria-invalid="true"></label>`;
+  for (const theme of ['light', 'dark']) {
+    await page.setContent(`<main data-om-theme="${theme}" style="background: var(--om-semantic-color-bg)">
+      <div data-om-appearance="workspace">${fields}</div>
+      <div>${fields}</div>
+    </main>`);
+    await page.addStyleTag({ content: tokens + css });
+    const workspace = page.locator('[data-om-appearance="workspace"]');
+    const standard = page.locator('main > div').last();
+    const name = workspace.getByRole('textbox', { name: 'Name' });
+    const baseBorder = await standard.getByRole('textbox', { name: 'Name' }).evaluate((element) => getComputedStyle(element).borderTopColor);
+    const profile = await name.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        border: style.borderTopColor,
+        fill: style.backgroundColor,
+        surface: getComputedStyle(document.querySelector('main')!).backgroundColor,
+        radius: style.borderTopLeftRadius,
+      };
+    });
+    expect(contrast(profile.border, profile.fill)).toBeGreaterThanOrEqual(3);
+    expect(contrast(profile.border, profile.surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(profile.border, profile.fill)).toBeLessThan(contrast(baseBorder, profile.fill));
+
+    for (const field of [workspace.getByRole('textbox', { name: 'Notes' }), workspace.getByRole('combobox', { name: 'Day' }), workspace.getByRole('combobox', { name: 'Status' })]) {
+      await expect(field).toHaveCSS('border-top-color', profile.border);
+      await expect(field).toHaveCSS('border-top-left-radius', profile.radius);
+    }
+    const rest = await name.boundingBox();
+    await name.hover();
+    await expect(name).toHaveCSS('border-top-color', baseBorder);
+    await page.keyboard.press('Tab');
+    await expect(name).toBeFocused();
+    await expect(name).toHaveCSS('outline-style', 'solid');
+    expect(await name.boundingBox()).toEqual(rest);
+
+    const invalid = workspace.getByRole('textbox', { name: 'Invalid' });
+    const invalidBorder = await invalid.evaluate((element) => getComputedStyle(element).borderTopColor);
+    expect(invalidBorder).not.toEqual(profile.border);
+    await invalid.hover();
+    await expect(invalid).toHaveCSS('border-top-color', invalidBorder);
+  }
+});
+
 test('workspace hover stays steady instead of replaying the standard edge pulse', async ({ page }) => {
   const { css } = await compileStringAsync(await readFile('src/styles.scss', 'utf8'), { loadPaths: ['src'] });
   const tokens = await readFile('src/generated/tokens.css', 'utf8');

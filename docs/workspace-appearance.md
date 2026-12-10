@@ -29,6 +29,10 @@ Load the usual `@oddmash/ui/styles.css`. Apply the attribute at the app root (or
 
 The profile styles inputs, text areas, choice fields, tabs, popovers, dialogs, feedback, tables, document controls, and web overlays. Form boundaries, error and focus indicators, progress meaning, and disabled states remain intact. Pointer hover uses a steady surface rather than the showcase edge pulse. Use tabs for views of the same content scope, such as active and archived items. Use links for navigation between separate pages. The native renderer packages and their platform-specific motion are unchanged.
 
+Text inputs, text areas, and select triggers share a quieter border and corner radius. Keep the boundary for editing fields, and use a compact trigger for filters whose settings do not need to be visible at all times. Hover and keyboard focus do not change field dimensions or hide errors.
+
+텍스트 입력, 여러 줄 입력, 셀렉트에 같은 테두리와 모서리 기준을 적용합니다. 편집 필드에는 경계를 남기고, 늘 펼쳐 둘 필요가 없는 필터는 작은 버튼으로 열게 합니다. テキスト入力、テキストエリア、選択欄で枠線と角の丸みをそろえます。編集欄の枠は残し、常時表示しなくてよい絞り込みは小さなボタンから開きます。文本输入框、多行文本框和选择触发器使用一致的边框和圆角。编辑字段保留边界，无需始终显示的筛选条件可通过紧凑按钮打开。
+
 For date-only filters that should not expose a calendar popup, use `DateSelect` with `mode="date"`. Its value is `YYYY-MM-DD`; the existing default remains second-precision date-time. Use `showClear={false}` when a form owns a shared reset for several fields.
 
 여러 날짜 필터의 공통 초기화가 필요하면 `DateSelect`에서 `mode="date"`와 `showClear={false}`를 사용할 수 있습니다. 日付だけの条件には `mode="date"` を指定し、フォーム側の一括リセットを使う場合は `showClear={false}` を指定します。仅选择日期时使用 `mode="date"`，由表单统一重置时使用 `showClear={false}`。

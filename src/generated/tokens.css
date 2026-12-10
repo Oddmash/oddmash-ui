@@ -1,5 +1,7 @@
 /* Generated from tokens JSON. Run pnpm run tokens. */
 :root, :host, [data-om-theme="light"] {
+  --om-primitive-color-workspace-light-field-border: #909090;
+  --om-primitive-color-workspace-dark-field-border: #666666;
   --om-primitive-color-workspace-light-hover: #f4f4f3;
   --om-primitive-color-workspace-dark-hover: #202021;
   --om-primitive-color-workspace-light-selected: #eaeaea;
@@ -117,6 +119,7 @@
   --om-primitive-dimension-px-12: var(--om-primitive-space-12);
   --om-primitive-dimension-px-8: var(--om-primitive-space-8);
   --om-primitive-duration-ms-120: var(--om-primitive-motion-fast);
+  --om-semantic-workspace-field-border: var(--om-primitive-color-workspace-light-field-border);
   --om-semantic-workspace-hover: var(--om-primitive-color-workspace-light-hover);
   --om-semantic-workspace-selected: var(--om-primitive-color-workspace-light-selected);
   --om-semantic-color-bg: var(--om-primitive-color-paper);
@@ -237,6 +240,8 @@
   --om-semantic-focus-offset: var(--om-primitive-dimension-px-2);
 }
 [data-om-theme="dark"] {
+  --om-primitive-color-workspace-light-field-border: #909090;
+  --om-primitive-color-workspace-dark-field-border: #666666;
   --om-primitive-color-workspace-light-hover: #f4f4f3;
   --om-primitive-color-workspace-dark-hover: #202021;
   --om-primitive-color-workspace-light-selected: #eaeaea;
@@ -354,6 +359,7 @@
   --om-primitive-dimension-px-12: var(--om-primitive-space-12);
   --om-primitive-dimension-px-8: var(--om-primitive-space-8);
   --om-primitive-duration-ms-120: var(--om-primitive-motion-fast);
+  --om-semantic-workspace-field-border: var(--om-primitive-color-workspace-dark-field-border);
   --om-semantic-workspace-hover: var(--om-primitive-color-workspace-dark-hover);
   --om-semantic-workspace-selected: var(--om-primitive-color-workspace-dark-selected);
   --om-semantic-color-bg: var(--om-primitive-color-night);

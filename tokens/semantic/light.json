@@ -1,6 +1,10 @@
 {
   "semantic": {
     "workspace": {
+      "field-border": {
+        "$type": "color",
+        "$value": "{primitive.color.workspaceLightFieldBorder}"
+      },
       "line": {
         "$type": "color",
         "$value": "{semantic.color.border-subtle}"

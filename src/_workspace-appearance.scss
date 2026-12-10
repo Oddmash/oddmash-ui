@@ -6,10 +6,23 @@
     font-size: var(--om-semantic-font-small);
   }
 
-  // A field looks like a field in both themes. Preserve semantic invalid borders
-  // and the shared focus treatment instead of replacing them with muted outlines.
+  // Keep field chrome quiet, but separate it from decorative dividers so its
+  // boundary still identifies a control on either theme surface.
   :is(.om-input, .om-textarea, .om-select) {
     background-color: var(--om-semantic-color-surface);
+    border-radius: var(--om-radius-control, var(--om-semantic-radius-md));
+  }
+
+  @media (forced-colors: none) {
+    :is(.om-input, .om-textarea, .om-select):not([aria-invalid='true'], :user-invalid) {
+      border-color: var(--om-semantic-workspace-field-border);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      :is(.om-input, .om-textarea, .om-select):hover:not(:disabled, [aria-disabled='true'], [aria-invalid='true'], :user-invalid) {
+        border-color: var(--om-semantic-color-border);
+      }
+    }
   }
 
   :is(.om-checkbox, .om-radio):not(:checked):not(:indeterminate) {
