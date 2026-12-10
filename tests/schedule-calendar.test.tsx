@@ -36,7 +36,7 @@ it('shows week events, exposes month counts and keeps keyboard focus across mont
   await user.click(screen.getByRole('button', { name: 'Open day view' }));
   expect(screen.getByRole('button', { name: 'Day' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'Day' })).toHaveFocus();
-  await user.click(screen.getByRole('button', { name: 'Today' }));
+  await user.click(screen.getByRole('button', { name: 'Back to today' }));
   expect(screen.getByRole('link', { name: 'Interview' })).toBeInTheDocument();
 });
 
@@ -55,4 +55,18 @@ it('keeps the week range in list mode and omits dates without events', async () 
   await user.click(screen.getByRole('button', { name: 'Next period' }));
   expect(screen.queryByRole('link', { name: 'Interview' })).not.toBeInTheDocument();
   expect(screen.getByText('No events')).toBeInTheDocument();
+});
+
+it('offers today only off the current date and previews the next occupied day', async () => {
+  const user = userEvent.setup();
+  render(<Fixture />);
+  await user.click(screen.getByRole('button', { name: 'Month' }));
+  expect(screen.queryByRole('button', { name: 'Back to today' })).not.toBeInTheDocument();
+  const yesterday = screen.getByRole('button', { name: /December 30, 2026, No events/ });
+  await user.click(yesterday);
+  expect(screen.getByRole('heading', { name: 'Coming up' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Interview' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Back to today' }));
+  expect(screen.getByRole('button', { name: /December 31, 2026, 1 event/ })).toHaveFocus();
+  expect(screen.queryByRole('button', { name: 'Back to today' })).not.toBeInTheDocument();
 });
