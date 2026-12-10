@@ -81,16 +81,30 @@ test('workspace field chrome is quieter and maintains boundary contrast', async 
     <label>Invalid <input class="om-input" aria-invalid="true"></label>`;
   for (const theme of ['light', 'dark']) {
     await page.setContent(`<main data-om-theme="${theme}" style="background: var(--om-semantic-color-bg)">
+      <div data-testid="pointer-parking" aria-hidden="true" style="width: 24px; height: 24px"></div>
       <div data-om-appearance="workspace">${fields}</div>
       <div data-testid="standard-fields">${fields}</div>
-      <span data-testid="hover-border-color" hidden style="color: var(--om-semantic-color-border)"></span>
+      <span data-testid="standard-border-color" hidden style="color: var(--om-semantic-color-border)"></span>
+      <span data-testid="workspace-border-color" hidden style="color: var(--om-semantic-workspace-field-border)"></span>
+      <span data-testid="workspace-field-fill" hidden style="color: var(--om-semantic-color-surface)"></span>
+      <span data-testid="theme-background" hidden style="color: var(--om-semantic-color-bg)"></span>
     </main>`);
     await page.addStyleTag({ content: tokens + css });
-    await page.mouse.move(0, 0);
+    const parking = page.getByTestId('pointer-parking');
+    await parking.hover();
     const workspace = page.locator('[data-om-appearance="workspace"]');
-    const standard = page.getByTestId('standard-fields');
+    const standard = page.getByTestId('standard-fields').getByRole('textbox', { name: 'Name' });
     const name = workspace.getByRole('textbox', { name: 'Name' });
-    const baseBorder = await standard.getByRole('textbox', { name: 'Name' }).evaluate((element) => getComputedStyle(element).borderTopColor);
+    const cssColor = (id: string) => page.getByTestId(id).evaluate((element) => getComputedStyle(element).color);
+    const [baseBorder, restBorder, fieldFill, themeBackground] = await Promise.all([
+      cssColor('standard-border-color'), cssColor('workspace-border-color'), cssColor('workspace-field-fill'), cssColor('theme-background'),
+    ]);
+    await expect(standard).toHaveCSS('border-top-color', baseBorder);
+    await expect(name).not.toBeFocused();
+    await expect(name).toHaveCSS('border-top-color', restBorder);
+    // Stylesheet insertion can transition the input fill from light to dark.
+    await expect(name).toHaveCSS('background-color', fieldFill);
+    await expect(page.locator('main')).toHaveCSS('background-color', themeBackground);
     const profile = await name.evaluate((element) => {
       const style = getComputedStyle(element);
       return {
@@ -104,7 +118,7 @@ test('workspace field chrome is quieter and maintains boundary contrast', async 
     expect(contrast(profile.border, profile.surface)).toBeGreaterThanOrEqual(3);
     expect(contrast(profile.border, profile.fill)).toBeLessThan(contrast(baseBorder, profile.fill));
 
-    const hoverBorder = await page.getByTestId('hover-border-color').evaluate((element) => getComputedStyle(element).color);
+    const hoverBorder = baseBorder;
     expect(contrast(hoverBorder, profile.fill)).toBeGreaterThan(contrast(profile.border, profile.fill));
     for (const field of [name, workspace.getByRole('textbox', { name: 'Notes' }), workspace.getByRole('combobox', { name: 'Day' }), workspace.getByRole('combobox', { name: 'Status' })]) {
       await expect(field).toHaveCSS('border-top-color', profile.border);
@@ -113,7 +127,7 @@ test('workspace field chrome is quieter and maintains boundary contrast', async 
       await field.hover();
       await expect(field).toHaveCSS('border-top-color', hoverBorder);
       expect(await field.boundingBox()).toEqual(rest);
-      await page.mouse.move(0, 0);
+      await parking.hover();
       await expect(field).toHaveCSS('border-top-color', profile.border);
     }
     const rest = await name.boundingBox();
