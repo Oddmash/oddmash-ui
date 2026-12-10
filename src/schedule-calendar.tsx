@@ -143,8 +143,10 @@ export const ScheduleCalendar = ({
                   pendingFocus.current = next;
                   onDateChange(next);
                 }}>
-                <time dateTime={key}>{dayOfMonth(key)}</time>
-                {count > 0 && <span className="om-schedule-date-dot" aria-hidden="true" />}
+                <time dateTime={key}>
+                  <span className="om-schedule-date-number">{dayOfMonth(key)}</span>
+                  {count > 0 && <span className="om-schedule-date-dot" aria-hidden="true" />}
+                </time>
               </button>
             </td>;
           })}
