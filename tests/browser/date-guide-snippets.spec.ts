@@ -37,10 +37,11 @@ test('date-only input omits time controls and supports a consumer-owned clear ac
   await expect(date.getByRole('button')).toHaveCount(0);
   await expect(dateTime.getByRole('combobox')).toHaveCount(6);
   await expect(dateTime.getByRole('button', { name: 'Clear date and time' })).toBeVisible();
-  await reset.click();
+  await reset.press('Enter');
   await expect(date.getByRole('combobox', { name: 'Year' })).toHaveValue('');
   await expect(dateTime.getByRole('combobox', { name: 'Year' })).toHaveValue('2026');
   await expect(reset).toBeDisabled();
+  await expect(reset).toBeFocused();
   await date.getByRole('combobox', { name: 'Year' }).selectOption('2027');
   await expect(reset).toBeEnabled();
   expect(await preview.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);

@@ -133,7 +133,7 @@ const DateSelectPreview = ({ t }: { t: (text: string) => string }) => {
       <DateSelect label={t('Date and time')} {...dateGuideYears} defaultValue={dateSelectExampleTime} labels={pickerLabels(t, true)} />
       <div>
         <DateSelect label={t('Date only')} mode="date" {...dateGuideYears} showClear={false} value={date} onValueChange={setDate} labels={pickerLabels(t)} />
-        <Button variant="ghost" size="sm" disabled={!date} onClick={() => setDate('')}>{t('Reset date filter')}</Button>
+        <Button variant="ghost" size="sm" aria-disabled={!date} onClick={() => { if (date) setDate(''); }}>{t('Reset date filter')}</Button>
       </div>
     </>
   );

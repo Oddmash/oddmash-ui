@@ -322,7 +322,7 @@ export const extendedComponents = {
           value={date}
           onValueChange={setDate}
         />
-        <Button variant="ghost" size="sm" disabled={!date} onClick={() => setDate('')}>
+        <Button variant="ghost" size="sm" aria-disabled={!date} onClick={() => { if (date) setDate(''); }}>
           Reset date filter
         </Button>
       </div>
