@@ -9,6 +9,7 @@
 @use 'progress-motion';
 @use 'toggle-group';
 @use 'date-picker';
+@use 'schedule-calendar';
 @use 'tooltip';
 @use 'radius-profile';
 @use 'appearance-profile';
@@ -17,6 +18,7 @@
 @use 'mobile-bridge';
 @use 'summary-list';
 @use 'inline-loading';
+@use 'workspace-appearance';
 
 .om-button,
 .om-input,

@@ -1,5 +1,27 @@
 {
   "semantic": {
+    "workspace": {
+      "field-border": {
+        "$type": "color",
+        "$value": "{primitive.color.workspaceDarkFieldBorder}"
+      },
+      "line": {
+        "$type": "color",
+        "$value": "{semantic.color.border-subtle}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{primitive.color.workspaceDarkHover}"
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{primitive.color.workspaceDarkSelected}"
+      },
+      "selected-text": {
+        "$type": "color",
+        "$value": "{semantic.color.text}"
+      }
+    },
     "color": {
       "bg": {
         "$type": "color",

@@ -202,6 +202,21 @@ const previewChecks = {
     await expect(preview.getByRole('button', { name: 'Previous month' })).toBeDisabled();
     await expect(preview.getByRole('button', { name: 'Tuesday, October 14, 2025' })).toBeDisabled();
   },
+  'schedule-calendar': async (preview) => {
+    const calendar = preview.getByRole('table', { name: 'November 2026' });
+    const selected = calendar.getByRole('button', { name: 'Tuesday, November 17, 2026, 1 event' });
+    await expect(selected).toHaveAttribute('aria-pressed', 'true');
+    await selected.press('ArrowRight');
+    const next = calendar.getByRole('button', { name: 'Wednesday, November 18, 2026, No events' });
+    await expect(next).toBeFocused();
+    await next.press('ArrowRight');
+    await expect(calendar.getByRole('button', { name: 'Thursday, November 19, 2026, 1 event' })).toBeFocused();
+    await expect(preview.getByText('Design interview', { exact: true })).toBeVisible();
+    await preview.getByRole('button', { name: 'List', exact: true }).press('Enter');
+    await expect(calendar).toHaveCount(0);
+    await expect(preview.getByText('Portfolio review', { exact: true })).toBeVisible();
+    await expect(preview.getByText('Design interview', { exact: true })).toBeVisible();
+  },
   'date-picker': async (preview) => {
     const trigger = preview.getByRole('button', { name: 'Calendar' });
     await trigger.click();
@@ -407,6 +422,33 @@ const previewChecks = {
 } satisfies Record<Exclude<ComponentId, 'dialog'>, (preview: Locator, page: Page, browserName: string) => Promise<void>>;
 
 test.use({ reducedMotion: 'reduce' });
+
+test('schedule calendar fits localized guides and retains the selected view after reading Code', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const cases = [
+    ['en', 'Calendar view', 'Next period'],
+    ['ko', '캘린더 보기', '다음 기간'],
+    ['ja', 'カレンダー表示', '次の期間'],
+    ['zh-CN', '日历视图', '下一时段'],
+  ] as const;
+  for (const [locale, viewLabel, nextLabel] of cases) {
+    await page.goto(`/?lang=${locale}#/schedule-calendar`);
+    const preview = page.locator('.playground .preview');
+    await expect(preview.getByRole('group', { name: viewLabel })).toBeVisible();
+    const calendar = preview.locator('.om-schedule');
+    expect(await calendar.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await preview.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await calendar.getByRole('button', { name: nextLabel }).click();
+  }
+  await page.goto('/?lang=en#/schedule-calendar');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  const code = page.getByRole('tabpanel', { name: 'Code' }).locator('code');
+  await expect(code).toContainText('import type { ScheduleView }');
+  await expect(code).toContainText('onViewChange={setView}');
+  await page.getByRole('tab', { name: 'Preview', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
 
 test('date range calendar fits narrow screens in each documentation language', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });

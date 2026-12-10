@@ -1,6 +1,84 @@
 {
   "primitive": {
     "color": {
+      "workspaceLightFieldBorder": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.56470588,
+            0.56470588,
+            0.56470588
+          ],
+          "alpha": 1,
+          "hex": "#909090"
+        }
+      },
+      "workspaceDarkFieldBorder": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "alpha": 1,
+          "hex": "#666666"
+        }
+      },
+      "workspaceLightHover": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.95686275,
+            0.95686275,
+            0.95294118
+          ],
+          "alpha": 1,
+          "hex": "#f4f4f3"
+        }
+      },
+      "workspaceDarkHover": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1254902,
+            0.1254902,
+            0.12941176
+          ],
+          "alpha": 1,
+          "hex": "#202021"
+        }
+      },
+      "workspaceLightSelected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.91764706,
+            0.91764706,
+            0.91764706
+          ],
+          "alpha": 1,
+          "hex": "#eaeaea"
+        }
+      },
+      "workspaceDarkSelected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.16078431,
+            0.16078431,
+            0.16862745
+          ],
+          "alpha": 1,
+          "hex": "#29292b"
+        }
+      },
       "white": {
         "$type": "color",
         "$value": {

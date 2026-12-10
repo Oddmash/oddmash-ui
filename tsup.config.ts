@@ -35,6 +35,7 @@ export default defineConfig({
     select: 'src/select.tsx',
     'date-select': 'src/date-select.tsx',
     'date-calendar': 'src/date-calendar.tsx',
+    'schedule-calendar': 'src/schedule-calendar.tsx',
     'date-picker': 'src/date-picker.tsx',
     'date-range-picker': 'src/date-range-picker.tsx',
     checkbox: 'src/checkbox.tsx',

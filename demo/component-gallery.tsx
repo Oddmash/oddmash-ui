@@ -41,6 +41,7 @@ const coreCategories: Partial<Record<ComponentId, Category>> = {
 const galleryShapes: Record<string, 'wide' | 'tall'> = {
   'toggle-group': 'wide',
   'date-calendar': 'wide',
+  'schedule-calendar': 'wide',
   'bottom-navigation': 'wide',
   table: 'wide',
 };
@@ -48,6 +49,7 @@ const motionCueSamples = new Set<PreviewId>(['tooltip', 'skeleton']);
 
 const keywords: Partial<Record<ComponentId, string[]>> = {
   'date-calendar': ['Calendar'],
+  'schedule-calendar': ['Calendar', 'Schedule', 'Day', 'Week', 'Month'],
   'date-picker': ['Calendar', 'Date and time'],
   'date-range-picker': ['Calendar', 'Date interval', 'Date range', 'Start date', 'End date'],
   'date-select': ['Date and time'],

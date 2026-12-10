@@ -15,7 +15,7 @@ pnpm pack
 Copy the absolute path of the tarball that pnpm prints. From your React app directory, substitute that path below.
 
 ```sh
-pnpm add /absolute/path/to/oddmash-ui-0.12.0.tgz
+pnpm add /absolute/path/to/oddmash-ui-0.13.0.tgz
 ```
 
 Commit your app's package manifest and lockfile when you need to reproduce the same installation. Keep the tarball available to any environment that installs from that local path.
