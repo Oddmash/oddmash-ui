@@ -110,7 +110,7 @@
   outline-offset: calc(-1 * var(--om-semantic-focus-width));
 }
 
-@container (min-width: bp.$compact) {
+@container (min-width: #{bp.$compact}) {
   .om-schedule-week {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));

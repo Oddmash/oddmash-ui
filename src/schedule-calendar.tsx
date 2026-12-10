@@ -60,7 +60,7 @@ export const ScheduleCalendar = ({
   const monthRef = useRef<HTMLTableElement>(null);
   const pendingFocus = useRef<string | null>(null);
   const { days } = getScheduleRange(view, date, weekStartsOn);
-  const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+  const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC', calendar: 'gregory' });
   const full = formatter({ year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
   const compact = formatter({ month: 'short', day: 'numeric' });
   const dayOfMonth = formatter({ day: 'numeric' });
@@ -135,7 +135,7 @@ export const ScheduleCalendar = ({
           <h4>{full.format(scheduleDate(date))}</h4>
           <Button size="sm" variant="ghost" onClick={() => onViewChange('day')}>{labels.openDay}</Button>
         </div>
-        {status ?? agenda(date)}
+        {status || agenda(date)}
       </div>
     </> : status ? <div className="om-schedule-status">{status}</div> : <div className={view === 'week' ? 'om-schedule-week' : undefined}>
       {days.map((key) => <div className="om-schedule-agenda" key={key} data-today={key === today || undefined}>
