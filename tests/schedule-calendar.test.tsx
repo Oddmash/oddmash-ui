@@ -47,7 +47,12 @@ it('keeps the week range in list mode and omits dates without events', async () 
   expect(shiftScheduleDate('agenda', '2026-12-31', 1)).toBe('2027-01-07');
   const { container } = render(<Fixture />);
   expect(container.querySelectorAll('.om-schedule-date-heading')).toHaveLength(7);
-  expect(container.querySelector('time[aria-current="date"]')).toHaveTextContent('Thu31');
+  const today = container.querySelector('time[aria-current="date"]');
+  expect(today).toHaveAttribute('datetime', '2026-12-31');
+  expect(today).not.toHaveAttribute('aria-label');
+  expect(today?.querySelector('.om-schedule-date-label')).toHaveTextContent('Thursday, December 31, 2026');
+  expect(today?.querySelector('strong')).toHaveTextContent('31');
+  expect(screen.getByRole('heading', { name: 'Thursday, December 31, 2026' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'List' }));
   expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true');
   expect(container.querySelectorAll('.om-schedule-date-heading')).toHaveLength(1);
@@ -84,4 +89,15 @@ it('omits view switching and day drill-down without a view change handler', asyn
   expect(screen.getByRole('table', { name: 'January 2027' })).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Back to today' }));
   expect(screen.getByRole('button', { name: /December 31, 2026, No events/ })).toHaveFocus();
+});
+
+it.each([
+  ['ko', /31 일/],
+  ['ja', /31 日/],
+  ['zh-CN', /31 日/],
+])('includes the visible day as a standalone token in %s month button names', (locale, name) => {
+  render(<ScheduleCalendar view="month" date="2026-12-31" locale={locale} onDateChange={() => {}} events={[]} />);
+  const button = screen.getByRole('button', { name });
+  expect(button).toHaveTextContent('31');
+  expect(button).toHaveAttribute('aria-pressed', 'true');
 });
