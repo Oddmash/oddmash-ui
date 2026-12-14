@@ -72,7 +72,7 @@ export const createReferencePages = () => {
         t('In a Vite React TypeScript project, install the dependencies and save the source files below next to src/main.tsx.'), '',
         ...(recipe.id === 'swipe-action' ? [
           t('The swipe recipe requires the unified UI source with experimental Mobile components. Build and pack Oddmash UI, then install the resulting tarball in your project.'), '',
-          '```sh', 'git clone https://github.com/Oddmash/oddmash-ui.git', 'cd oddmash-ui', 'pnpm install --frozen-lockfile --ignore-scripts', 'pnpm run build', 'pnpm pack', '```', '', '```sh', 'npm install /path/to/oddmash-ui-0.12.0.tgz', 'npm install -D sass', '```', '',
+          '```sh', 'git clone https://github.com/Oddmash/oddmash-ui.git', 'cd oddmash-ui', 'pnpm install --frozen-lockfile --ignore-scripts', 'pnpm run build', 'pnpm pack', '```', '', '```sh', 'npm install /path/to/oddmash-ui-0.13.0.tgz', 'npm install -D sass', '```', '',
         ] : ['```sh', 'npm install @oddmash/ui', 'npm install -D sass', '```', '']),
         t('Replace src/main.tsx with this entry point, then run npm run dev. The sample uses the default parameter and keeps the English labels.'), '',
         '```tsx',
