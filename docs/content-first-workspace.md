@@ -27,9 +27,15 @@ Content is easy to scan at rest. Controls respond immediately and without moving
 
 The spacing rhythm and component geometry are distinct. In this prototype, section gaps use an 8/16/24/32 scale and related editing fields share the same height and column edges. The application owns the page layout, copy, and semantic meaning of statuses. Oddmash UI owns native interaction, state affordances, shared control sizes and tokens. Preserve the opt-in workspace profile and existing default appearance until changes prove useful on more than one consumer.
 
+## Icon and label alignment
+
+Use a shared 16 px icon slot for the reference's small controls, with icons centered on the label's line box rather than aligned as inline font characters. Check the visible path inside the SVG or mask too. A centered bounding box can still hold an off-center drawing. Treat small status dots as markers rather than icons, and center them against the adjacent label. Review the search icon, Select chevron, back arrow, and status markers in the rendered Korean and English examples, then verify that focus, menu opening, and changing a value leave their alignment unchanged.
+
 ## Reference and rollout
 
 Run `pnpm exec vite design/workspace-reference --host 127.0.0.1`. Compare Baseline and Candidate on the same list and editor with the same synthetic records and actual Input, Select, Button, Badge and Table components. Baseline is a representative, panel-led assembly of the current workspace profile. It is not a screenshot reconstruction of Next Role or a second production theme. This lab is not routed from the published docs.
+
+The candidate uses a quieter heading, an icon-led search field, and text-first status markers. The menu opens at its final size with a short opacity transition instead of a clipping reveal. Reduced motion shows the menu immediately. These are reference overrides only, not default package changes.
 
 1. Accept or revise the visual direction on the list and editor. Compare light and dark, desktop and 320 CSS px, empty search, and keyboard navigation.
 2. Apply only repeatable primitives to the package, starting with field boundaries, action emphasis, and state geometry. Validate each state with pointer, touch, keyboard, reduced motion, and forced colors as applicable.

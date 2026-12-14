@@ -25,6 +25,13 @@ const initialRows: RecordItem[] = [
 ];
 const statusIds: Status[] = ['progress', 'applied', 'closed'];
 
+function SearchGlyph() {
+  return <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+    <circle cx="7" cy="7" r="4" />
+    <path d="m10 10 3 3" />
+  </svg>;
+}
+
 function WorkspaceReference() {
   const [locale, setLocale] = useState<Locale>('en');
   const [dark, setDark] = useState(false);
@@ -58,7 +65,7 @@ function WorkspaceReference() {
   }, [editingId]);
 
   return <>
-    <header className="studio-bar">
+    <header className="studio-bar" data-candidate={candidate ? '' : undefined}>
       <span className="studio-mark">Oddmash UI <span>Design reference</span></span>
       <div className="studio-controls">
         <Select aria-label="Language / 언어 / 言語 / 语言" value={locale} onValueChange={value => setLocale(value as Locale)}
@@ -76,7 +83,10 @@ function WorkspaceReference() {
         <header className="work-heading"><h1 tabIndex={-1} ref={heading}>{title}</h1></header>
         <section className="work-section" aria-label={listLabel}>
           <div className="toolbar">
-            <Input type="search" aria-label={search} placeholder={search} value={query} onChange={event => setQuery(event.target.value)} />
+            <div className="toolbar-search">
+              <Input type="search" aria-label={search} placeholder={search} value={query}
+                leadingIcon={candidate ? <SearchGlyph /> : null} onChange={event => setQuery(event.target.value)} />
+            </div>
             <Select aria-label={status} value={filter} onValueChange={setFilter} options={[{ value: 'all', label: all }, ...options]} />
           </div>
           {visibleRows.length > 0 ? <Table>
@@ -87,12 +97,16 @@ function WorkspaceReference() {
                 setAnnouncement('');
                 setEditor(row);
               }}>{row.company}</Button><span className="row-secondary">{row.role}</span></th>
-              <td><Badge tone={row.status === 'progress' ? 'accent' : 'neutral'}>{statusText[row.status]}</Badge></td>
+              <td><Badge className="work-status" data-status={row.status} tone={row.status === 'progress' ? 'accent' : 'neutral'}><span>{statusText[row.status]}</span></Badge></td>
             </tr>)}</tbody>
           </Table> : <p className="empty-state" role="status">{empty}</p>}
         </section>
       </> : <>
-        <Button size="sm" variant="ghost" className="back" onClick={() => setEditor(null)}>← {back}</Button>
+        <Button size="sm" variant="ghost" className="back" onClick={() => setEditor(null)}>
+          {candidate ? <svg className="back-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M13 8H3m4-4-4 4 4 4" />
+          </svg> : '←'}<span>{back}</span>
+        </Button>
         <header className="work-heading">
           <h1 ref={heading} tabIndex={-1}>{editor.company}</h1>
           <p>{editor.role}</p>
