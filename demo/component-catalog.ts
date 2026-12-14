@@ -4,6 +4,9 @@ import { notificationComponents } from './notification-catalog';
 export const dateGuideYears = { minYear: 2025, maxYear: 2027 } as const;
 const dateGuideYearProps = `minYear={${dateGuideYears.minYear}} maxYear={${dateGuideYears.maxYear}}`;
 
+export const dateSelectExampleDate = '2026-11-25';
+export const dateSelectExampleTime = `${dateSelectExampleDate}T14:30:42`;
+
 export const scheduleExampleDate = '2026-11-17';
 export const scheduleExampleEvents = [
   { id: 'review', date: scheduleExampleDate, title: 'Portfolio review' },
@@ -285,12 +288,47 @@ export const extendedComponents = {
     code: '<label>Release notes\n  <Textarea rows={3} placeholder="Describe what changed" />\n</label>',
   },
   'date-select': {
-    title: 'Date Select', group: 'Forms', description: 'Select a date and time through seconds.',
-    usage: 'Use a timezone-free local ISO value. An empty selection starts at today at midnight, or day one when selecting a month or year first. The consumer owns timezone conversion.',
+    title: 'Date Select',
+    group: 'Forms',
+    description: 'Enter a date or a date and time without opening a calendar.',
+    usage: 'The default date-time mode returns YYYY-MM-DDTHH:mm:ss. Use mode="date" for YYYY-MM-DD. Both values are local strings without a timezone. Set showClear={false} when the surrounding form owns the reset.',
     accessibility: 'Each native select has a visible label. The group has a legend and supports keyboard and touch selection. Use required to prevent clearing.',
-    props: [['label', 'ReactNode', 'Required'], ['labels', 'Partial<DateSelectLabels>', 'English'], ['value / defaultValue', 'string', 'Empty'], ['onValueChange', '(value: string) => void', 'None'], ['minYear / maxYear', 'number', '1900 / 2100'], ['required', 'boolean', 'false'], ['name', 'string', 'None']],
+    props: [
+      ['label', 'ReactNode', 'Required'],
+      ['labels', 'Partial<DateSelectLabels>', 'English'],
+      ['mode', 'date | date-time', 'date-time'],
+      ['showClear', 'boolean', 'true'],
+      ['value / defaultValue', 'string', 'Empty'],
+      ['onValueChange', '(value: string) => void', 'None'],
+      ['minYear / maxYear', 'number', '1900 / 2100'],
+      ['required', 'boolean', 'false'],
+      ['name', 'string', 'None'],
+    ],
     exports: 'DateSelect',
-    code: `<DateSelect label="Date and time" ${dateGuideYearProps} defaultValue="2026-11-25T14:30:42" />`,
+    exampleImports: 'Button, DateSelect',
+    reactImports: ['useState'],
+    code: `const Example = () => {
+  const [date, setDate] = useState('${dateSelectExampleDate}');
+
+  return (
+    <>
+      <DateSelect label="Date and time" ${dateGuideYearProps} defaultValue="${dateSelectExampleTime}" />
+      <div>
+        <DateSelect
+          label="Date only"
+          mode="date"
+          ${dateGuideYearProps}
+          showClear={false}
+          value={date}
+          onValueChange={setDate}
+        />
+        <Button variant="ghost" size="sm" aria-disabled={!date} onClick={() => { if (date) setDate(''); }}>
+          Reset date filter
+        </Button>
+      </div>
+    </>
+  );
+};`,
   },
   'date-calendar': {
     title: 'Date Calendar', group: 'Forms', description: 'Choose a day in a monthly calendar.',
