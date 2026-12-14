@@ -110,6 +110,10 @@
       "types": "./dist/separator.d.ts",
       "import": "./dist/separator.js"
     },
+    "./use-reserved-size": {
+      "types": "./dist/use-reserved-size.d.ts",
+      "import": "./dist/use-reserved-size.js"
+    },
     "./skeleton": {
       "types": "./dist/skeleton.d.ts",
       "import": "./dist/skeleton.js"
@@ -125,6 +129,10 @@
     "./summary-list": {
       "types": "./dist/summary-list.d.ts",
       "import": "./dist/summary-list.js"
+    },
+    "./file-picker": {
+      "types": "./dist/file-picker.d.ts",
+      "import": "./dist/file-picker.js"
     },
     "./field": {
       "types": "./dist/field.d.ts",

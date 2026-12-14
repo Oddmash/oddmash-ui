@@ -2,10 +2,10 @@
 :root, :host, [data-om-theme="light"] {
   --om-primitive-color-workspace-light-field-border: #909090;
   --om-primitive-color-workspace-dark-field-border: #666666;
-  --om-primitive-color-workspace-light-hover: #f4f4f3;
-  --om-primitive-color-workspace-dark-hover: #202021;
-  --om-primitive-color-workspace-light-selected: #eaeaea;
-  --om-primitive-color-workspace-dark-selected: #29292b;
+  --om-primitive-color-workspace-light-hover: #f5f5f5;
+  --om-primitive-color-workspace-dark-hover: #262626;
+  --om-primitive-color-workspace-light-selected: #ebebeb;
+  --om-primitive-color-workspace-dark-selected: #303030;
   --om-primitive-color-white: #ffffff;
   --om-primitive-color-ink: #171717;
   --om-primitive-color-paper: #fafafa;
@@ -77,6 +77,7 @@
   --om-primitive-dimension-px-20: 20px;
   --om-primitive-dimension-px-28: 28px;
   --om-primitive-dimension-px-5: 5px;
+  --om-primitive-dimension-px-352: 352px;
   --om-primitive-dimension-px-360: 360px;
   --om-primitive-dimension-rem-72: 72rem;
   --om-primitive-dimension-px-48: 48px;
@@ -131,6 +132,7 @@
   --om-semantic-color-accent-hover: var(--om-primitive-color-action-hover);
   --om-semantic-color-on-accent: var(--om-primitive-color-white);
   --om-semantic-color-danger: var(--om-primitive-color-danger);
+  --om-semantic-color-on-danger: var(--om-primitive-color-white);
   --om-semantic-color-success: var(--om-primitive-color-mint);
   --om-semantic-color-warning: var(--om-primitive-color-amber);
   --om-semantic-color-info: var(--om-primitive-color-focus-blue);
@@ -196,6 +198,7 @@
   --om-semantic-dimension-px-20: var(--om-primitive-dimension-px-20);
   --om-semantic-dimension-px-28: var(--om-primitive-dimension-px-28);
   --om-semantic-dimension-px-5: var(--om-primitive-dimension-px-5);
+  --om-semantic-dimension-px-352: var(--om-primitive-dimension-px-352);
   --om-semantic-dimension-px-360: var(--om-primitive-dimension-px-360);
   --om-semantic-dimension-rem-72: var(--om-primitive-dimension-rem-72);
   --om-semantic-dimension-px-48: var(--om-primitive-dimension-px-48);
@@ -242,10 +245,10 @@
 [data-om-theme="dark"] {
   --om-primitive-color-workspace-light-field-border: #909090;
   --om-primitive-color-workspace-dark-field-border: #666666;
-  --om-primitive-color-workspace-light-hover: #f4f4f3;
-  --om-primitive-color-workspace-dark-hover: #202021;
-  --om-primitive-color-workspace-light-selected: #eaeaea;
-  --om-primitive-color-workspace-dark-selected: #29292b;
+  --om-primitive-color-workspace-light-hover: #f5f5f5;
+  --om-primitive-color-workspace-dark-hover: #262626;
+  --om-primitive-color-workspace-light-selected: #ebebeb;
+  --om-primitive-color-workspace-dark-selected: #303030;
   --om-primitive-color-white: #ffffff;
   --om-primitive-color-ink: #171717;
   --om-primitive-color-paper: #fafafa;
@@ -317,6 +320,7 @@
   --om-primitive-dimension-px-20: 20px;
   --om-primitive-dimension-px-28: 28px;
   --om-primitive-dimension-px-5: 5px;
+  --om-primitive-dimension-px-352: 352px;
   --om-primitive-dimension-px-360: 360px;
   --om-primitive-dimension-rem-72: 72rem;
   --om-primitive-dimension-px-48: 48px;
@@ -371,6 +375,7 @@
   --om-semantic-color-accent-hover: var(--om-primitive-color-light-action-hover);
   --om-semantic-color-on-accent: var(--om-primitive-color-ink);
   --om-semantic-color-danger: var(--om-primitive-color-danger-dark);
+  --om-semantic-color-on-danger: var(--om-primitive-color-ink);
   --om-semantic-color-success: var(--om-primitive-color-pale-mint);
   --om-semantic-color-warning: var(--om-primitive-color-amber-light);
   --om-semantic-color-info: var(--om-primitive-color-focus-blue-dark);
@@ -436,6 +441,7 @@
   --om-semantic-dimension-px-20: var(--om-primitive-dimension-px-20);
   --om-semantic-dimension-px-28: var(--om-primitive-dimension-px-28);
   --om-semantic-dimension-px-5: var(--om-primitive-dimension-px-5);
+  --om-semantic-dimension-px-352: var(--om-primitive-dimension-px-352);
   --om-semantic-dimension-px-360: var(--om-primitive-dimension-px-360);
   --om-semantic-dimension-rem-72: var(--om-primitive-dimension-rem-72);
   --om-semantic-dimension-px-48: var(--om-primitive-dimension-px-48);

@@ -1,0 +1,105 @@
+.om-file-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--om-semantic-space-sm);
+  min-inline-size: 0;
+  min-block-size: var(--om-semantic-control-height);
+  padding-block: var(--om-semantic-space-xs);
+  border-block-end: var(--om-semantic-border-width) solid var(--om-semantic-color-border-subtle);
+  color: var(--om-semantic-color-text);
+}
+
+.om-file-picker-summary {
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--om-semantic-space-sm);
+  font-size: var(--om-semantic-font-small);
+
+  > svg {
+    flex: none;
+    inline-size: var(--om-semantic-dimension-px-16);
+    block-size: var(--om-semantic-dimension-px-16);
+    color: var(--om-semantic-color-muted);
+  }
+}
+
+.om-file-picker-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.om-file-picker:not([data-has-file]) .om-file-picker-name {
+  color: var(--om-semantic-color-muted);
+}
+
+.om-file-picker-size {
+  flex: none;
+  color: var(--om-semantic-color-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.om-file-picker-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--om-semantic-space-xs);
+}
+
+.om-file-picker-remove svg {
+  inline-size: var(--om-semantic-dimension-px-16);
+  block-size: var(--om-semantic-dimension-px-16);
+}
+
+.om-file-picker-trigger {
+  position: relative;
+  display: inline-grid;
+  max-inline-size: 100%;
+}
+
+.om-file-picker-label {
+  display: grid;
+  text-align: center;
+  white-space: nowrap;
+
+  > span { grid-area: 1 / 1; }
+  > [aria-hidden='true'] { visibility: hidden; }
+}
+
+.om-file-picker:has(.om-file-picker-input[aria-invalid='true']) {
+  border-color: var(--om-semantic-color-danger);
+}
+
+.om-file-picker-input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.om-file-picker-input:focus-visible + .om-button {
+  outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
+  outline-offset: var(--om-semantic-focus-offset);
+}
+
+.om-file-picker-input:disabled + .om-button {
+  opacity: var(--om-semantic-number-opacity-0-5);
+}
+
+.om-file-picker-input:disabled { cursor: not-allowed; }
+.om-file-picker-remove[aria-hidden='true'] { visibility: hidden; }
+
+@media (hover: hover) and (pointer: fine) {
+  .om-file-picker-input:hover:not(:disabled) + .om-button {
+    background-color: var(--om-semantic-color-bg);
+  }
+}
+
+@media (forced-colors: active) {
+  .om-file-picker-input:focus-visible + .om-button { outline-color: Highlight; }
+}

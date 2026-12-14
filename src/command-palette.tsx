@@ -130,15 +130,17 @@ export const CommandPalette = ({
               select(selected);
             }
           }} />
-        <div role="listbox" id={id} aria-label={title} className="om-command-list">
-          {groups.map(group => group.label ? (
-            <div role="group" aria-label={group.label} key={group.label} className="om-command-group">
-              <div aria-hidden="true" className="om-command-group-label">{group.label}</div>
-              {group.entries.map(renderOption)}
-            </div>
-          ) : group.entries.map(renderOption))}
+        <div className="om-command-results">
+          <div role="listbox" id={id} aria-label={title} className="om-command-list">
+            {groups.map(group => group.label ? (
+              <div role="group" aria-label={group.label} key={group.label} className="om-command-group">
+                <div aria-hidden="true" className="om-command-group-label">{group.label}</div>
+                {group.entries.map(renderOption)}
+              </div>
+            ) : group.entries.map(renderOption))}
+          </div>
+          {!list.length && <p className="om-command-empty" role="status">{emptyLabel}</p>}
         </div>
-        {!list.length && <p role="status">{emptyLabel}</p>}
         {dismissLabel && (
           <DialogClose asChild>
             <Button variant="secondary" className="om-command-dismiss">{dismissLabel}</Button>

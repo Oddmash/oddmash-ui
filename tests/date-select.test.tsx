@@ -115,3 +115,52 @@ it('supports a date-only value with a shared external reset control', async () =
   expect(onValueChange).toHaveBeenLastCalledWith('2025-02-28');
   expect(new FormData(screen.getByTestId<HTMLFormElement>('date-only')).get('from')).toBe('2025-02-28');
 });
+
+it('composes styled Select parts while preserving leap-day clamping and form reset', async () => {
+  const user = userEvent.setup();
+  render(<form id="external-date" data-testid="styled-form"><button type="reset">Reset</button>
+    <DateSelect form="external-date" partControl="select" mode="date" label="Date" name="start"
+      defaultValue="2024-02-29" minYear={2024} maxYear={2025} />
+  </form>);
+  const year = screen.getByRole('combobox', { name: 'Year' });
+  const form = screen.getByTestId<HTMLFormElement>('styled-form');
+  year.focus();
+  await user.keyboard('{Enter}{ArrowDown}{Enter}');
+  expect(year).toHaveTextContent('2025');
+  expect(new FormData(form).get('start')).toBe('2025-02-28');
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(year).toHaveTextContent('2024');
+  expect(new FormData(form).get('start')).toBe('2024-02-29');
+});
+
+it('keeps an empty styled date invalid and redirects focus to the visible year', async () => {
+  const user = userEvent.setup();
+  const submit = vi.fn(event => event.preventDefault());
+  render(<form onSubmit={submit}><DateSelect partControl="select" mode="date" required label="Date" name="start" minYear={2025} maxYear={2025} />
+    <button type="submit">Save</button>
+  </form>);
+  const save = screen.getByRole('button', { name: 'Save' });
+  const year = screen.getByRole('combobox', { name: 'Year' });
+  await user.click(save);
+  expect(submit).not.toHaveBeenCalled();
+  expect(year).toHaveFocus();
+  expect(year).toHaveAttribute('aria-invalid', 'true');
+  expect(screen.getByRole('alert')).not.toBeEmptyDOMElement();
+  await user.keyboard('{Enter}{Enter}');
+  expect(year).not.toHaveAttribute('aria-invalid');
+  await user.click(save);
+  expect(submit).toHaveBeenCalledTimes(1);
+});
+
+it('focuses the first invalid date when multiple styled dates share a form', async () => {
+  const user = userEvent.setup();
+  render(<form>
+    <DateSelect partControl="select" mode="date" label="Start" required />
+    <DateSelect partControl="select" mode="date" label="End" required />
+    <button type="submit">Apply</button>
+  </form>);
+  await user.click(screen.getByRole('button', { name: 'Apply' }));
+  const [startYear, endYear] = screen.getAllByRole('combobox', { name: 'Year' });
+  expect(startYear).toHaveFocus();
+  expect(endYear).toHaveAttribute('aria-invalid', 'true');
+});

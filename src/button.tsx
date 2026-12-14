@@ -1,7 +1,7 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { cx } from './cx';
 
-type ButtonAppearance = { variant?: 'primary' | 'secondary' | 'ghost'; size?: 'sm' | 'md' };
+type ButtonAppearance = { variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md' };
 
 export type ButtonProps = ComponentPropsWithoutRef<'button'> & ButtonAppearance;
 export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>(({ className, variant = 'primary', size = 'md', type = 'button', ...props }, ref) => (

@@ -219,3 +219,103 @@ it('hydrates the provider with a pre-existing empty viewport and no recoverable 
   await act(async () => root.unmount());
   container.remove();
 });
+
+it('refreshes a keyed toast in place while stacking another task independently', async () => {
+  const ids: string[] = [];
+  const KeyedControls = () => {
+    const { showToast } = useToast();
+    return <>
+      <button onClick={() => ids.push(showToast({ title: 'Saved', dedupeKey: 'save', duration: 1000 }))}>Save</button>
+      <button onClick={() => ids.push(showToast({ title: 'Saved again', dedupeKey: 'save', duration: 1000 }))}>Save again</button>
+      <button onClick={() => showToast({ title: 'Sync failed', dedupeKey: 'sync', tone: 'error' })}>Sync</button>
+    </>;
+  };
+  render(<ToastProvider><KeyedControls /></ToastProvider>);
+  activate('Save');
+  await advance(32);
+  const original = screen.getByRole('status');
+  await advance(700);
+  activate('Sync');
+  activate('Save again');
+  await advance(325);
+
+  expect(ids[0]).toBe(ids[1]);
+  expect(screen.getByRole('status')).toBe(original);
+  expect(original.closest('.om-toast')).toHaveAttribute('data-refresh', 'odd');
+  expect(original).toHaveTextContent('Saved again');
+  expect(screen.getByRole('alert')).toHaveTextContent('Sync failed');
+
+  await advance(900);
+  expect(original).toBeEmptyDOMElement();
+  expect(screen.getByRole('alert')).toHaveTextContent('Sync failed');
+});
+
+it('shows a list stack from bottom to top without hover or keyboard focus', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes('pointer: fine'),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(54);
+  try {
+    const { container } = render(<ToastProvider stackLayout="list"><Controls /></ToastProvider>);
+    activate('Second notice');
+    activate('Third notice');
+    await advance(32);
+    await advance(32);
+
+    const viewport = container.querySelector('.om-toast-viewport');
+    const [earlier, latest] = viewport!.querySelectorAll<HTMLElement>('[data-toast-id]');
+    expect(viewport).toHaveAttribute('data-stack-expanded', 'true');
+    expect(earlier).toHaveAttribute('data-stack-back', 'false');
+    expect(latest).toHaveAttribute('data-stack-back', 'false');
+    expect(earlier.style.getPropertyValue('--om-toast-offset')).toBe('62px');
+    expect(latest.style.getPropertyValue('--om-toast-offset')).toBe('0px');
+  } finally {
+    height.mockRestore();
+  }
+});
+
+it('expires a timed notification without displaying a countdown when opted out', async () => {
+  const Trigger = () => {
+    const { showToast } = useToast();
+    return <button onClick={() => showToast({ title: 'Saved', duration: 1000, showProgress: false })}>Save</button>;
+  };
+  const { container } = render(<ToastProvider><Trigger /></ToastProvider>);
+  activate('Save');
+  await advance(32);
+  expect(screen.getByRole('status')).toHaveTextContent('Saved');
+  expect(container.querySelector('.om-toast-progress')).not.toBeInTheDocument();
+  await advance(1000);
+  expect(container.querySelector('.om-toast')).toHaveAttribute('data-state', 'closing');
+  await advance(250);
+  expect(container.querySelector('.om-toast')).not.toBeInTheDocument();
+});
+
+it('replaces the oldest visible toast after its exit, without growing the stack', async () => {
+  const { container } = render(<ToastProvider maxVisible={2} overflow="replace-oldest"><Controls /></ToastProvider>);
+  activate('Second notice');
+  activate('Third notice');
+  await advance(32);
+  activate('Long notice');
+  expect(container.querySelector('.om-toast[data-state="closing"]')).toHaveTextContent('Second');
+  expect(screen.queryByRole('button', { name: 'Dismiss long' })).not.toBeInTheDocument();
+  await advance(250);
+  await advance(32);
+  expect(screen.getByRole('button', { name: 'Dismiss third' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Dismiss long' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Dismiss second' })).not.toBeInTheDocument();
+});
+
+it('keeps only the newest pending notifications during a burst in replacement mode', async () => {
+  const Burst = () => {
+    const { showToast } = useToast();
+    return <button onClick={() => {
+      for (let i = 1; i <= 6; i += 1) showToast({ title: `Notice ${i}`, duration: null });
+    }}>Burst</button>;
+  };
+  render(<ToastProvider maxVisible={3} overflow="replace-oldest"><Burst /></ToastProvider>);
+  activate('Burst');
+  await advance(32);
+  expect(screen.getAllByRole('status').map(node => node.textContent)).toEqual(['Notice 4', 'Notice 5', 'Notice 6']);
+});

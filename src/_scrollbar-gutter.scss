@@ -9,3 +9,10 @@
     margin-right: 0 !important;
   }
 }
+
+// Let the scrim cover the reserved rail during the same transition as the overlay.
+@media (forced-colors: none) {
+  html.om-stable-scrollbar .om-dialog-overlay {
+    outline: var(--om-semantic-dimension-px-32) solid var(--om-semantic-overlay);
+  }
+}

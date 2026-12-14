@@ -7,7 +7,13 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 export const DialogTitle = DialogPrimitive.Title;
-export const DialogDescription = DialogPrimitive.Description;
+export const DialogDescription = /* @__PURE__ */ forwardRef<
+  HTMLParagraphElement,
+  ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Description {...props} ref={ref} className={cx('om-dialog-description', className)} />
+));
+DialogDescription.displayName = 'DialogDescription';
 export type DialogContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   container?: ComponentPropsWithoutRef<typeof DialogPrimitive.Portal>['container'];
   theme?: 'light' | 'dark';
