@@ -18,6 +18,7 @@
 @use 'mobile-bridge';
 @use 'summary-list';
 @use 'inline-loading';
+@use 'file-picker';
 @use 'workspace-appearance';
 
 .om-button,
@@ -70,15 +71,24 @@
 .om-button--secondary {
   background: var(--om-semantic-color-surface);
 }
+.om-button--danger {
+  --om-danger-button-fill: var(--om-semantic-color-danger);
+  color: var(--om-semantic-color-on-danger);
+  background-color: var(--om-danger-button-fill);
+  border-color: var(--om-danger-button-fill);
+}
 .om-button--ghost {
   background: transparent;
   border-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
   .om-button--link.om-button--primary:hover { background: var(--om-semantic-color-action-hover); }
+  .om-button--danger:hover:not(:disabled, [aria-disabled='true']) {
+    --om-danger-button-fill: color-mix(in srgb, var(--om-semantic-color-danger) 90%, var(--om-semantic-color-surface));
+  }
   .om-button--link:is(.om-button--secondary, .om-button--ghost):hover { background: var(--om-semantic-color-bg); }
 
-  button.om-button:hover:not(:disabled, [aria-disabled='true'], :focus-visible, :active) {
+  button.om-button:hover:not(.om-button--danger, :disabled, [aria-disabled='true'], :focus-visible, :active) {
     --om-button-edge: color-mix(in srgb, var(--om-semantic-color-text) 24%, transparent);
 
     &.om-button--primary {
@@ -100,6 +110,18 @@
     }
   }
 }
+.om-button--primary:active:not(:disabled, [aria-disabled='true']) {
+  background-color: color-mix(in srgb, var(--om-semantic-color-action) 84%, var(--om-semantic-color-on-action));
+}
+
+:is(.om-button--secondary, .om-button--ghost):active:not(:disabled, [aria-disabled='true']) {
+  background-color: color-mix(in srgb, var(--om-semantic-color-text) 12%, var(--om-semantic-color-surface));
+}
+
+.om-button--danger:active:not(:disabled, [aria-disabled='true']) {
+  --om-danger-button-fill: color-mix(in srgb, var(--om-semantic-color-danger) 84%, var(--om-semantic-color-surface));
+}
+
 @keyframes om-button-edge {
   0%, 100% {
     box-shadow: inset 0 0 0 0 transparent;
@@ -231,6 +253,9 @@
 .om-tabs-trigger:hover:not(:disabled) {
   color: var(--om-semantic-color-text);
 }
+.om-tabs-trigger:active:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--om-semantic-color-bg);
+}
 .om-tabs-trigger[data-state='active'] {
   border-bottom-color: var(--om-semantic-color-accent);
   color: var(--om-semantic-color-text);
@@ -289,7 +314,7 @@
   outline-offset: var(--om-semantic-focus-offset);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.om-button, .om-tabs-trigger, .om-toggle-group-item, .om-checkbox):active:not(
+  .om-checkbox:active:not(
     :disabled, [aria-disabled='true'], [data-om-motion='none'], [data-om-motion='none'] *
   ) {
     box-shadow: inset

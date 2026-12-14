@@ -8,19 +8,20 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react';
-import { Toast, ToastViewport, type ToastProps } from './toast';
+import { Toast, ToastViewport, type ToastProps, type ToastViewportProps } from './toast';
 
 type Tone = NonNullable<ToastProps['tone']>;
 
 export type ToastNotification = {
   title: string;
+  dedupeKey?: string;
   description?: ReactNode;
   tone?: Tone;
   icon?: ReactNode;
   duration?: number | null;
+  showProgress?: boolean;
   dismissLabel?: string;
   restoreFocusTo?: HTMLElement | null;
 };
@@ -30,13 +31,16 @@ export type ToastController = {
   dismissToast: (id: string) => void;
 };
 
-export type ToastProviderProps = ComponentPropsWithoutRef<'div'> & {
+export type ToastProviderProps = ToastViewportProps & {
   maxVisible?: number;
+  overflow?: 'queue' | 'replace-oldest';
   dismissLabel?: string;
 };
 
 type Entry = {
   id: string;
+  revision: number;
+  refreshRevision?: number;
   options: ToastNotification;
   duration: number | null;
   phase: 'waiting' | 'queued' | 'open' | 'closing';
@@ -79,6 +83,16 @@ const admit = (entries: Entry[], capacity: number): Entry[] => {
   });
 };
 
+const replaceOldest = (entries: Entry[], capacity: number): Entry[] => {
+  let excess = entries.filter(({ phase }) => phase !== 'closing').length - capacity;
+  if (excess <= 0) return entries;
+  return entries.flatMap((entry) => {
+    if (excess <= 0 || entry.phase === 'closing') return [entry];
+    excess -= 1;
+    return entry.phase === 'open' ? [{ ...entry, phase: 'closing' }] : [];
+  });
+};
+
 type ManagedToastProps = {
   entry: Entry;
   paused: boolean;
@@ -92,7 +106,9 @@ type ManagedToastProps = {
 const ManagedToast = ({ entry, paused, dismissLabel, register, open, dismiss, exited }: ManagedToastProps) => {
   const root = useRef<HTMLDivElement | null>(null);
   const remaining = useRef(entry.duration);
+  const timerRevision = useRef(entry.revision);
   const { id, phase, trigger, options } = entry;
+  const showProgress = options.showProgress !== false;
 
   const ref = useCallback((node: HTMLDivElement | null) => {
     root.current = node;
@@ -115,9 +131,14 @@ const ManagedToast = ({ entry, paused, dismissLabel, register, open, dismiss, ex
     const node = root.current;
     const view = node?.ownerDocument.defaultView;
     const duration = entry.duration;
+    if (timerRevision.current !== entry.revision) {
+      timerRevision.current = entry.revision;
+      remaining.current = duration;
+    }
     if (phase !== 'open' || !node || !view || duration === null || remaining.current === null) return;
     const time = remaining.current;
     const updateProgress = (value: number) => {
+      if (!showProgress) return;
       node.style.setProperty('--om-toast-remaining', String(Math.min(1, Math.max(0, value / duration))));
     };
     updateProgress(time);
@@ -139,7 +160,7 @@ const ManagedToast = ({ entry, paused, dismissLabel, register, open, dismiss, ex
         progressTimeout = view.setTimeout(update, Math.min(1000, getRemaining()));
       }
     };
-    schedule();
+    if (showProgress) schedule();
     const timeout = view.setTimeout(() => {
       remaining.current = 0;
       updateProgress(0);
@@ -152,7 +173,7 @@ const ManagedToast = ({ entry, paused, dismissLabel, register, open, dismiss, ex
       remaining.current = getRemaining();
       updateProgress(remaining.current);
     };
-  }, [id, phase, paused, dismiss, entry.duration]);
+  }, [id, phase, paused, dismiss, entry.duration, entry.revision, showProgress]);
 
   useEffect(() => {
     if (phase !== 'closing') return;
@@ -179,10 +200,11 @@ const ManagedToast = ({ entry, paused, dismissLabel, register, open, dismiss, ex
     <Toast
       ref={ref}
       open={phase === 'open'}
+      refreshRevision={entry.refreshRevision}
       title={options.title}
       tone={options.tone}
       icon={options.icon}
-      progress={entry.duration === null ? undefined : 1}
+      progress={entry.duration !== null && showProgress ? 1 : undefined}
       dismissLabel={options.dismissLabel ?? dismissLabel}
       onDismiss={() => dismiss(id)}
       data-toast-id={id}
@@ -197,6 +219,7 @@ export const ToastProvider = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastPro
     {
       children,
       maxVisible = 4,
+      overflow = 'queue',
       dismissLabel = 'Dismiss notification',
       onPointerEnter,
       onPointerLeave,
@@ -216,8 +239,8 @@ export const ToastProvider = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastPro
     const capacity = capacityFor(maxVisible);
 
     useEffect(() => {
-      setEntries((previous) => admit(previous, capacity));
-    }, [capacity]);
+      setEntries((previous) => admit(overflow === 'replace-oldest' ? replaceOldest(previous, capacity) : previous, capacity));
+    }, [capacity, overflow]);
 
     const register = useCallback((id: string, region: Region | null) => {
       if (region) regions.current.set(id, region);
@@ -233,18 +256,34 @@ export const ToastProvider = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastPro
     }, []);
 
     const exited = useCallback((id: string) => {
-      setEntries((previous) => admit(previous.filter((entry) => entry.id !== id), capacity));
+      setEntries((previous) => admit(previous.filter((entry) => entry.id !== id || entry.phase !== 'closing'), capacity));
     }, [capacity]);
 
     const showToast = useCallback((options: ToastNotification) => {
-      const id = String(++nextId.current);
+      const id = options.dedupeKey === undefined ? String(++nextId.current) : `key:${options.dedupeKey}`;
       const trigger = options.restoreFocusTo === undefined ? activeElement(viewport.current) : options.restoreFocusTo;
-      setEntries((previous) => admit([
-        ...previous,
-        { id, options, duration: durationFor(options), phase: 'waiting', trigger },
-      ], capacity));
+      const duration = durationFor(options);
+      setEntries((previous) => {
+        const current = previous.find((entry) => entry.id === id);
+        if (!current || (current.phase === 'closing' && overflow === 'replace-oldest')) {
+          const next: Entry[] = [
+            ...previous.filter((entry) => entry !== current),
+            { id, revision: 0, options, duration, phase: 'waiting', trigger },
+          ];
+          return admit(overflow === 'replace-oldest' ? replaceOldest(next, capacity) : next, capacity);
+        }
+        return previous.map((entry) => entry.id === id ? {
+          ...entry,
+          revision: entry.revision + 1,
+          refreshRevision: entry.phase === 'open' ? entry.revision + 1 : undefined,
+          options,
+          duration,
+          phase: entry.phase === 'closing' ? 'queued' : entry.phase,
+          trigger,
+        } : entry);
+      });
       return id;
-    }, [capacity]);
+    }, [capacity, overflow]);
 
     const dismissToast = useCallback((id: string) => {
       const region = regions.current.get(id);

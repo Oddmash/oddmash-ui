@@ -59,6 +59,10 @@
         "$type": "color",
         "$value": "{primitive.color.dangerDark}"
       },
+      "on-danger": {
+        "$type": "color",
+        "$value": "{primitive.color.ink}"
+      },
       "success": {
         "$type": "color",
         "$value": "{primitive.color.paleMint}"
@@ -422,6 +426,10 @@
       "px-8": {
         "$type": "dimension",
         "$value": "{primitive.dimension.px-8}"
+      },
+      "px-352": {
+        "$type": "dimension",
+        "$value": "{primitive.dimension.px-352}"
       },
       "px-360": {
         "$type": "dimension",

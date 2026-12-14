@@ -177,7 +177,7 @@ export const translations: Record<string, Translation> = {
   'The default date-time mode returns YYYY-MM-DDTHH:mm:ss. Use mode="date" for YYYY-MM-DD. Both values are local strings without a timezone. Set showClear={false} when the surrounding form owns the reset.': ['기본 date-time 모드는 YYYY-MM-DDTHH:mm:ss 값을 반환합니다. YYYY-MM-DD 값만 필요하면 mode="date"를 사용하세요. 두 값 모두 시간대가 없는 로컬 문자열입니다. 폼에서 초기화를 처리하는 경우 showClear={false}를 지정하세요.', '既定の date-time モードは YYYY-MM-DDTHH:mm:ss を返します。YYYY-MM-DD だけが必要な場合は mode="date" を使用します。どちらもタイムゾーンを持たないローカル文字列です。フォーム側でリセットする場合は showClear={false} を指定します。', '默认 date-time 模式返回 YYYY-MM-DDTHH:mm:ss。只需要 YYYY-MM-DD 时请使用 mode="date"。两种值都是不含时区的本地字符串。若由表单负责重置，请设置 showClear={false}。'],
   'Date only': ['날짜만', '日付のみ', '仅日期'],
   'Reset date filter': ['날짜 필터 초기화', '日付フィルターをリセット', '重置日期筛选'],
-  'Each native select has a visible label. The group has a legend and supports keyboard and touch selection. Use required to prevent clearing.': ['각 기본 셀렉트에 표시되는 레이블이 있습니다. 그룹 이름이 있으며 키보드 및 터치 선택을 지원합니다. required로 지우기를 방지할 수 있습니다.', '各ネイティブ選択欄に表示ラベルがあります。グループには名前があり、キーボードとタッチ操作に対応します。required でクリアを防止します。', '每个原生选择框都有可见标签。分组具有名称，支持键盘和触屏选择。使用 required 可禁止清除。'],
+  'Each date part has a visible label. The group has a legend and supports keyboard and touch selection. Use required to prevent clearing.': ['연도·월·일 등 각 날짜 항목에 레이블이 표시됩니다. 그룹 이름이 있으며 키보드 및 터치 선택을 지원합니다. required로 지우기를 방지할 수 있습니다.', '各日付項目に表示ラベルがあります。グループには名前があり、キーボードとタッチ操作に対応します。required でクリアを防止します。', '每个日期部分都有可见标签。分组具有名称，支持键盘和触屏选择。使用 required 可禁止清除。'],
   'Date and time': ['날짜 및 시간', '日時', '日期和时间'],
   Year: ['연도', '年', '年'],
   Month: ['월', '月', '月'],

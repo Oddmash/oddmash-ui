@@ -33,6 +33,25 @@ Text inputs, text areas, and select triggers share a quieter border and corner r
 
 텍스트 입력, 여러 줄 입력, 셀렉트에 같은 테두리와 모서리 기준을 적용합니다. 편집 필드에는 경계를 남기고, 늘 펼쳐 둘 필요가 없는 필터는 작은 버튼으로 열게 합니다. テキスト入力、テキストエリア、選択欄で枠線と角の丸みをそろえます。編集欄の枠は残し、常時表示しなくてよい絞り込みは小さなボタンから開きます。文本输入框、多行文本框和选择触发器使用一致的边框和圆角。编辑字段保留边界，无需始终显示的筛选条件可通过紧凑按钮打开。
 
-For date-only filters that should not expose a calendar popup, use `DateSelect` with `mode="date"`. Its value is `YYYY-MM-DD`; the existing default remains second-precision date-time. Use `showClear={false}` when a form owns a shared reset for several fields.
+For date-only filters that should not expose a calendar popup, use `DateSelect` with `mode="date"`. Its value is `YYYY-MM-DD`; the existing default remains second-precision date-time. Use `showClear={false}` when a form owns a shared reset for several fields. To use the same option menu and keyboard interaction as Select, opt in with `partControl="select"`. The default remains `partControl="native"`.
 
-여러 날짜 필터의 공통 초기화가 필요하면 `DateSelect`에서 `mode="date"`와 `showClear={false}`를 사용할 수 있습니다. 日付だけの条件には `mode="date"` を指定し、フォーム側の一括リセットを使う場合は `showClear={false}` を指定します。仅选择日期时使用 `mode="date"`，由表单统一重置时使用 `showClear={false}`。
+여러 날짜 필터의 공통 초기화가 필요하면 `DateSelect`에서 `mode="date"`와 `showClear={false}`를 사용할 수 있습니다. `partControl="select"`를 지정하면 Select의 옵션 메뉴와 키보드 동작을 재사용합니다. 기본값은 `native`입니다. 日付だけの条件には `mode="date"` を指定し、フォーム側の一括リセットを使う場合は `showClear={false}` を指定します。仅选择日期时使用 `mode="date"`，由表单统一重置时使用 `showClear={false}`。设置 `partControl="select"` 可复用 Select 菜单和键盘操作，默认值为 `native`。
+
+Use `om-stable-scrollbar` on the HTML root or a scrollable pane whose width should not change when classic scrollbars appear. Dialog still locks background scrolling and preserves the root gutter. The scrim spans the gutter during its transition rather than adding a second independent scroll lock.
+
+In workspace menus, reserve the classic scrollbar gutter and keep space for the selection mark. A command palette keeps room for at least three compact options when a query returns fewer matches, so the dismissal action does not jump directly under the search field. The month toolbar reserves two title lines in compact containers, and dates with and without an event marker share the same number position.
+
+## File fields
+
+Use `Field` with `variant="plain"` for a standalone control, or keep the default fieldset for grouped controls. Its optional `description` and `error` can be associated with a single input by spreading the render function's control props. Set `reserveErrorSpace` to keep one line available without clipping longer messages.
+
+```tsx
+import { Field } from '@oddmash/ui/field';
+import { FilePicker } from '@oddmash/ui/file-picker';
+
+<Field variant="plain" legend="Résumé PDF" description="One PDF" error={error} reserveErrorSpace>
+  {control => <FilePicker {...control} name="resume" accept=".pdf,application/pdf" onFileChange={setFile} />}
+</Field>
+```
+
+`FilePicker` wraps a native single-file control. `name`, `form`, `accept`, `required`, `disabled`, ARIA attributes, and the input ref remain available. The consumer handles allowed content, sizes, uploads, and server-side validation. Choosing and replacing update the native input; removing clears it and restores focus. The picker is a flat form row with a document icon and file details on one side, and a quiet action on the other. The workspace reference at `?example=file-selection` compares a résumé PDF and a logo without uploading either.

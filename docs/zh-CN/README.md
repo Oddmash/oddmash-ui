@@ -34,6 +34,6 @@ Oddmash UI 是 Oddmash 产品共享的界面基础。它为小型 React 开发�
 
 ## 当前范围
 
-Oddmash UI 正处于 1.0 之前的开发阶段。0.12.0 支持在 Input 起始处添加可选的装饰图标，保留原生输入和表单行为，并继续支持 React 18.3.1 和 React 19。
+Oddmash UI 正处于 1.0 之前的开发阶段。0.14.0 新增 FilePicker 和预留布局空间的 Hook，并改进工作区表单、通知和日期控件。继续支持 React 18.3.1 和 React 19。
 
 [Docs](https://oddmash.github.io/oddmash-ui/) · [npm](https://www.npmjs.com/package/@oddmash/ui) · [GitHub](https://github.com/Oddmash/oddmash-ui) · [贡献指南](../../CONTRIBUTING.md) · [MIT License](../../LICENSE)

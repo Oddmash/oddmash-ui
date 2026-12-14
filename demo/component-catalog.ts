@@ -111,7 +111,7 @@ export const extendedComponents = {
       ],
       [
         "variant",
-        "primary | secondary | ghost",
+        "primary | secondary | ghost | danger",
         "Native defaults"
       ],
       [
@@ -292,11 +292,12 @@ export const extendedComponents = {
     group: 'Forms',
     description: 'Enter a date or a date and time without opening a calendar.',
     usage: 'The default date-time mode returns YYYY-MM-DDTHH:mm:ss. Use mode="date" for YYYY-MM-DD. Both values are local strings without a timezone. Set showClear={false} when the surrounding form owns the reset.',
-    accessibility: 'Each native select has a visible label. The group has a legend and supports keyboard and touch selection. Use required to prevent clearing.',
+    accessibility: 'Each date part has a visible label. The group has a legend and supports keyboard and touch selection. Use required to prevent clearing.',
     props: [
       ['label', 'ReactNode', 'Required'],
       ['labels', 'Partial<DateSelectLabels>', 'English'],
       ['mode', 'date | date-time', 'date-time'],
+      ['partControl', 'native | select', 'native'],
       ['showClear', 'boolean', 'true'],
       ['value / defaultValue', 'string', 'Empty'],
       ['onValueChange', '(value: string) => void', 'None'],
@@ -460,10 +461,10 @@ const Example = () => {
     group: 'Forms',
     description: 'Group related controls with a shared label.',
     usage:
-      'Use a fieldset for related controls. Supply an individual label for each control.',
+      'Use a fieldset for related controls. For a standalone input, use the plain variant and spread the render function’s labeling, description, and error attributes onto the control.',
     accessibility:
       'The legend names the group. Disabled fieldsets disable their descendant form controls.',
-    props: [['legend', 'ReactNode', 'Required']],
+    props: [['legend', 'ReactNode', 'Required'], ['description', 'ReactNode', 'None'], ['error', 'ReactNode', 'None'], ['reserveErrorSpace', 'boolean', 'false'], ['variant', 'group | plain', 'group']],
     exports: 'Field, Checkbox',
     code: '<Field legend="Events to capture">\n  <div>\n    <label><Checkbox name="events" value="focus" defaultChecked /> Focus</label>\n    <label><Checkbox name="events" value="pointer" /> Pointer</label>\n  </div>\n</Field>',
   },
@@ -471,10 +472,10 @@ const Example = () => {
     title: 'Alert',
     group: 'Feedback',
     description: 'Require acknowledgment of an important message.',
-    usage: 'Use AlertDialog for acknowledgment and Alert for inline status.',
+    usage: 'Use AlertDialog for acknowledgment or destructive confirmation, and Alert for inline status.',
     accessibility:
-      'The modal traps focus and restores it on confirmation. Inline alerts can use role="alert".',
-    props: [['open', 'boolean', 'Required'], ['title', 'string', 'Required'], ['onConfirm', '() => void', 'Required'], ['confirmLabel', 'string', 'OK']],
+      'The modal traps focus and restores it on close. When cancellation is available, it receives initial focus, and Escape or clicking the backdrop cancels. Inline alerts can use role="alert".',
+    props: [['open', 'boolean', 'Required'], ['title', 'string', 'Required'], ['onConfirm', '() => void', 'Required'], ['confirmLabel', 'string', 'OK'], ['confirmTone', 'default | danger', 'default'], ['onCancel', '() => void', 'Optional'], ['cancelLabel', 'string', 'Cancel']],
     exports: 'AlertDialog, Alert, Button',
     code: `import { useState } from 'react';
 

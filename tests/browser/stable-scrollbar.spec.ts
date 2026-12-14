@@ -57,7 +57,11 @@ for (const direction of ['ltr', 'rtl']) {
     await docs.evaluate((element) => { (element as HTMLElement).style.display = ''; });
 
     const trigger = page.getByRole('button', { name: 'Edit project' });
+    await trigger.focus();
+    const scrollY = await page.evaluate(() => window.scrollY);
     await trigger.press('Enter');
+    const overlay = page.locator('.om-dialog-overlay');
+    await expect(overlay).toHaveCSS('outline-style', 'solid');
     await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused();
     await expect.poll(() => marker.evaluate((element) => ({
       x: element.getBoundingClientRect().x,
@@ -65,6 +69,7 @@ for (const direction of ['ltr', 'rtl']) {
     }))).toEqual(bodyWidth);
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
     await expect.poll(() => nested.evaluate((element) => element.scrollTop)).toBe(40);
   });
 }

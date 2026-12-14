@@ -1,4 +1,4 @@
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
@@ -43,10 +43,45 @@ it('requires explicit acknowledgment in the alert dialog', async () => {
   expect(screen.getByRole('alertdialog', { name: 'Notice' })).toHaveTextContent('Check connection.');
   await user.keyboard('{Escape}');
   expect(screen.getByRole('alertdialog')).toBeVisible();
+  await user.click(document.querySelector<HTMLElement>('.om-dialog-overlay')!);
+  expect(screen.getByRole('alertdialog')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'OK' }));
   expect(confirmed).toBe(1);
   view.rerender(<AlertDialog open={false} title="Notice" onConfirm={() => confirmed++}>Check connection.</AlertDialog>);
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+});
+
+it('cancels a destructive dialog from Escape or the backdrop and restores focus', async () => {
+  const user = userEvent.setup();
+  const confirm = vi.fn();
+  function ConfirmDelete() {
+    const [open, setOpen] = useState(false);
+    return <>
+      <button onClick={() => setOpen(true)}>Remove item</button>
+      <AlertDialog open={open} title="Delete item?" confirmLabel="Delete" confirmTone="danger"
+        onCancel={() => setOpen(false)} onConfirm={() => { confirm(); setOpen(false); }}>
+        This action is permanent.
+      </AlertDialog>
+    </>;
+  }
+
+  render(<ConfirmDelete />);
+  const trigger = screen.getByRole('button', { name: 'Remove item' });
+  await user.click(trigger);
+  expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Delete' })).toHaveClass('om-button--danger');
+  await user.keyboard('{Escape}');
+  await waitFor(() => expect(trigger).toHaveFocus());
+  expect(confirm).not.toHaveBeenCalled();
+  await user.click(trigger);
+  await user.click(document.querySelector<HTMLElement>('.om-dialog-overlay')!);
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  await waitFor(() => expect(trigger).toHaveFocus());
+  expect(confirm).not.toHaveBeenCalled();
+  await user.click(trigger);
+  await user.click(screen.getByRole('button', { name: 'Delete' }));
+  expect(confirm).toHaveBeenCalledOnce();
+  await waitFor(() => expect(trigger).toHaveFocus());
 });
 
 it('supports rich alert dialog descriptions without nesting block elements in a paragraph', () => {
@@ -237,6 +272,19 @@ it('uses the custom component as Select and retains its compatibility alias', ()
   render(<Select ref={ref} aria-label="Environment" options={[{ value: 'staging', label: 'Staging' }]} defaultValue="staging" />);
   expect(ref.current).toBe(screen.getByRole('combobox', { name: 'Environment' }));
   expect(ref.current).toHaveTextContent('Staging');
+});
+
+it('renders visual options without changing their keyboard labels or trigger text', async () => {
+  const user = userEvent.setup();
+  render(<Select aria-label="Status" defaultValue="draft" renderOption={option => <span data-tone={option.value}>{option.label}</span>}
+    options={[{ value: 'draft', label: 'Draft' }, { value: 'applied', label: 'Applied' }]} />);
+  const trigger = screen.getByRole('combobox', { name: 'Status' });
+  await user.click(trigger);
+  expect(screen.getByRole('option', { name: 'Applied' }).firstElementChild).toHaveAttribute('data-tone', 'applied');
+  await user.keyboard('a{Enter}');
+  expect(trigger).toHaveTextContent('Applied');
+  expect(trigger.querySelector('[data-tone]')).toBeNull();
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
 });
 
 it('preserves the live region through a controlled exit and announces semantic tones', async () => {

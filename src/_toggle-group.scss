@@ -42,6 +42,14 @@
     border-color: var(--om-semantic-color-action);
   }
 
+  &:active:not(:disabled, [aria-disabled='true']) {
+    background-color: color-mix(in srgb, var(--om-semantic-color-text) 12%, var(--om-semantic-color-surface));
+
+    &[aria-pressed='true'] {
+      background-color: color-mix(in srgb, var(--om-semantic-color-action) 84%, var(--om-semantic-color-on-action));
+    }
+  }
+
   &:focus-visible {
     outline: var(--om-semantic-focus-width) solid var(--om-semantic-color-focus);
     outline-offset: var(--om-semantic-focus-offset);
@@ -69,7 +77,6 @@
     transition:
       background-color var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease)),
       border-color var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease)),
-      color var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease)),
-      box-shadow var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease));
+      color var(--om-semantic-motion-press-duration, var(--om-semantic-motion-duration)) var(--om-semantic-motion-press-ease, var(--om-semantic-motion-ease));
   }
 }

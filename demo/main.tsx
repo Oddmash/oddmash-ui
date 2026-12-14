@@ -517,13 +517,16 @@ const Root = () => {
 if (!CSS.supports('scrollbar-gutter', 'stable')) {
   const { body, documentElement } = document;
   documentElement.classList.add('docs-scrollbar-fallback');
+  const syncGutter = () => {
+    if (body.hasAttribute('data-scroll-locked')) return;
+    const gutter = Math.max(0, window.innerWidth - documentElement.clientWidth);
+    documentElement.style.setProperty('--docs-fallback-gutter', `${gutter}px`);
+  };
+  syncGutter();
+  window.addEventListener('resize', syncGutter);
   new MutationObserver(() => {
-    const locked = body.hasAttribute('data-scroll-locked');
-    if (locked && !documentElement.hasAttribute('data-docs-scroll-locked')) {
-      const gutter = window.innerWidth - documentElement.clientWidth;
-      documentElement.style.setProperty('--docs-fallback-gutter', `${gutter}px`);
-    }
-    documentElement.toggleAttribute('data-docs-scroll-locked', locked);
+    documentElement.toggleAttribute('data-docs-scroll-locked', body.hasAttribute('data-scroll-locked'));
+    syncGutter();
   }).observe(body, { attributeFilter: ['data-scroll-locked'] });
 }
 
