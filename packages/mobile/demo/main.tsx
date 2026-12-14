@@ -97,7 +97,7 @@ export function InboxExample() {
 
 const repository = 'https://github.com/Oddmash/oddmash-ui/tree/main/packages/mobile';
 const buildCommands = "git clone https://github.com/Oddmash/oddmash-ui.git\ncd oddmash-ui\npnpm install --frozen-lockfile --ignore-scripts\npnpm run build\npnpm pack";
-const installCommand = 'pnpm add /path/to/oddmash-ui-0.12.0.tgz';
+const installCommand = 'pnpm add /path/to/oddmash-ui-0.13.0.tgz';
 const copyLabels = { idle: 'Copy', pending: 'Copying…', copied: 'Copied', error: 'Copy failed' };
 const actionChoices = [
   { id: 'remove', label: 'Remove saved copy', destructive: true },
