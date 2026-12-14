@@ -82,7 +82,7 @@ select.om-select {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--om-semantic-dimension-rem-4)), 1fr));
   }
 
-  &-parts label {
+  &-parts :is(label, .om-date-select-part) {
     display: grid;
     gap: var(--om-semantic-space-xs);
     min-inline-size: 0;
@@ -91,7 +91,33 @@ select.om-select {
     overflow-wrap: anywhere;
   }
 
-  &-parts select { font-variant-numeric: tabular-nums; }
+  &-parts :is(select, .om-select-dropdown-trigger) { font-variant-numeric: tabular-nums; }
+
+  &-parts:has(> .om-date-select-part) {
+    // The button and menu share a width. Reserve enough for four digits,
+    // the compact checkmark, and a classic scrollbar before wrapping the grid.
+    --om-date-part-min: calc(4ch + var(--om-semantic-dimension-px-12) + var(--om-semantic-dimension-px-16) + var(--om-semantic-space-xs) + 2 * (var(--om-semantic-space-sm) + var(--om-semantic-border-width)));
+    font-variant-numeric: tabular-nums;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--om-date-part-min)), 1fr));
+  }
+  &-part > .om-select-dropdown {
+    inline-size: 100%;
+
+    > .om-select-dropdown-trigger { gap: var(--om-semantic-space-xs); }
+
+    > [role='listbox'] {
+      --om-select-option-check-size: var(--om-semantic-dimension-px-12);
+      [role='option'] {
+        gap: var(--om-semantic-space-xs);
+        white-space: nowrap;
+      }
+    }
+  }
+  &-error {
+    margin: 0;
+    font-size: var(--om-semantic-font-small);
+    color: var(--om-semantic-color-danger);
+  }
 
   &-clear { margin-inline-start: auto; }
 }
@@ -244,6 +270,27 @@ select.om-select {
     font-weight: var(--om-semantic-font-weight);
   }
 }
+
+.om-field--plain {
+  border: 0;
+  padding: 0;
+
+  > legend {
+    margin-block-end: var(--om-semantic-space-xs);
+    padding-inline: 0;
+  }
+}
+
+.om-field-description,
+.om-field-error {
+  margin-block-start: var(--om-semantic-space-xs);
+  font-size: var(--om-semantic-font-small);
+  overflow-wrap: anywhere;
+}
+
+.om-field-description { color: var(--om-semantic-color-muted); }
+.om-field-error { color: var(--om-semantic-color-danger); }
+.om-field-error[data-reserve='true'] { min-block-size: 1lh; }
 
 .om-alert {
   padding: var(--om-semantic-space-md);
@@ -815,6 +862,20 @@ select.om-select {
         var(--om-toast-reflow-ease, var(--om-semantic-easing-curve-0-22-0-8-0-3-1)) both;
     }
   }
+  @each $refresh in odd, even {
+    .om-toast[data-state='open'][data-refresh='#{$refresh}'] {
+      @include motion.enabled {
+        animation: om-toast-refresh-#{$refresh} var(--om-semantic-duration-ms-240)
+          var(--om-semantic-easing-curve-0-22-0-8-0-3-1);
+      }
+    }
+
+    @keyframes om-toast-refresh-#{$refresh} {
+      from { opacity: .7; transform: translateY(var(--om-semantic-dimension-px-4)); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+
   .om-toast[data-state='closing'] {
     @include motion.enabled {
       animation: om-toast-out

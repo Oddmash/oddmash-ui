@@ -32,12 +32,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.95686275,
-            0.95686275,
-            0.95294118
+            0.96078431,
+            0.96078431,
+            0.96078431
           ],
           "alpha": 1,
-          "hex": "#f4f4f3"
+          "hex": "#f5f5f5"
         }
       },
       "workspaceDarkHover": {
@@ -45,12 +45,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1254902,
-            0.1254902,
-            0.12941176
+            0.14901961,
+            0.14901961,
+            0.14901961
           ],
           "alpha": 1,
-          "hex": "#202021"
+          "hex": "#262626"
         }
       },
       "workspaceLightSelected": {
@@ -58,12 +58,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.91764706,
-            0.91764706,
-            0.91764706
+            0.92156863,
+            0.92156863,
+            0.92156863
           ],
           "alpha": 1,
-          "hex": "#eaeaea"
+          "hex": "#ebebeb"
         }
       },
       "workspaceDarkSelected": {
@@ -71,12 +71,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.16078431,
-            0.16078431,
-            0.16862745
+            0.18823529,
+            0.18823529,
+            0.18823529
           ],
           "alpha": 1,
-          "hex": "#29292b"
+          "hex": "#303030"
         }
       },
       "white": {
@@ -794,6 +794,13 @@
       "px-8": {
         "$type": "dimension",
         "$value": "{primitive.space.8}"
+      },
+      "px-352": {
+        "$type": "dimension",
+        "$value": {
+          "value": 352,
+          "unit": "px"
+        }
       },
       "px-360": {
         "$type": "dimension",

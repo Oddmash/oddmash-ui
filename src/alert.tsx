@@ -26,14 +26,18 @@ export type AlertDialogProps = Omit<DialogContentProps, 'title' | 'children' | '
   title: string;
   children: ReactNode;
   confirmLabel?: string;
+  confirmTone?: 'default' | 'danger';
+  cancelLabel?: string;
+  onCancel?: () => void;
   onConfirm: () => void;
 };
 
 export const AlertDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, AlertDialogProps>(
-  ({ open, title, children, confirmLabel = 'OK', onConfirm, className, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  ({ open, title, children, confirmLabel = 'OK', confirmTone = 'default', cancelLabel = 'Cancel', onCancel, onConfirm, className, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
     const previousFocus = useRef<HTMLElement | null>(null);
+    const cancel = useRef<HTMLButtonElement>(null);
     return (
-    <Dialog open={open}>
+    <Dialog open={open} onOpenChange={nextOpen => { if (!nextOpen) onCancel?.(); }}>
       <DialogContent
         {...props}
         ref={ref}
@@ -42,6 +46,10 @@ export const AlertDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, AlertDialo
         onOpenAutoFocus={(event) => {
           previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           onOpenAutoFocus?.(event);
+          if (!event.defaultPrevented && cancel.current) {
+            event.preventDefault();
+            cancel.current.focus();
+          }
         }}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
@@ -50,16 +58,16 @@ export const AlertDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, AlertDialo
             previousFocus.current.focus();
           }
         }}
-        onEscapeKeyDown={(event) => event.preventDefault()}
-        onPointerDownOutside={(event) => event.preventDefault()}
-        onInteractOutside={(event) => event.preventDefault()}
+        onEscapeKeyDown={onCancel ? undefined : event => event.preventDefault()}
+        onInteractOutside={onCancel ? undefined : event => event.preventDefault()}
       >
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription asChild>
           <div className="om-alert-dialog-description">{children}</div>
         </DialogDescription>
         <div className="om-alert-dialog-actions">
-          <Button onClick={onConfirm}>{confirmLabel}</Button>
+          {onCancel && <Button ref={cancel} variant="secondary" onClick={onCancel}>{cancelLabel}</Button>}
+          <Button variant={confirmTone === 'danger' ? 'danger' : 'primary'} onClick={onConfirm}>{confirmLabel}</Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -6,6 +6,7 @@ import {
   useState,
   type ComponentPropsWithoutRef,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react';
 import { cx } from './cx';
 import { dialogEscapeGuards } from './dialog-escape-guards';
@@ -27,6 +28,8 @@ export type SelectProps = Omit<
   defaultValue?: string;
   placeholder?: string;
   onValueChange?: (value: string) => void;
+  /** Optional visual content for a list option. The label remains its accessible name. */
+  renderOption?: (option: SelectOption) => ReactNode;
 };
 
 export const Select = /* @__PURE__ */ forwardRef<
@@ -41,6 +44,7 @@ export const Select = /* @__PURE__ */ forwardRef<
       defaultValue,
       placeholder = 'Choose an option',
       onValueChange,
+      renderOption,
       disabled,
       form,
       className,
@@ -102,6 +106,8 @@ export const Select = /* @__PURE__ */ forwardRef<
       menu.addEventListener('wheel', preventScrollBleed, { passive: false });
 
       const viewport = view.visualViewport;
+      // Read the cap before positioning constrains it to the available space.
+      const preferredMenuHeight = Number.parseFloat(view.getComputedStyle(menu).maxBlockSize) || Infinity;
       const position = () => {
         const anchor = trigger.getBoundingClientRect();
         const top = viewport?.offsetTop ?? 0;
@@ -114,8 +120,13 @@ export const Select = /* @__PURE__ */ forwardRef<
         }
         const below = Math.max(0, bottom - anchor.bottom);
         const above = Math.max(0, anchor.top - top);
-        const opensAbove = below < menu.scrollHeight && above > below;
-        const width = Math.min(anchor.width, right - left);
+        const menuStyle = view.getComputedStyle(menu);
+        const borderSize = menu.offsetHeight - menu.clientHeight;
+        const desiredHeight = Math.min(preferredMenuHeight, menu.scrollHeight + borderSize);
+        const gap = Number.parseFloat(menuStyle.paddingBlockStart) || 0;
+        const minimumWidth = Number.parseFloat(menuStyle.minInlineSize) || 0;
+        const opensAbove = below < desiredHeight + gap && above > below;
+        const width = Math.min(Math.max(anchor.width, minimumWidth), right - left);
         menu.dataset.placement = opensAbove ? 'above' : 'below';
         menu.style.setProperty('--om-select-anchor-left', `${Math.max(left, Math.min(anchor.left, right - width))}px`);
         menu.style.setProperty('--om-select-anchor-top', `${Math.max(top, anchor.bottom)}px`);
@@ -372,6 +383,7 @@ export const Select = /* @__PURE__ */ forwardRef<
               id={`${listId}-${index}`}
               role="option"
               aria-selected={selected === index}
+              aria-label={renderOption ? option.label : undefined}
               aria-disabled={option.disabled || undefined}
               lang={option.lang}
               data-active={activeIndex === index || undefined}
@@ -386,7 +398,7 @@ export const Select = /* @__PURE__ */ forwardRef<
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => choose(index)}
             >
-              {option.label}
+              {renderOption ? renderOption(option) : option.label}
             </li>
           ))}
         </ul>

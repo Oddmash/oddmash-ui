@@ -34,6 +34,6 @@ Interaction Inspector처럼 명확한 조작과 안정적인 동작이 필요하
 
 ## 현재 범위
 
-Oddmash UI는 1.0 이전 단계에서 개발 중입니다. 0.13.0에는 일정을 표시하는 ScheduleCalendar와 정보가 많은 화면에 선택적으로 적용하는 워크스페이스 스타일을 추가했습니다. React 18.3.1과 React 19를 계속 지원합니다.
+Oddmash UI는 1.0 이전 단계에서 개발 중입니다. 0.14.0에는 FilePicker와 레이아웃 공간 예약 훅을 추가하고, 워크스페이스의 폼·알림·날짜 입력을 개선했습니다. React 18.3.1과 React 19를 계속 지원합니다.
 
 [Docs](https://oddmash.github.io/oddmash-ui/) · [npm](https://www.npmjs.com/package/@oddmash/ui) · [GitHub](https://github.com/Oddmash/oddmash-ui) · [기여 안내](../../CONTRIBUTING.md) · [MIT 라이선스](../../LICENSE)

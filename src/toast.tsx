@@ -14,8 +14,12 @@ const EXIT_DURATION = 220;
 const STACK_GAP = 8;
 const STACK_PEEK = 12;
 
-export const ToastViewport = /* @__PURE__ */ forwardRef<HTMLDivElement, ComponentPropsWithoutRef<'div'>>(
-  ({ className, ...props }, ref) => {
+export type ToastViewportProps = ComponentPropsWithoutRef<'div'> & {
+  stackLayout?: 'overlap' | 'list';
+};
+
+export const ToastViewport = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastViewportProps>(
+  ({ className, stackLayout = 'overlap', ...props }, ref) => {
     const root = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => root.current!, []);
 
@@ -65,7 +69,7 @@ export const ToastViewport = /* @__PURE__ */ forwardRef<HTMLDivElement, Componen
         const maxHeight = /^\d+(?:\.\d+)?px$/.test(blockLimit)
           ? Math.min(browser.innerHeight - 32, Number.parseFloat(blockLimit))
           : browser.innerHeight - 32;
-        const expanded = reduced.matches || !hover.matches || pointer || focused || frontHeight + 2 * STACK_PEEK > maxHeight;
+        const expanded = stackLayout === 'list' || reduced.matches || !hover.matches || pointer || focused || frontHeight + 2 * STACK_PEEK > maxHeight;
         const overflow = expanded && fullHeight > maxHeight;
         let offset = 0;
         measurements.reverse().forEach(({ region, height }, index) => {
@@ -120,9 +124,9 @@ export const ToastViewport = /* @__PURE__ */ forwardRef<HTMLDivElement, Componen
         hover.removeEventListener('change', schedule);
         browser.removeEventListener('resize', schedule);
       };
-    }, []);
+    }, [stackLayout]);
 
-    return <div {...props} ref={root} className={cx('om-toast-viewport', className)} />;
+    return <div {...props} ref={root} className={cx('om-toast-viewport', className)} data-stack-layout={stackLayout} />;
   },
 );
 ToastViewport.displayName = 'ToastViewport';
@@ -135,6 +139,7 @@ export type ToastProps = Omit<ComponentPropsWithoutRef<'div'>, 'title'> & {
   tone?: 'neutral' | 'success' | 'info' | 'warning' | 'danger' | 'error' | 'loading';
   icon?: ReactNode;
   progress?: number;
+  refreshRevision?: number;
 };
 
 const ToastIcon = ({ tone }: { tone: NonNullable<ToastProps['tone']> }) => {
@@ -162,6 +167,7 @@ export const Toast = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastProps>(
       tone = 'neutral',
       icon,
       progress,
+      refreshRevision,
       children,
       className,
       ...props
@@ -181,10 +187,11 @@ export const Toast = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastProps>(
 
     const visible = open || present;
     const urgent = tone === 'danger' || tone === 'error';
+    const refresh = open && refreshRevision ? (refreshRevision % 2 === 0 ? 'even' : 'odd') : undefined;
     const fraction = progress !== undefined && Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : undefined;
     return (
       <div {...props} ref={ref} className={cx('om-toast-region', className)} data-state={open ? 'open' : visible ? 'closing' : 'closed'}>
-        <div className={visible ? 'om-toast' : undefined} data-tone={visible ? tone : undefined} data-state={open ? 'open' : 'closing'}>
+        <div className={visible ? 'om-toast' : undefined} data-tone={visible ? tone : undefined} data-state={open ? 'open' : 'closing'} data-refresh={refresh}>
           {visible && icon !== null && (
             <span className="om-toast-icon" aria-hidden="true" ref={element => { element?.setAttribute('inert', ''); }}>
               {icon === undefined ? <ToastIcon tone={tone} /> : icon}

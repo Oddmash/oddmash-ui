@@ -1,8 +1,19 @@
 import { expect, test, type Locator } from '@playwright/test';
 
 const moveOutside = async (stage: Locator) => {
-  const box = (await stage.boundingBox())!;
-  await stage.page().mouse.move(box.x + 2, box.y + box.height + 4);
+  const outside = await stage.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const { innerWidth, innerHeight } = element.ownerDocument.defaultView!;
+    return [
+      { x: 1, y: 1 },
+      { x: innerWidth - 2, y: 1 },
+      { x: 1, y: innerHeight - 2 },
+      { x: innerWidth - 2, y: innerHeight - 2 },
+    ].find(({ x, y }) => x < box.left || x >= box.right || y < box.top || y >= box.bottom);
+  });
+  if (!outside) throw new Error('No in-viewport point outside the preview');
+  await stage.page().mouse.move(outside.x, outside.y);
+  await expect.poll(() => stage.evaluate(element => element.matches(':hover'))).toBe(false);
 };
 
 test('Textarea stays mounted through hover, first input and replay resume', async ({ page }) => {

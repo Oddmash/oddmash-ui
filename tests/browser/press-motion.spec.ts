@@ -10,14 +10,16 @@ test('press feedback keeps the native hit area and activation stationary', async
       element.setAttribute('data-test-clicks', String(Number(element.getAttribute('data-test-clicks')) + 1));
     });
   });
+  const restingFill = await button.evaluate(element => getComputedStyle(element).backgroundColor);
   await page.mouse.move(bounds.x + bounds.width / 2, Math.ceil(bounds.y + 0.1));
   await page.mouse.down();
-  await expect(button).toHaveCSS('box-shadow', /0px 1px 0px 0px inset$/);
+  await expect(button).not.toHaveCSS('background-color', restingFill);
+  await expect(button).toHaveCSS('box-shadow', 'none');
   expect(await button.boundingBox()).toEqual(bounds);
   expect(await button.evaluate((element: HTMLButtonElement) => ({ width: element.offsetWidth, height: element.offsetHeight }))).toEqual(size);
   await page.mouse.up();
   await expect(button).toHaveAttribute('data-test-clicks', '1');
-  await expect(button).toHaveCSS('box-shadow', 'none');
+  await expect(button).toHaveCSS('background-color', restingFill);
   await button.focus();
   await button.press('Space');
   await expect(button).toBeFocused();
